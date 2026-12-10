@@ -1,0 +1,753 @@
+[INFO] [00:00:00] <main> [EPOCH]: 2026-12-08T10:32:46.3041815Z
+[WARN] [00:00:00] <main> [MAIN] overriding RNG seed: 1
+[WARN] [00:00:00] <main> [MAIN] overriding separator worker count: 1
+[INFO] [00:00:00] <main> [MAIN] configured to explore for 112s and compress for 38s
+[INFO] [00:00:00] <main> [MAIN] using seed: 1
+[INFO] [00:00:00] <main> [MAIN] system time: 2026-12-08T10:32:46.3052749Z
+[INFO] [00:00:00] <->    [PS] simplified from 77 to 6 edges with 0.072% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 141 to 26 edges with 0.093% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 127 to 19 edges with 0.097% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 102 to 15 edges with 0.093% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 188 to 33 edges with 0.099% area difference
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] simplified from 166 to 26 edges with 0.097% area difference
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] simplified from 198 to 32 edges with 0.097% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 67 to 4 edges with 0.009% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 95 to 13 edges with 0.099% area difference
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] simplified from 33 to 32 edges with 0.010% area difference
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] simplified from 32 to 31 edges with 0.010% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 93 to 14 edges with 0.091% area difference
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] no simplification possible within area change constraints
+[INFO] [00:00:00] <->    [PS] simplified from 189 to 34 edges with 0.097% area difference
+[INFO] [00:00:00] <->    [PS] simplified from 34 to 33 edges with 0.009% area difference
+[INFO] [00:00:00] <main> [MAIN] loaded instance hackathon with #315 items
+[INFO] [00:00:01] <main> [EXPL] starting optimization with initial width: 6436.316 (74.205%)
+[INFO] [00:00:01] <main> [SEP] separating at width: 6436.316 and loss: 0 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 0 K, evals/move: NaN, moves/s: 0, iter/s: 0, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6436.316 -> 6429.880
+[INFO] [00:00:01] <main> [SEP] separating at width: 6429.880 and loss: 33.7 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 16.1 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:1] (*) min_l: 12.0 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:2] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 87 K, evals/move: 174, moves/s: 502, iter/s: 91.2, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6429.880, dens: 74.280%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6429.880 -> 6423.451
+[INFO] [00:00:01] <main> [SEP] separating at width: 6423.451 and loss: 13.4 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 6.26 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:4] (*) min_l: 5.00 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:5] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 41 K, evals/move: 192, moves/s: 216, iter/s: 108, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6423.451, dens: 74.354%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6423.451 -> 6417.027
+[INFO] [00:00:01] <main> [SEP] separating at width: 6417.027 and loss: 27.0 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 10.2 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:3] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 71 K, evals/move: 176, moves/s: 406, iter/s: 101, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6417.027, dens: 74.428%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6417.027 -> 6410.610
+[INFO] [00:00:01] <main> [SEP] separating at width: 6410.610 and loss: 23.3 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 12.7 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:1] (*) min_l: 7.35 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:2] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 63 K, evals/move: 182, moves/s: 346, iter/s: 98.9, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6410.610, dens: 74.503%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6410.610 -> 6404.200
+[INFO] [00:00:01] <main> [SEP] separating at width: 6404.200 and loss: 26.1 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 10.0 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:8] (*) min_l: 6.61 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:9] (*) min_l: 5.36 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:10] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 61 K, evals/move: 186, moves/s: 330, iter/s: 173, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6404.200, dens: 74.577%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6404.200 -> 6397.795
+[INFO] [00:00:01] <main> [SEP] separating at width: 6397.795 and loss: 17.9 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 77 K, evals/move: 159, moves/s: 490, iter/s: 0, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6397.795, dens: 74.652%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6397.795 -> 6391.397
+[INFO] [00:00:01] <main> [SEP] separating at width: 6391.397 and loss: 9.33 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 50 K, evals/move: 196, moves/s: 258, iter/s: 0, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6391.397, dens: 74.727%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6391.397 -> 6385.006
+[INFO] [00:00:01] <main> [SEP] separating at width: 6385.006 and loss: 9.53 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 8.79 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:1] (*) min_l: 6.58 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:2] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 40 K, evals/move: 187, moves/s: 213, iter/s: 106, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6385.006, dens: 74.802%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6385.006 -> 6378.622
+[INFO] [00:00:01] <main> [SEP] separating at width: 6378.622 and loss: 12.3 K 
+[INFO] [00:00:01] <main> [SEP] [s:0,i:0] (*) min_l: 9.88 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:3] (*) min_l: 1.65 K
+[INFO] [00:00:01] <main> [SEP] [s:0,i:4] (S)  min_l: 0
+[INFO] [00:00:01] <main> [SEP] finished, evals/s: 71 K, evals/move: 181, moves/s: 394, iter/s: 157, #workers: 1, total 0.0s
+[INFO] [00:00:01] <main> [EXPL] feasible solution found! (width: 6378.622, dens: 74.876%)
+[INFO] [00:00:01] <main> [EXPL] shrinking strip by 0.1%: 6378.622 -> 6372.243
+[INFO] [00:00:01] <main> [SEP] separating at width: 6372.243 and loss: 12.3 K 
+[INFO] [00:00:02] <main> [SEP] [s:0,i:0] (*) min_l: 7.03 K
+[INFO] [00:00:02] <main> [SEP] [s:0,i:2] (*) min_l: 2.88 K
+[INFO] [00:00:02] <main> [SEP] [s:0,i:3] (S)  min_l: 0
+[INFO] [00:00:02] <main> [SEP] finished, evals/s: 58 K, evals/move: 173, moves/s: 338, iter/s: 169, #workers: 1, total 0.0s
+[INFO] [00:00:02] <main> [EXPL] feasible solution found! (width: 6372.243, dens: 74.951%)
+[INFO] [00:00:02] <main> [EXPL] shrinking strip by 0.1%: 6372.243 -> 6365.871
+[INFO] [00:00:02] <main> [SEP] separating at width: 6365.871 and loss: 10.7 K 
+[INFO] [00:00:02] <main> [SEP] [s:0,i:0] (*) min_l: 6.95 K
+[INFO] [00:00:02] <main> [SEP] [s:0,i:1] (S)  min_l: 0
+[INFO] [00:00:02] <main> [SEP] finished, evals/s: 65 K, evals/move: 198, moves/s: 332, iter/s: 110, #workers: 1, total 0.0s
+[INFO] [00:00:02] <main> [EXPL] feasible solution found! (width: 6365.871, dens: 75.026%)
+[INFO] [00:00:02] <main> [EXPL] shrinking strip by 0.1%: 6365.871 -> 6359.505
+[INFO] [00:00:02] <main> [SEP] separating at width: 6359.505 and loss: 20.3 K 
+[INFO] [00:00:02] <main> [SEP] [s:0,i:0] (*) min_l: 16.9 K
+[INFO] [00:00:02] <main> [SEP] [s:0,i:1] (*) min_l: 12.1 K
+[INFO] [00:00:02] <main> [SEP] [s:0,i:2] (*) min_l: 8.92 K
+[INFO] [00:00:02] <main> [SEP] [s:0,i:102] (S)  min_l: 0
+[INFO] [00:00:02] <main> [SEP] finished, evals/s: 66 K, evals/move: 185, moves/s: 360, iter/s: 112, #workers: 1, total 0.9s
+[INFO] [00:00:02] <main> [EXPL] feasible solution found! (width: 6359.505, dens: 75.101%)
+[INFO] [00:00:02] <main> [EXPL] shrinking strip by 0.1%: 6359.505 -> 6353.146
+[INFO] [00:00:02] <main> [SEP] separating at width: 6353.146 and loss: 24.8 K 
+[INFO] [00:00:02] <main> [SEP] [s:0,i:0] (*) min_l: 17.4 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:8] (*) min_l: 13.9 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:10] (*) min_l: 10.2 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:11] (*) min_l: 6.62 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:15] (S)  min_l: 0
+[INFO] [00:00:03] <main> [SEP] finished, evals/s: 69 K, evals/move: 185, moves/s: 374, iter/s: 133, #workers: 1, total 0.1s
+[INFO] [00:00:03] <main> [EXPL] feasible solution found! (width: 6353.146, dens: 75.177%)
+[INFO] [00:00:03] <main> [EXPL] shrinking strip by 0.1%: 6353.146 -> 6346.793
+[INFO] [00:00:03] <main> [SEP] separating at width: 6346.793 and loss: 23.7 K 
+[INFO] [00:00:03] <main> [SEP] [s:0,i:0] (*) min_l: 17.2 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:11] (*) min_l: 11.7 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:13] (*) min_l: 8.64 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:19] (*) min_l: 5.33 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:22] (*) min_l: 3.33 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:25] (*) min_l: 2.44 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:29] (*) min_l: 1.28 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:30] (*) min_l: 1.09 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:31] (S)  min_l: 0
+[INFO] [00:00:03] <main> [SEP] finished, evals/s: 70 K, evals/move: 189, moves/s: 370, iter/s: 118, #workers: 1, total 0.2s
+[INFO] [00:00:03] <main> [EXPL] feasible solution found! (width: 6346.793, dens: 75.252%)
+[INFO] [00:00:03] <main> [EXPL] shrinking strip by 0.1%: 6346.793 -> 6340.446
+[INFO] [00:00:03] <main> [SEP] separating at width: 6340.446 and loss: 30.4 K 
+[INFO] [00:00:03] <main> [SEP] [s:0,i:0] (*) min_l: 16.9 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:3] (*) min_l: 14.9 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:5] (*) min_l: 13.7 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:6] (*) min_l: 10.9 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:7] (*) min_l: 10.6 K
+[INFO] [00:00:03] <main> [SEP] [s:0,i:9] (*) min_l: 9.41 K
+[INFO] [00:00:04] <main> [SEP] [s:0,i:129] (*) min_l: 5.32 K
+[INFO] [00:00:04] <main> [SEP] [s:0,i:139] (S)  min_l: 0
+[INFO] [00:00:04] <main> [SEP] finished, evals/s: 55 K, evals/move: 191, moves/s: 291, iter/s: 101, #workers: 1, total 1.3s
+[INFO] [00:00:04] <main> [EXPL] feasible solution found! (width: 6340.446, dens: 75.327%)
+[INFO] [00:00:04] <main> [EXPL] shrinking strip by 0.1%: 6340.446 -> 6334.106
+[INFO] [00:00:04] <main> [SEP] separating at width: 6334.106 and loss: 9.69 K 
+[INFO] [00:00:04] <main> [SEP] [s:0,i:0] (S)  min_l: 0
+[INFO] [00:00:04] <main> [SEP] finished, evals/s: 74 K, evals/move: 167, moves/s: 446, iter/s: 0, #workers: 1, total 0.0s
+[INFO] [00:00:04] <main> [EXPL] feasible solution found! (width: 6334.106, dens: 75.403%)
+[INFO] [00:00:04] <main> [EXPL] shrinking strip by 0.1%: 6334.106 -> 6327.772
+[INFO] [00:00:04] <main> [SEP] separating at width: 6327.772 and loss: 35.5 K 
+[INFO] [00:00:04] <main> [SEP] [s:0,i:0] (*) min_l: 9.97 K
+[INFO] [00:00:04] <main> [SEP] [s:0,i:1] (*) min_l: 8.76 K
+[INFO] [00:00:04] <main> [SEP] [s:0,i:2] (S)  min_l: 0
+[INFO] [00:00:04] <main> [SEP] finished, evals/s: 74 K, evals/move: 189, moves/s: 394, iter/s: 112, #workers: 1, total 0.0s
+[INFO] [00:00:04] <main> [EXPL] feasible solution found! (width: 6327.772, dens: 75.478%)
+[INFO] [00:00:04] <main> [EXPL] shrinking strip by 0.1%: 6327.772 -> 6321.444
+[INFO] [00:00:04] <main> [SEP] separating at width: 6321.444 and loss: 27.8 K 
+[INFO] [00:00:04] <main> [SEP] [s:0,i:0] (*) min_l: 20.2 K
+[INFO] [00:00:05] <main> [SEP] [s:0,i:31] (*) min_l: 16.8 K
+[INFO] [00:00:05] <main> [SEP] [s:0,i:33] (*) min_l: 16.6 K
+[INFO] [00:00:05] <main> [SEP] [s:0,i:34] (*) min_l: 11.6 K
+[INFO] [00:00:05] <main> [SEP] [s:0,i:37] (*) min_l: 10.8 K
+[INFO] [00:00:07] <main> [SEP] [s:0,i:245] (*) min_l: 10.6 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:295] (*) min_l: 7.53 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:305] (*) min_l: 3.54 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:309] (S)  min_l: 0
+[INFO] [00:00:08] <main> [SEP] finished, evals/s: 76 K, evals/move: 186, moves/s: 409, iter/s: 80.3, #workers: 1, total 3.8s
+[INFO] [00:00:08] <main> [EXPL] feasible solution found! (width: 6321.444, dens: 75.554%)
+[INFO] [00:00:08] <main> [EXPL] shrinking strip by 0.1%: 6321.444 -> 6315.123
+[INFO] [00:00:08] <main> [SEP] separating at width: 6315.123 and loss: 49.5 K 
+[INFO] [00:00:08] <main> [SEP] [s:0,i:0] (*) min_l: 25.8 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:1] (*) min_l: 20.2 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:2] (*) min_l: 19.2 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:5] (*) min_l: 18.1 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:7] (*) min_l: 17.3 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:13] (*) min_l: 15.5 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:14] (*) min_l: 11.9 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:15] (*) min_l: 11.1 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:16] (*) min_l: 9.38 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:18] (S)  min_l: 0
+[INFO] [00:00:08] <main> [SEP] finished, evals/s: 74 K, evals/move: 190, moves/s: 390, iter/s: 125, #workers: 1, total 0.1s
+[INFO] [00:00:08] <main> [EXPL] feasible solution found! (width: 6315.123, dens: 75.629%)
+[INFO] [00:00:08] <main> [EXPL] shrinking strip by 0.1%: 6315.123 -> 6308.808
+[INFO] [00:00:08] <main> [SEP] separating at width: 6308.808 and loss: 38.2 K 
+[INFO] [00:00:08] <main> [SEP] [s:0,i:0] (*) min_l: 26.3 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:7] (*) min_l: 16.8 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:10] (*) min_l: 12.3 K
+[INFO] [00:00:08] <main> [SEP] [s:0,i:11] (*) min_l: 9.77 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:22] (*) min_l: 9.48 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:23] (*) min_l: 9.30 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:26] (*) min_l: 8.81 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:27] (*) min_l: 7.93 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:28] (*) min_l: 3.63 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:29] (*) min_l: 2.92 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:30] (*) min_l: 1.14 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:31] (S)  min_l: 0
+[INFO] [00:00:09] <main> [SEP] finished, evals/s: 69 K, evals/move: 191, moves/s: 361, iter/s: 101, #workers: 1, total 0.3s
+[INFO] [00:00:09] <main> [EXPL] feasible solution found! (width: 6308.808, dens: 75.705%)
+[INFO] [00:00:09] <main> [EXPL] shrinking strip by 0.1%: 6308.808 -> 6302.500
+[INFO] [00:00:09] <main> [SEP] separating at width: 6302.500 and loss: 41.5 K 
+[INFO] [00:00:09] <main> [SEP] [s:0,i:0] (*) min_l: 30.2 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:1] (*) min_l: 12.7 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:2] (*) min_l: 10.6 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:4] (*) min_l: 10.6 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:8] (*) min_l: 9.72 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:13] (*) min_l: 9.17 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:14] (*) min_l: 9.14 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:15] (*) min_l: 9.12 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:25] (*) min_l: 2.43 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:26] (S)  min_l: 0
+[INFO] [00:00:09] <main> [SEP] finished, evals/s: 46 K, evals/move: 193, moves/s: 242, iter/s: 165, #workers: 1, total 0.1s
+[INFO] [00:00:09] <main> [EXPL] feasible solution found! (width: 6302.500, dens: 75.781%)
+[INFO] [00:00:09] <main> [EXPL] shrinking strip by 0.1%: 6302.500 -> 6296.197
+[INFO] [00:00:09] <main> [SEP] separating at width: 6296.197 and loss: 41.8 K 
+[INFO] [00:00:09] <main> [SEP] [s:0,i:0] (*) min_l: 26.5 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:3] (*) min_l: 20.6 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:4] (*) min_l: 18.2 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:5] (*) min_l: 11.5 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:6] (*) min_l: 9.54 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:7] (*) min_l: 8.02 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:8] (*) min_l: 1.02 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:9] (S)  min_l: 0
+[INFO] [00:00:09] <main> [SEP] finished, evals/s: 49 K, evals/move: 185, moves/s: 265, iter/s: 85.3, #workers: 1, total 0.1s
+[INFO] [00:00:09] <main> [EXPL] feasible solution found! (width: 6296.197, dens: 75.857%)
+[INFO] [00:00:09] <main> [EXPL] shrinking strip by 0.1%: 6296.197 -> 6289.901
+[INFO] [00:00:09] <main> [SEP] separating at width: 6289.901 and loss: 49.7 K 
+[INFO] [00:00:09] <main> [SEP] [s:0,i:0] (*) min_l: 39.7 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:1] (*) min_l: 37.9 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:2] (*) min_l: 25.3 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:3] (*) min_l: 23.4 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:4] (*) min_l: 19.6 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:9] (*) min_l: 12.5 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:10] (*) min_l: 10.1 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:12] (*) min_l: 9.84 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:26] (S)  min_l: 0
+[INFO] [00:00:09] <main> [SEP] finished, evals/s: 49 K, evals/move: 194, moves/s: 257, iter/s: 107, #workers: 1, total 0.2s
+[INFO] [00:00:09] <main> [EXPL] feasible solution found! (width: 6289.901, dens: 75.933%)
+[INFO] [00:00:09] <main> [EXPL] shrinking strip by 0.1%: 6289.901 -> 6283.611
+[INFO] [00:00:09] <main> [SEP] separating at width: 6283.611 and loss: 46.3 K 
+[INFO] [00:00:09] <main> [SEP] [s:0,i:0] (*) min_l: 28.3 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:13] (*) min_l: 23.7 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:15] (*) min_l: 21.1 K
+[INFO] [00:00:09] <main> [SEP] [s:0,i:17] (*) min_l: 20.6 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:23] (*) min_l: 2.84 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:24] (S)  min_l: 0
+[INFO] [00:00:10] <main> [SEP] finished, evals/s: 73 K, evals/move: 191, moves/s: 385, iter/s: 71.7, #workers: 1, total 0.3s
+[INFO] [00:00:10] <main> [EXPL] feasible solution found! (width: 6283.611, dens: 76.009%)
+[INFO] [00:00:10] <main> [EXPL] shrinking strip by 0.1%: 6283.611 -> 6277.328
+[INFO] [00:00:10] <main> [SEP] separating at width: 6277.328 and loss: 40.4 K 
+[INFO] [00:00:10] <main> [SEP] [s:0,i:0] (*) min_l: 29.1 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:3] (*) min_l: 24.7 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:5] (*) min_l: 23.1 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:7] (*) min_l: 17.1 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:15] (*) min_l: 16.8 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:17] (*) min_l: 7.46 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:23] (*) min_l: 5.00 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:34] (*) min_l: 3.87 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:39] (S)  min_l: 0
+[INFO] [00:00:10] <main> [SEP] finished, evals/s: 51 K, evals/move: 189, moves/s: 271, iter/s: 97.8, #workers: 1, total 0.3s
+[INFO] [00:00:10] <main> [EXPL] feasible solution found! (width: 6277.328, dens: 76.085%)
+[INFO] [00:00:10] <main> [EXPL] shrinking strip by 0.1%: 6277.328 -> 6271.050
+[INFO] [00:00:10] <main> [SEP] separating at width: 6271.050 and loss: 49.0 K 
+[INFO] [00:00:10] <main> [SEP] [s:0,i:0] (*) min_l: 32.5 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:1] (*) min_l: 30.4 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:2] (*) min_l: 25.7 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:10] (*) min_l: 24.8 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:11] (*) min_l: 16.9 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:12] (*) min_l: 11.5 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:13] (*) min_l: 11.5 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:21] (*) min_l: 10.0 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:23] (*) min_l: 1.10 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:24] (S)  min_l: 0
+[INFO] [00:00:10] <main> [SEP] finished, evals/s: 78 K, evals/move: 192, moves/s: 405, iter/s: 111, #workers: 1, total 0.2s
+[INFO] [00:00:10] <main> [EXPL] feasible solution found! (width: 6271.050, dens: 76.161%)
+[INFO] [00:00:10] <main> [EXPL] shrinking strip by 0.1%: 6271.050 -> 6264.779
+[INFO] [00:00:10] <main> [SEP] separating at width: 6264.779 and loss: 51.0 K 
+[INFO] [00:00:10] <main> [SEP] [s:0,i:0] (*) min_l: 36.9 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:1] (*) min_l: 24.3 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:2] (*) min_l: 19.4 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:3] (*) min_l: 17.5 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:5] (*) min_l: 14.4 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:6] (*) min_l: 12.3 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:10] (*) min_l: 9.88 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:11] (*) min_l: 9.79 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:12] (*) min_l: 9.77 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:16] (*) min_l: 8.63 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:18] (*) min_l: 5.14 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:19] (S)  min_l: 0
+[INFO] [00:00:10] <main> [SEP] finished, evals/s: 83 K, evals/move: 191, moves/s: 434, iter/s: 135, #workers: 1, total 0.1s
+[INFO] [00:00:10] <main> [EXPL] feasible solution found! (width: 6264.779, dens: 76.237%)
+[INFO] [00:00:10] <main> [EXPL] shrinking strip by 0.1%: 6264.779 -> 6258.515
+[INFO] [00:00:10] <main> [SEP] separating at width: 6258.515 and loss: 52.6 K 
+[INFO] [00:00:10] <main> [SEP] [s:0,i:0] (*) min_l: 29.1 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:2] (*) min_l: 24.9 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:3] (*) min_l: 19.5 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:5] (*) min_l: 15.1 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:6] (*) min_l: 14.2 K
+[INFO] [00:00:10] <main> [SEP] [s:0,i:7] (*) min_l: 9.74 K
+[INFO] [00:00:11] <main> [SEP] [s:0,i:17] (*) min_l: 9.66 K
+[INFO] [00:00:11] <main> [SEP] [s:0,i:44] (S)  min_l: 0
+[INFO] [00:00:11] <main> [SEP] finished, evals/s: 69 K, evals/move: 190, moves/s: 364, iter/s: 83.4, #workers: 1, total 0.5s
+[INFO] [00:00:11] <main> [EXPL] feasible solution found! (width: 6258.515, dens: 76.313%)
+[INFO] [00:00:11] <main> [EXPL] shrinking strip by 0.1%: 6258.515 -> 6252.256
+[INFO] [00:00:11] <main> [SEP] separating at width: 6252.256 and loss: 48.6 K 
+[INFO] [00:00:11] <main> [SEP] [s:0,i:0] (*) min_l: 29.2 K
+[INFO] [00:00:11] <main> [SEP] [s:0,i:3] (*) min_l: 16.4 K
+[INFO] [00:00:11] <main> [SEP] [s:0,i:4] (*) min_l: 9.76 K
+[INFO] [00:00:11] <main> [SEP] [s:0,i:27] (*) min_l: 7.92 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:159] (*) min_l: 5.48 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:173] (*) min_l: 4.62 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:176] (*) min_l: 1.48 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:180] (S)  min_l: 0
+[INFO] [00:00:13] <main> [SEP] finished, evals/s: 68 K, evals/move: 190, moves/s: 359, iter/s: 98.9, #workers: 1, total 1.8s
+[INFO] [00:00:13] <main> [EXPL] feasible solution found! (width: 6252.256, dens: 76.390%)
+[INFO] [00:00:13] <main> [EXPL] shrinking strip by 0.1%: 6252.256 -> 6246.004
+[INFO] [00:00:13] <main> [SEP] separating at width: 6246.004 and loss: 39.1 K 
+[INFO] [00:00:13] <main> [SEP] [s:0,i:0] (*) min_l: 19.1 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:1] (*) min_l: 12.7 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:2] (*) min_l: 10.7 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:4] (*) min_l: 10.6 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:10] (*) min_l: 10.1 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:11] (*) min_l: 10.1 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:45] (*) min_l: 10.0 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:46] (S)  min_l: 0
+[INFO] [00:00:13] <main> [SEP] finished, evals/s: 56 K, evals/move: 191, moves/s: 295, iter/s: 154, #workers: 1, total 0.2s
+[INFO] [00:00:13] <main> [EXPL] feasible solution found! (width: 6246.004, dens: 76.466%)
+[INFO] [00:00:13] <main> [EXPL] shrinking strip by 0.1%: 6246.004 -> 6239.758
+[INFO] [00:00:13] <main> [SEP] separating at width: 6239.758 and loss: 38.2 K 
+[INFO] [00:00:13] <main> [SEP] [s:0,i:0] (*) min_l: 24.4 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:2] (*) min_l: 20.9 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:6] (*) min_l: 20.7 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:8] (*) min_l: 19.2 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:11] (*) min_l: 12.0 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:12] (*) min_l: 4.78 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:14] (*) min_l: 1.73 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:15] (S)  min_l: 0
+[INFO] [00:00:13] <main> [SEP] finished, evals/s: 68 K, evals/move: 189, moves/s: 360, iter/s: 112, #workers: 1, total 0.1s
+[INFO] [00:00:13] <main> [EXPL] feasible solution found! (width: 6239.758, dens: 76.543%)
+[INFO] [00:00:13] <main> [EXPL] shrinking strip by 0.1%: 6239.758 -> 6233.519
+[INFO] [00:00:13] <main> [SEP] separating at width: 6233.519 and loss: 31.2 K 
+[INFO] [00:00:13] <main> [SEP] [s:0,i:0] (*) min_l: 21.5 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:4] (*) min_l: 20.4 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:10] (*) min_l: 20.4 K
+[INFO] [00:00:13] <main> [SEP] [s:0,i:12] (*) min_l: 10.7 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:213] (*) min_l: 10.6 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:224] (*) min_l: 2.56 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:226] (S)  min_l: 0
+[INFO] [00:00:18] <main> [SEP] finished, evals/s: 76 K, evals/move: 188, moves/s: 404, iter/s: 51.0, #workers: 1, total 4.4s
+[INFO] [00:00:18] <main> [EXPL] feasible solution found! (width: 6233.519, dens: 76.619%)
+[INFO] [00:00:18] <main> [EXPL] shrinking strip by 0.1%: 6233.519 -> 6227.285
+[INFO] [00:00:18] <main> [SEP] separating at width: 6227.285 and loss: 39.2 K 
+[INFO] [00:00:18] <main> [SEP] [s:0,i:0] (*) min_l: 26.7 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:1] (*) min_l: 25.8 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:5] (*) min_l: 15.1 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:6] (*) min_l: 12.5 K
+[INFO] [00:00:18] <main> [SEP] [s:0,i:9] (*) min_l: 9.70 K
+[INFO] [00:00:21] <main> [SEP] [s:0,i:182] (*) min_l: 6.22 K
+[INFO] [00:00:21] <main> [SEP] [s:0,i:190] (*) min_l: 4.22 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:403] (S)  min_l: 0
+[INFO] [00:00:24] <main> [SEP] finished, evals/s: 86 K, evals/move: 189, moves/s: 455, iter/s: 63.8, #workers: 1, total 6.3s
+[INFO] [00:00:24] <main> [EXPL] feasible solution found! (width: 6227.285, dens: 76.696%)
+[INFO] [00:00:24] <main> [EXPL] shrinking strip by 0.1%: 6227.285 -> 6221.058
+[INFO] [00:00:24] <main> [SEP] separating at width: 6221.058 and loss: 34.6 K 
+[INFO] [00:00:24] <main> [SEP] [s:0,i:0] (*) min_l: 24.1 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:2] (*) min_l: 19.0 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:4] (*) min_l: 16.7 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:5] (*) min_l: 14.1 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:6] (*) min_l: 10.4 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:38] (*) min_l: 9.88 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:41] (*) min_l: 6.46 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:43] (S)  min_l: 0
+[INFO] [00:00:24] <main> [SEP] finished, evals/s: 93 K, evals/move: 187, moves/s: 498, iter/s: 103, #workers: 1, total 0.4s
+[INFO] [00:00:24] <main> [EXPL] feasible solution found! (width: 6221.058, dens: 76.773%)
+[INFO] [00:00:24] <main> [EXPL] shrinking strip by 0.1%: 6221.058 -> 6214.837
+[INFO] [00:00:24] <main> [SEP] separating at width: 6214.837 and loss: 37.3 K 
+[INFO] [00:00:24] <main> [SEP] [s:0,i:0] (*) min_l: 29.7 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:4] (*) min_l: 27.9 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:5] (*) min_l: 24.2 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:6] (*) min_l: 14.2 K
+[INFO] [00:00:24] <main> [SEP] [s:0,i:7] (*) min_l: 11.6 K
+[INFO] [00:00:28] <main> [SEP] [s:0,i:208] (*) min_l: 11.1 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:252] (*) min_l: 10.1 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:253] (*) min_l: 9.56 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:255] (S)  min_l: 0
+[INFO] [00:00:29] <main> [SEP] finished, evals/s: 78 K, evals/move: 188, moves/s: 412, iter/s: 54.6, #workers: 1, total 4.6s
+[INFO] [00:00:29] <main> [EXPL] feasible solution found! (width: 6214.837, dens: 76.850%)
+[INFO] [00:00:29] <main> [EXPL] shrinking strip by 0.1%: 6214.837 -> 6208.622
+[INFO] [00:00:29] <main> [SEP] separating at width: 6208.622 and loss: 32.8 K 
+[INFO] [00:00:29] <main> [SEP] [s:0,i:0] (*) min_l: 31.8 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:2] (*) min_l: 31.5 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:4] (*) min_l: 26.3 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:11] (*) min_l: 26.3 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:12] (*) min_l: 25.8 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:23] (*) min_l: 20.3 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:24] (*) min_l: 17.4 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:25] (*) min_l: 17.2 K
+[INFO] [00:00:29] <main> [SEP] [s:0,i:34] (*) min_l: 13.5 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:35] (*) min_l: 12.8 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:36] (*) min_l: 9.30 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:39] (*) min_l: 7.63 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:42] (*) min_l: 7.04 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:44] (*) min_l: 7.02 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:45] (*) min_l: 1.85 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:49] (*) min_l: 989
+[INFO] [00:00:30] <main> [SEP] [s:0,i:50] (S)  min_l: 0
+[INFO] [00:00:30] <main> [SEP] finished, evals/s: 80 K, evals/move: 188, moves/s: 428, iter/s: 93.8, #workers: 1, total 0.5s
+[INFO] [00:00:30] <main> [EXPL] feasible solution found! (width: 6208.622, dens: 76.927%)
+[INFO] [00:00:30] <main> [EXPL] shrinking strip by 0.1%: 6208.622 -> 6202.414
+[INFO] [00:00:30] <main> [SEP] separating at width: 6202.414 and loss: 34.8 K 
+[INFO] [00:00:30] <main> [SEP] [s:0,i:0] (*) min_l: 32.6 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:2] (*) min_l: 31.0 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:4] (*) min_l: 20.6 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:5] (*) min_l: 9.60 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:8] (S)  min_l: 0
+[INFO] [00:00:30] <main> [SEP] finished, evals/s: 82 K, evals/move: 187, moves/s: 437, iter/s: 140, #workers: 1, total 0.0s
+[INFO] [00:00:30] <main> [EXPL] feasible solution found! (width: 6202.414, dens: 77.004%)
+[INFO] [00:00:30] <main> [EXPL] shrinking strip by 0.1%: 6202.414 -> 6196.211
+[INFO] [00:00:30] <main> [SEP] separating at width: 6196.211 and loss: 38.9 K 
+[INFO] [00:00:30] <main> [SEP] [s:0,i:0] (*) min_l: 31.3 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:2] (*) min_l: 20.3 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:4] (*) min_l: 19.2 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:6] (*) min_l: 18.3 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:15] (*) min_l: 16.2 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:16] (*) min_l: 11.2 K
+[INFO] [00:00:30] <main> [SEP] [s:0,i:17] (*) min_l: 9.61 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:218] (*) min_l: 9.61 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:224] (*) min_l: 9.59 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:227] (S)  min_l: 0
+[INFO] [00:00:34] <main> [SEP] finished, evals/s: 85 K, evals/move: 187, moves/s: 455, iter/s: 55.2, #workers: 1, total 4.1s
+[INFO] [00:00:34] <main> [EXPL] feasible solution found! (width: 6196.211, dens: 77.081%)
+[INFO] [00:00:34] <main> [EXPL] shrinking strip by 0.1%: 6196.211 -> 6190.015
+[INFO] [00:00:34] <main> [SEP] separating at width: 6190.015 and loss: 37.2 K 
+[INFO] [00:00:34] <main> [SEP] [s:0,i:0] (*) min_l: 31.2 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:2] (*) min_l: 30.5 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:4] (*) min_l: 25.3 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:5] (*) min_l: 22.3 K
+[INFO] [00:00:34] <main> [SEP] [s:0,i:10] (*) min_l: 10.8 K
+[INFO] [00:00:38] <main> [SEP] [s:0,i:211] (*) min_l: 10.8 K
+[INFO] [00:00:38] <main> [SEP] [s:0,i:219] (*) min_l: 10.8 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:351] (*) min_l: 10.4 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:378] (*) min_l: 9.25 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:379] (S)  min_l: 0
+[INFO] [00:00:40] <main> [SEP] finished, evals/s: 81 K, evals/move: 190, moves/s: 426, iter/s: 63.7, #workers: 1, total 5.9s
+[INFO] [00:00:40] <main> [EXPL] feasible solution found! (width: 6190.015, dens: 77.158%)
+[INFO] [00:00:40] <main> [EXPL] shrinking strip by 0.1%: 6190.015 -> 6183.825
+[INFO] [00:00:40] <main> [SEP] separating at width: 6183.825 and loss: 42.2 K 
+[INFO] [00:00:40] <main> [SEP] [s:0,i:0] (*) min_l: 21.0 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:2] (*) min_l: 20.4 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:12] (*) min_l: 13.9 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:13] (*) min_l: 11.7 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:14] (*) min_l: 10.1 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:21] (*) min_l: 9.63 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:22] (*) min_l: 7.90 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:23] (*) min_l: 7.54 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:24] (*) min_l: 5.01 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:25] (S)  min_l: 0
+[INFO] [00:00:40] <main> [SEP] finished, evals/s: 71 K, evals/move: 188, moves/s: 380, iter/s: 136, #workers: 1, total 0.1s
+[INFO] [00:00:40] <main> [EXPL] feasible solution found! (width: 6183.825, dens: 77.235%)
+[INFO] [00:00:40] <main> [EXPL] shrinking strip by 0.1%: 6183.825 -> 6177.642
+[INFO] [00:00:40] <main> [SEP] separating at width: 6177.642 and loss: 41.2 K 
+[INFO] [00:00:40] <main> [SEP] [s:0,i:0] (*) min_l: 21.2 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:2] (*) min_l: 21.2 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:4] (*) min_l: 21.2 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:9] (*) min_l: 20.6 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:10] (*) min_l: 16.2 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:11] (*) min_l: 8.43 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:14] (*) min_l: 7.24 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:15] (S)  min_l: 0
+[INFO] [00:00:40] <main> [SEP] finished, evals/s: 61 K, evals/move: 191, moves/s: 321, iter/s: 114, #workers: 1, total 0.1s
+[INFO] [00:00:40] <main> [EXPL] feasible solution found! (width: 6177.642, dens: 77.312%)
+[INFO] [00:00:40] <main> [EXPL] shrinking strip by 0.1%: 6177.642 -> 6171.464
+[INFO] [00:00:40] <main> [SEP] separating at width: 6171.464 and loss: 41.8 K 
+[INFO] [00:00:40] <main> [SEP] [s:0,i:0] (*) min_l: 41.4 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:5] (*) min_l: 39.9 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:7] (*) min_l: 37.1 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:9] (*) min_l: 30.3 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:12] (*) min_l: 30.2 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:15] (*) min_l: 26.3 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:16] (*) min_l: 13.2 K
+[INFO] [00:00:40] <main> [SEP] [s:0,i:17] (*) min_l: 9.27 K
+[INFO] [00:00:45] <main> [SEP] [s:0,i:218] (*) min_l: 9.27 K
+[INFO] [00:00:45] <main> [SEP] [s:0,i:234] (*) min_l: 9.17 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:246] (*) min_l: 9.11 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:247] (*) min_l: 7.83 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:262] (*) min_l: 7.19 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:263] (S)  min_l: 0
+[INFO] [00:00:46] <main> [SEP] finished, evals/s: 88 K, evals/move: 188, moves/s: 469, iter/s: 47.2, #workers: 1, total 5.5s
+[INFO] [00:00:46] <main> [EXPL] feasible solution found! (width: 6171.464, dens: 77.390%)
+[INFO] [00:00:46] <main> [EXPL] shrinking strip by 0.1%: 6171.464 -> 6165.292
+[INFO] [00:00:46] <main> [SEP] separating at width: 6165.292 and loss: 58.0 K 
+[INFO] [00:00:46] <main> [SEP] [s:0,i:0] (*) min_l: 40.3 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:1] (*) min_l: 36.1 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:2] (*) min_l: 32.9 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:3] (*) min_l: 26.7 K
+[INFO] [00:00:46] <main> [SEP] [s:0,i:4] (*) min_l: 20.6 K
+[INFO] [00:00:50] <main> [SEP] [s:0,i:205] (*) min_l: 19.8 K
+[INFO] [00:00:50] <main> [SEP] [s:0,i:207] (*) min_l: 19.8 K
+[INFO] [00:00:50] <main> [SEP] [s:0,i:233] (*) min_l: 10.9 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:434] (*) min_l: 10.9 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:449] (*) min_l: 7.58 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:451] (*) min_l: 1.02 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:454] (S)  min_l: 0
+[INFO] [00:00:54] <main> [SEP] finished, evals/s: 85 K, evals/move: 188, moves/s: 455, iter/s: 53.6, #workers: 1, total 8.4s
+[INFO] [00:00:54] <main> [EXPL] feasible solution found! (width: 6165.292, dens: 77.467%)
+[INFO] [00:00:54] <main> [EXPL] shrinking strip by 0.1%: 6165.292 -> 6159.127
+[INFO] [00:00:54] <main> [SEP] separating at width: 6159.127 and loss: 45.5 K 
+[INFO] [00:00:54] <main> [SEP] [s:0,i:0] (*) min_l: 32.4 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:4] (*) min_l: 19.7 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:5] (*) min_l: 8.90 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:8] (*) min_l: 6.60 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:9] (S)  min_l: 0
+[INFO] [00:00:54] <main> [SEP] finished, evals/s: 86 K, evals/move: 180, moves/s: 478, iter/s: 107, #workers: 1, total 0.0s
+[INFO] [00:00:54] <main> [EXPL] feasible solution found! (width: 6159.127, dens: 77.545%)
+[INFO] [00:00:54] <main> [EXPL] shrinking strip by 0.1%: 6159.127 -> 6152.968
+[INFO] [00:00:54] <main> [SEP] separating at width: 6152.968 and loss: 52.9 K 
+[INFO] [00:00:54] <main> [SEP] [s:0,i:0] (*) min_l: 21.0 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:2] (*) min_l: 20.8 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:4] (*) min_l: 20.7 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:6] (*) min_l: 19.6 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:10] (*) min_l: 18.9 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:14] (*) min_l: 10.3 K
+[INFO] [00:00:54] <main> [SEP] [s:0,i:17] (*) min_l: 9.65 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:62] (*) min_l: 8.29 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:63] (*) min_l: 6.72 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:64] (S)  min_l: 0
+[INFO] [00:00:55] <main> [SEP] finished, evals/s: 74 K, evals/move: 190, moves/s: 388, iter/s: 145, #workers: 1, total 0.4s
+[INFO] [00:00:55] <main> [EXPL] feasible solution found! (width: 6152.968, dens: 77.622%)
+[INFO] [00:00:55] <main> [EXPL] shrinking strip by 0.1%: 6152.968 -> 6146.815
+[INFO] [00:00:55] <main> [SEP] separating at width: 6146.815 and loss: 50.1 K 
+[INFO] [00:00:55] <main> [SEP] [s:0,i:0] (*) min_l: 39.3 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:3] (*) min_l: 32.3 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:4] (*) min_l: 22.3 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:5] (*) min_l: 21.9 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:7] (*) min_l: 21.8 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:14] (*) min_l: 21.4 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:26] (*) min_l: 20.7 K
+[INFO] [00:00:55] <main> [SEP] [s:0,i:30] (*) min_l: 20.3 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:231] (*) min_l: 19.9 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:240] (*) min_l: 17.1 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:241] (*) min_l: 11.8 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:242] (*) min_l: 10.5 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:245] (*) min_l: 6.61 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:246] (*) min_l: 1.18 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:247] (S)  min_l: 0
+[INFO] [00:01:00] <main> [SEP] finished, evals/s: 88 K, evals/move: 188, moves/s: 469, iter/s: 46.7, #workers: 1, total 5.2s
+[INFO] [00:01:00] <main> [EXPL] feasible solution found! (width: 6146.815, dens: 77.700%)
+[INFO] [00:01:00] <main> [EXPL] shrinking strip by 0.1%: 6146.815 -> 6140.668
+[INFO] [00:01:00] <main> [SEP] separating at width: 6140.668 and loss: 66.4 K 
+[INFO] [00:01:00] <main> [SEP] [s:0,i:0] (*) min_l: 41.7 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:1] (*) min_l: 39.8 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:2] (*) min_l: 37.5 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:3] (*) min_l: 33.3 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:4] (*) min_l: 30.7 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:6] (*) min_l: 30.5 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:9] (*) min_l: 25.9 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:10] (*) min_l: 21.0 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:12] (*) min_l: 20.0 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:17] (*) min_l: 10.0 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:21] (*) min_l: 9.42 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:23] (*) min_l: 9.41 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:26] (*) min_l: 6.78 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:27] (S)  min_l: 0
+[INFO] [00:01:00] <main> [SEP] finished, evals/s: 82 K, evals/move: 188, moves/s: 438, iter/s: 149, #workers: 1, total 0.1s
+[INFO] [00:01:00] <main> [EXPL] feasible solution found! (width: 6140.668, dens: 77.778%)
+[INFO] [00:01:00] <main> [EXPL] shrinking strip by 0.1%: 6140.668 -> 6134.528
+[INFO] [00:01:00] <main> [SEP] separating at width: 6134.528 and loss: 50.8 K 
+[INFO] [00:01:00] <main> [SEP] [s:0,i:0] (*) min_l: 39.5 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:2] (*) min_l: 31.4 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:4] (*) min_l: 29.7 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:6] (*) min_l: 24.7 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:8] (*) min_l: 20.6 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:10] (*) min_l: 14.4 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:13] (*) min_l: 14.1 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:14] (*) min_l: 10.3 K
+[INFO] [00:01:00] <main> [SEP] [s:0,i:18] (*) min_l: 10.0 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:45] (*) min_l: 9.75 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:51] (S)  min_l: 0
+[INFO] [00:01:01] <main> [SEP] finished, evals/s: 53 K, evals/move: 186, moves/s: 288, iter/s: 139, #workers: 1, total 0.3s
+[INFO] [00:01:01] <main> [EXPL] feasible solution found! (width: 6134.528, dens: 77.856%)
+[INFO] [00:01:01] <main> [EXPL] shrinking strip by 0.1%: 6134.528 -> 6128.394
+[INFO] [00:01:01] <main> [SEP] separating at width: 6128.394 and loss: 53.8 K 
+[INFO] [00:01:01] <main> [SEP] [s:0,i:0] (*) min_l: 43.1 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:2] (*) min_l: 39.0 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:3] (*) min_l: 38.4 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:5] (*) min_l: 31.7 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:6] (*) min_l: 19.0 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:7] (*) min_l: 18.3 K
+[INFO] [00:01:01] <main> [SEP] [s:0,i:8] (*) min_l: 10.1 K
+[INFO] [00:01:06] <main> [SEP] [s:0,i:209] (*) min_l: 10.1 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:289] (*) min_l: 6.32 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:290] (S)  min_l: 0
+[INFO] [00:01:07] <main> [SEP] finished, evals/s: 71 K, evals/move: 187, moves/s: 384, iter/s: 44.7, #workers: 1, total 6.4s
+[INFO] [00:01:07] <main> [EXPL] feasible solution found! (width: 6128.394, dens: 77.934%)
+[INFO] [00:01:07] <main> [EXPL] shrinking strip by 0.1%: 6128.394 -> 6122.265
+[INFO] [00:01:07] <main> [SEP] separating at width: 6122.265 and loss: 46.4 K 
+[INFO] [00:01:07] <main> [SEP] [s:0,i:0] (*) min_l: 20.9 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:6] (*) min_l: 20.6 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:7] (*) min_l: 12.4 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:8] (*) min_l: 10.3 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:10] (*) min_l: 9.82 K
+[INFO] [00:01:07] <main> [SEP] [s:0,i:24] (*) min_l: 8.46 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:60] (*) min_l: 8.13 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:67] (*) min_l: 6.82 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:72] (*) min_l: 4.60 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:74] (*) min_l: 4.17 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:75] (*) min_l: 2.15 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:121] (*) min_l: 853
+[INFO] [00:01:08] <main> [SEP] [s:0,i:122] (S)  min_l: 0
+[INFO] [00:01:08] <main> [SEP] finished, evals/s: 65 K, evals/move: 192, moves/s: 341, iter/s: 120, #workers: 1, total 1.0s
+[INFO] [00:01:08] <main> [EXPL] feasible solution found! (width: 6122.265, dens: 78.012%)
+[INFO] [00:01:08] <main> [EXPL] shrinking strip by 0.1%: 6122.265 -> 6116.143
+[INFO] [00:01:08] <main> [SEP] separating at width: 6116.143 and loss: 47.9 K 
+[INFO] [00:01:08] <main> [SEP] [s:0,i:0] (*) min_l: 25.2 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:1] (*) min_l: 23.7 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:12] (*) min_l: 23.4 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:13] (*) min_l: 23.2 K
+[INFO] [00:01:08] <main> [SEP] [s:0,i:14] (*) min_l: 20.3 K
+[INFO] [00:01:16] <main> [SEP] [s:0,i:215] (*) min_l: 18.6 K
+[INFO] [00:01:16] <main> [SEP] [s:0,i:219] (*) min_l: 18.2 K
+[INFO] [00:01:16] <main> [SEP] [s:0,i:220] (*) min_l: 10.6 K
+[INFO] [00:01:16] <main> [SEP] [s:0,i:222] (*) min_l: 8.36 K
+[INFO] [00:01:16] <main> [SEP] [s:0,i:233] (*) min_l: 7.40 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:243] (*) min_l: 6.53 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:244] (*) min_l: 6.53 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:246] (*) min_l: 3.20 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:247] (*) min_l: 2.60 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:248] (S)  min_l: 0
+[INFO] [00:01:17] <main> [SEP] finished, evals/s: 84 K, evals/move: 190, moves/s: 445, iter/s: 28.9, #workers: 1, total 8.5s
+[INFO] [00:01:17] <main> [EXPL] feasible solution found! (width: 6116.143, dens: 78.090%)
+[INFO] [00:01:17] <main> [EXPL] shrinking strip by 0.1%: 6116.143 -> 6110.027
+[INFO] [00:01:17] <main> [SEP] separating at width: 6110.027 and loss: 46.7 K 
+[INFO] [00:01:17] <main> [SEP] [s:0,i:0] (*) min_l: 27.7 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:3] (*) min_l: 27.5 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:22] (*) min_l: 27.5 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:23] (*) min_l: 20.1 K
+[INFO] [00:01:17] <main> [SEP] [s:0,i:34] (*) min_l: 17.5 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:235] (*) min_l: 10.4 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:237] (*) min_l: 10.4 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:257] (*) min_l: 9.54 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:261] (*) min_l: 6.34 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:264] (*) min_l: 4.46 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:265] (S)  min_l: 0
+[INFO] [00:01:23] <main> [SEP] finished, evals/s: 79 K, evals/move: 188, moves/s: 422, iter/s: 41.8, #workers: 1, total 6.3s
+[INFO] [00:01:23] <main> [EXPL] feasible solution found! (width: 6110.027, dens: 78.168%)
+[INFO] [00:01:23] <main> [EXPL] shrinking strip by 0.1%: 6110.027 -> 6103.917
+[INFO] [00:01:23] <main> [SEP] separating at width: 6103.917 and loss: 32.7 K 
+[INFO] [00:01:23] <main> [SEP] [s:0,i:0] (*) min_l: 32.1 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:1] (*) min_l: 31.0 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:11] (*) min_l: 19.6 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:15] (*) min_l: 14.5 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:17] (*) min_l: 12.7 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:22] (*) min_l: 12.3 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:23] (*) min_l: 10.7 K
+[INFO] [00:01:23] <main> [SEP] [s:0,i:27] (*) min_l: 10.0 K
+[INFO] [00:01:29] <main> [SEP] [s:0,i:228] (*) min_l: 10.0 K
+[INFO] [00:01:29] <main> [SEP] [s:0,i:234] (*) min_l: 10.0 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:242] (*) min_l: 9.97 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:245] (*) min_l: 9.96 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:249] (*) min_l: 9.45 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:252] (*) min_l: 9.44 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:258] (*) min_l: 8.63 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:259] (S)  min_l: 0
+[INFO] [00:01:30] <main> [SEP] finished, evals/s: 75 K, evals/move: 187, moves/s: 400, iter/s: 38.4, #workers: 1, total 6.7s
+[INFO] [00:01:30] <main> [EXPL] feasible solution found! (width: 6103.917, dens: 78.246%)
+[INFO] [00:01:30] <main> [EXPL] shrinking strip by 0.1%: 6103.917 -> 6097.813
+[INFO] [00:01:30] <main> [SEP] separating at width: 6097.813 and loss: 47.6 K 
+[INFO] [00:01:30] <main> [SEP] [s:0,i:0] (*) min_l: 45.6 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:2] (*) min_l: 43.0 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:3] (*) min_l: 34.2 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:4] (*) min_l: 26.8 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:9] (*) min_l: 25.3 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:10] (*) min_l: 22.2 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:11] (*) min_l: 15.5 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:12] (*) min_l: 14.8 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:20] (*) min_l: 13.7 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:24] (*) min_l: 12.1 K
+[INFO] [00:01:30] <main> [SEP] [s:0,i:40] (*) min_l: 10.0 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:241] (*) min_l: 9.99 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:244] (*) min_l: 4.78 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:251] (S)  min_l: 0
+[INFO] [00:01:37] <main> [SEP] finished, evals/s: 72 K, evals/move: 187, moves/s: 388, iter/s: 34.7, #workers: 1, total 7.2s
+[INFO] [00:01:37] <main> [EXPL] feasible solution found! (width: 6097.813, dens: 78.325%)
+[INFO] [00:01:37] <main> [EXPL] shrinking strip by 0.1%: 6097.813 -> 6091.715
+[INFO] [00:01:37] <main> [SEP] separating at width: 6091.715 and loss: 47.4 K 
+[INFO] [00:01:37] <main> [SEP] [s:0,i:0] (*) min_l: 44.9 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:2] (*) min_l: 42.0 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:4] (*) min_l: 36.6 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:9] (*) min_l: 36.2 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:16] (*) min_l: 34.8 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:20] (*) min_l: 32.3 K
+[INFO] [00:01:37] <main> [SEP] [s:0,i:21] (*) min_l: 31.8 K
+[INFO] [00:01:38] <main> [SEP] [s:0,i:38] (*) min_l: 24.7 K
+[INFO] [00:01:38] <main> [SEP] [s:0,i:43] (*) min_l: 19.8 K
+[INFO] [00:01:38] <main> [SEP] [s:0,i:44] (*) min_l: 11.4 K
+[INFO] [00:01:44] <main> [SEP] [s:0,i:245] (*) min_l: 11.4 K
+[INFO] [00:01:49] <main> [SEP] [s:1,i:448] (*) min_l: 11.3 K
+[INFO] [00:01:49] <main> [SEP] [s:1,i:450] (*) min_l: 10.9 K
+[INFO] [00:01:49] <main> [SEP] [s:1,i:453] (*) min_l: 10.5 K
+[INFO] [00:01:49] <main> [SEP] [s:1,i:457] (*) min_l: 10.4 K
+[INFO] [00:01:49] <main> [SEP] [s:1,i:462] (*) min_l: 10.3 K
+[INFO] [00:01:49] <main> [SEP] [s:1,i:485] (*) min_l: 10.3 K
+[INFO] [00:01:56] <main> [SEP] finished, evals/s: 84 K, evals/move: 188, moves/s: 446, iter/s: 34.6, #workers: 1, total 18.s
+[INFO] [00:01:56] <main> [EXPL] unable to reach feasibility (width: 6091.715, dens: 78.403%, min loss: 10.3 K)
+[INFO] [00:01:56] <main> [EXPL] starting solution 0/1 selected from solution pool (l: 10.3 K) to disrupt
+[INFO] [00:01:56] <main> [EXPL] disrupting by swapping two large items (id: 1 <-> 2)
+[INFO] [00:01:56] <main> [EXPL] finished, best feasible solution: width: 6097.813 (78.325%), evals/s: 79.4 K, elapsed: 114.865s
+[INFO] [00:01:59] <main> [CMPR] success at 0.050% (6094.764 | 78.364%)
+[INFO] [00:02:02] <main> [CMPR] success at 0.046% (6091.947 | 78.400%)
+[INFO] [00:02:02] <main> [CMPR] success at 0.043% (6089.353 | 78.433%)
+[INFO] [00:02:03] <main> [CMPR] success at 0.042% (6086.810 | 78.466%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.041% (6084.303 | 78.498%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.036% (6082.098 | 78.527%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.036% (6079.901 | 78.555%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.036% (6077.711 | 78.584%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.036% (6075.533 | 78.612%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.036% (6073.360 | 78.640%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.036% (6071.195 | 78.668%)
+[INFO] [00:02:07] <main> [CMPR] success at 0.035% (6069.043 | 78.696%)
+[INFO] [00:02:12] <main> [CMPR] success at 0.035% (6066.903 | 78.724%)
+[INFO] [00:02:12] <main> [CMPR] success at 0.029% (6065.145 | 78.746%)
+[INFO] [00:02:17] <main> [CMPR] success at 0.029% (6063.399 | 78.769%)
+[INFO] [00:02:20] <main> [CMPR] success at 0.023% (6062.010 | 78.787%)
+[INFO] [00:02:21] <main> [CMPR] success at 0.020% (6060.825 | 78.803%)
+[INFO] [00:02:21] <main> [CMPR] success at 0.018% (6059.713 | 78.817%)
+[INFO] [00:02:21] <main> [CMPR] success at 0.018% (6058.625 | 78.831%)
+[INFO] [00:02:21] <main> [CMPR] success at 0.018% (6057.542 | 78.845%)
+[INFO] [00:02:21] <main> [CMPR] success at 0.018% (6056.466 | 78.859%)
+[INFO] [00:02:21] <main> [CMPR] success at 0.018% (6055.397 | 78.873%)
+[INFO] [00:02:24] <main> [CMPR] success at 0.017% (6054.344 | 78.887%)
+[INFO] [00:02:24] <main> [CMPR] success at 0.014% (6053.511 | 78.898%)
+[INFO] [00:02:24] <main> [CMPR] success at 0.014% (6052.687 | 78.908%)
+[INFO] [00:02:24] <main> [CMPR] success at 0.013% (6051.870 | 78.919%)
+[INFO] [00:02:24] <main> [CMPR] success at 0.013% (6051.059 | 78.930%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.013% (6050.255 | 78.940%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.013% (6049.460 | 78.951%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.013% (6048.682 | 78.961%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.013% (6047.922 | 78.971%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.012% (6047.172 | 78.980%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.012% (6046.431 | 78.990%)
+[INFO] [00:02:25] <main> [CMPR] success at 0.012% (6045.699 | 79.000%)
+[INFO] [00:02:26] <main> [CMPR] success at 0.012% (6044.972 | 79.009%)
+[INFO] [00:02:26] <main> [CMPR] success at 0.012% (6044.254 | 79.019%)
+[INFO] [00:02:29] <main> [CMPR] success at 0.012% (6043.548 | 79.028%)
+[INFO] [00:02:29] <main> [CMPR] success at 0.007% (6043.126 | 79.033%)
+[INFO] [00:02:30] <main> [CMPR] success at 0.007% (6042.709 | 79.039%)
+[INFO] [00:02:35] <main> [CMPR] failed at 0.007%
+[INFO] [00:02:35] <main> [CMPR] finished, compressed from 78.325% to 79.039% (+0.714%)
+[INFO] [00:02:35] <main> [IO] svg exported to file://\\?\C:\Users\ADMIN\Downloads\IT HACKATHON\demover2_upgrate\target-results\set_000055\seed-1\output\final_hackathon.svg
+[INFO] [00:02:36] <main> [IO] json exported to file://\\?\C:\Users\ADMIN\Downloads\IT HACKATHON\demover2_upgrate\target-results\set_000055\seed-1\output\final_hackathon.json

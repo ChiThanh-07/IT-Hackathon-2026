@@ -1,0 +1,124 @@
+% !TeX program = xelatex
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=30mm,bottom=30mm,left=31mm,right=31mm]{geometry}
+\usepackage{fontspec}
+\setmainfont[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-italic.otf,BoldItalicFont=lmroman10-bolditalic.otf]{lmroman10-regular.otf}
+
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\title{Các thuật toán heuristic cho bài toán\protect\\xếp bộ rập bất quy tắc trên tấm vải}
+\author{Nhóm nghiên cứu IT Hackathon 2026}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Bài toán xét một tấm vải chữ nhật cố định và một bộ rập gồm các đa giác hoặc hình tròn với số lượng quy định. Mục tiêu là xếp nhiều bộ hoàn chỉnh nhất, với khe tối thiểu giữa hai mảnh. Bài viết mô tả hai chế độ đã triển khai trong demo. Chế độ thứ nhất dùng điều khiển Monte Carlo dạng bảng để chọn góc trong một thuật toán xếp theo hàng. Chế độ thứ hai thử nhiều cách xếp khung bao, kết hợp tìm kiếm cục bộ để sửa các bố cục tạm thời có va chạm. Trong một lượt đo trên 10 test thuộc tập train, với ngân sách 5 giây mỗi chế độ trên mỗi test, hai chế độ lần lượt đạt trung bình 10,1 và 13,8 bộ hoàn chỉnh.
+\par\smallskip
+\noindent\textit{Từ khóa}\quad xếp rập bất quy tắc, Monte Carlo, khung bao, tìm kiếm cục bộ, diện tích vải thừa.
+\end{abstract}
+
+\section{Giới thiệu}
+Fischetti và Luzzi \cite{mip} dùng lập trình nguyên hỗn hợp để nghiên cứu các bài toán xếp hình bất quy tắc. Bài toán trong demo dùng một tấm vải cố định và số bản sao của bộ rập là biến quyết định. Phần dưới trình bày mô hình hình học, các heuristic và cách kiểm chứng, theo bố cục bài báo tham khảo. Công thức ở Mục~\ref{sec:model} đặc tả điều kiện khả thi. Demo tìm lời giải bằng lấy mẫu và tìm kiếm cục bộ.
+
+Hướng chọn góc được gợi ý bởi Abdou và cộng sự \cite{abdou}. Fang và cộng sự \cite{fang} khảo sát các phương pháp học tăng cường để chọn thứ tự mảnh kết hợp NFP. Phiên bản demo hiện tại học hạng của góc ứng viên bằng một bảng giá trị. Thứ tự mảnh được sinh bằng heuristic diện tích có nhiễu. Việc sửa bố cục tạm thời có va chạm lấy cảm hứng từ Sparrow \cite{sparrow}.
+
+\section{Phát biểu bài toán}\label{sec:model}
+Gọi \(B=[0,L]\times[0,W]\) là tấm vải, \(P_i\) là miền của loại mảnh \(i\), \(q_i\) là số bản sao của loại đó trong một bộ. Với \(n\) bộ, mỗi mảnh có chỉ số \(a=(s,i,j)\), trong đó \(1\le s\le n\) và \(1\le j\le q_i\). Mảnh đã đặt có miền \(X_a=R(\theta_a)P_i+t_a\), với ma trận quay và vectơ tịnh tiến
+\[
+ R(\theta)=\begin{pmatrix}\cos\theta&-\sin\theta\\
+ \sin\theta&\cos\theta\end{pmatrix},
+ \qquad t_a=(x_a,y_a)^\top .
+\]
+Hình tròn chỉ cần xác định tâm. Một bố cục khả thi thỏa mãn
+\begin{align}
+ X_a &\subseteq B &&\text{với mọi }a,\\
+ \operatorname{dist}(X_a,X_b)&\ge g &&\text{với mọi }a\ne b,
+\end{align}
+với \(g=1\,\mathrm{mm}\) và khoảng cách được đo giữa hai miền hình. Mảnh được chạm mép vải. Số lượng \(q_i\) áp dụng riêng cho mỗi bộ. Diện tích bộ rập và chỉ số đánh giá là
+\begin{align}
+ A_{\text{bộ}} &= \sum_i q_i\operatorname{area}(P_i),\\
+ WA(n)&=LW-nA_{\text{bộ}},\qquad
+ \eta(n)=\frac{nA_{\text{bộ}}}{LW}.
+\end{align}
+Với test cố định, tối đa hóa \(n\) tương đương tối thiểu hóa \(WA\). Cận trên theo diện tích là \(U=\lfloor LW/A_{\text{bộ}}\rfloor\). Đạt \(U\) với một bố cục hợp lệ chứng minh tối ưu trên test đó.
+
+\section{Thuật toán xếp theo hàng và chọn góc Monte Carlo}
+Mỗi đa giác có 24 góc ban đầu \(0^\circ,15^\circ,\ldots,345^\circ\). Với mỗi góc, chương trình tính khung bao song song trục, có chiều rộng \(w\) và chiều cao \(h\). Gọi \((x,y)\) là vị trí dự kiến của góc dưới trái khung bao. Góc được xét nếu \(x+w\le L\) và \(y+h\le W\). Khoảng đệm giữa hai khung liền kề là \(1{,}00001\,\mathrm{mm}\). Khi hết chỗ trong hàng, thuật toán chuyển sang hàng mới. Mỗi lượt sinh một thứ tự mảnh cho một bộ bằng cách sắp xếp giảm dần theo diện tích nhân một hệ số ngẫu nhiên trong khoảng \([0{,}7;1{,}3)\), rồi dùng lại thứ tự đó cho các bộ tiếp theo.
+
+Tại thời điểm đặt mảnh, trạng thái bảng gồm loại hình (đa giác hoặc hình tròn), phần tư theo trục \(x\) của vị trí đang xét, dấu hiệu hàng đã có mảnh và số góc vừa. Các góc được xếp hạng tăng dần theo \(w\max(h,H)\), với \(H\) là chiều cao hàng hiện tại. Hành động là chọn một trong tối đa ba hạng đầu. Chính sách chọn ngẫu nhiên với xác suất \(0{,}25\), còn lại chọn hạng có giá trị ước lượng lớn nhất.
+
+Nếu lượt xếp kết thúc với \(n\) bộ đầy đủ, lợi tức là \(G=n/\max(1,U)\). Mỗi cặp trạng thái--hành động đã gặp được cập nhật một lần trong lượt bằng trung bình tích lũy
+\[
+ Q(s,a)\leftarrow Q(s,a)+\frac{G-Q(s,a)}{C(s,a)},
+\]
+với \(C(s,a)\) đếm số lượt đã cập nhật cho cặp đó. Biểu diễn trạng thái chỉ giữ một phần thông tin bố cục. Chính sách là bộ chọn hạng của góc trên tập ứng viên, được học từ kết quả của cả lượt xếp.
+
+\section{Tìm kiếm sâu và sửa va chạm}
+\subsection{Xếp theo các hình chữ nhật trống}
+Chế độ tìm kiếm sâu lấy bố cục khởi tạo từ một lượt xếp theo hàng khi chưa có lời giải. Gọi \(k\) là số bộ tốt nhất đã lưu. Mỗi khởi điểm tạo đủ mảnh cho \(k+1\) bộ và thử sắp xếp lại từ đầu. Các bản sao được trộn theo diện tích có nhiễu. Với từng mảnh và góc, thuật toán thử đặt khung bao vào góc dưới trái của mỗi hình chữ nhật trống. Kích thước khung được cộng đệm theo hai trục. Tấm vải ảo cũng được thêm cùng một lượng đệm ở mép phải và mép trên để hình thật vẫn có thể chạm mép.
+
+Một lượt chọn ngẫu nhiên một quy tắc xếp hạng vị trí: cạnh dư ngắn nhất, diện tích dư nhỏ nhất hoặc ưu tiên mép phải của mảnh có hoành độ nhỏ. Sau khi đặt mảnh, thuật toán tách các vùng trống bị cắt và bỏ các vùng nằm hoàn toàn trong vùng khác. Sau mỗi tám lượt, thuật toán thử thêm một góc ngẫu nhiên cho từng loại đa giác, thay thế góc ngẫu nhiên của lần trước.
+
+\subsection{Sửa bố cục bằng tìm kiếm cục bộ}
+Bộ sửa chèn đủ mảnh của bộ mới vào bản sao của bố cục tốt nhất. Với mỗi mảnh mới, chương trình thử tối đa 16 vị trí và góc ngẫu nhiên, ưu tiên ứng viên có ít cặp vi phạm. Nếu còn xung đột, nó chọn một mảnh trong danh sách xung đột và thử tối đa 12 phép đặt lại, gồm nhiễu quanh vị trí cũ và lấy mẫu trên toàn tấm vải. Một phép đặt lại được chấp nhận nếu số cặp vi phạm liên quan đến mảnh đó giảm hoặc giữ nguyên. Hàm dẫn hướng là
+\[
+ F(X)=\sum_{a<b}\mathbf{1}\{\operatorname{dist}(X_a,X_b)<g'\},
+ \qquad g'=1{,}00001\,\mathrm{mm}.
+\]
+Ứng viên được giữ trong biên bằng cách giới hạn vị trí khung bao. Cả mảnh cũ và mảnh mới đều có thể được dời. Các bước ngang điểm có thể giúp đổi bố cục, nhưng tìm kiếm vẫn có thể mắc kẹt. Chế độ Monte Carlo dùng bộ sửa ở phần sau của ngân sách chạy. Chế độ sâu gọi một lượt sửa có giới hạn thời gian sau mỗi bốn lượt thử khung bao. Người dùng có thể dừng chế độ sâu và giữ kết quả tốt nhất.
+
+\section{Bộ kiểm tra và giao thức thực nghiệm}
+Trình chấm cục bộ đối chiếu số lượng theo mã bộ và mã loại. Với đa giác, nó khớp phép quay và tịnh tiến từ danh sách đỉnh theo đúng thứ tự, rồi kiểm tra sai lệch từng đỉnh trong dung sai \(10^{-6}\,\mathrm{mm}\). Sau khi khớp, nó kiểm tra biên vải và khoảng cách giữa các hình. Khung bao giúp bỏ qua các cặp ở xa. Các kiểm tra còn lại sử dụng cạnh, phép thử chứa điểm và bán kính hình tròn. Chương trình chỉ cập nhật bố cục tốt nhất sau khi trình chấm cục bộ chấp nhận. Một bố cục lỗi được chấm \(n=0\) và \(WA=LW\).
+
+Bảng~\ref{tab:results} lấy từ tệp \texttt{benchmark-results.json} của demo. Hai chế độ bắt đầu từ vải trống, dùng ngân sách danh nghĩa 5 giây cho mỗi test và luân phiên thứ tự chạy giữa các test. Benchmark đo mỗi cặp test--chế độ một lần. Ký hiệu MC chỉ chế độ Monte Carlo có bước sửa. Ký hiệu Sâu chỉ chế độ thử nhiều khởi điểm có bước sửa.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Số bộ hợp lệ và WA trên 10 test. WA làm tròn đến mm\(^2\).}
+\label{tab:results}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Test & Bộ MC & Bộ Sâu & WA MC & WA Sâu\\
+\midrule
+\texttt{set\_000000} & 15 & 21 & 5\\,236\,075 & 3\\,730\,505 \\
+\texttt{set\_000055} & 9 & 12 & 4\\,701\,573 & 3\\,268\,764 \\
+\texttt{set\_000146} & 13 & 19 & 5\\,568\,428 & 3\\,984\,626 \\
+\texttt{set\_000215} & 15 & 18 & 4\\,926\,772 & 4\\,112\,126 \\
+\texttt{set\_000271} & 4 & 5 & 5\\,048\,019 & 4\\,060\,024 \\
+\texttt{set\_000298} & 9 & 13 & 4\\,809\,521 & 2\\,947\,087 \\
+\texttt{set\_000499} & 3 & 5 & 5\\,803\,068 & 3\\,671\,779 \\
+\texttt{set\_000653} & 5 & 7 & 5\\,041\,917 & 3\\,458\,684 \\
+\texttt{set\_000836} & 17 & 23 & 4\\,940\,036 & 3\\,507\,108 \\
+\texttt{set\_000999} & 11 & 15 & 4\\,986\,135 & 3\\,526\,547 \\
+\midrule
+Trung bình & 10{,}1 & 13{,}8 & 5\\,106\,154 & 3\\,626\,725 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Thảo luận và kết luận}
+Trong lượt đo này, cả 20 kết quả đều hợp lệ theo trình chấm cục bộ. Tìm kiếm sâu đạt 138 bộ, so với 101 bộ của Monte Carlo, và đạt nhiều bộ hơn trên cả 10 test. Tổng WA giảm từ khoảng 51,06 triệu xuống 36,27 triệu mm\(^2\), tương ứng khoảng 28,97\%. Tỷ lệ sử dụng vải trung bình tăng từ 43,26\% lên 59,70\%.
+
+Bố cục dựng bằng khung bao có thể bỏ lỡ cách ghép mảnh trong các hõm. Bộ sửa đếm số cặp vi phạm nên hai vị trí có độ xuyên lấn khác nhau vẫn có thể nhận cùng một điểm. Hai chế độ cũng dùng cùng bộ sửa, vì vậy phép đo này so sánh hai cấu hình hoàn chỉnh và chưa định lượng riêng tác dụng của học Monte Carlo hay của sửa va chạm. Các test được lấy từ tập train và kết quả phụ thuộc vào lấy mẫu ngẫu nhiên. Kết luận về mức cải thiện ổn định cần nhiều lượt chạy trên các họ hình dạng giữ riêng. Trình chấm dùng trong phép đo là triển khai cục bộ của demo.
+
+\begin{thebibliography}{9}
+\bibitem{mip} M. Fischetti và I. Luzzi.
+\textit{Mixed-Integer Programming models for nesting problems}.
+Bản thảo sửa ngày 20 tháng 9 năm 2007.
+\href{https://www.dei.unipd.it/~fisch/papers/MIP_models_for_nesting.pdf}{Bản PDF}.
+\bibitem{abdou} K. Abdou và cộng sự.
+\textit{Nest smarter, not harder: a hybrid vision-based deep reinforcement learning agent for packing 2D irregular geometries by rotational placement}.
+\href{https://doi.org/10.1007/s10845-025-02620-6}{DOI}.
+\bibitem{fang} J. Fang và cộng sự.
+\textit{A Hybrid Reinforcement Learning Algorithm for 2D Irregular Packing Problems}.
+Mathematics, 11(2), 327, 2023.
+\href{https://doi.org/10.3390/math11020327}{DOI}.
+\bibitem{sparrow} J. Gardeyn, G. Vanden Berghe và T. Wauters.
+\textit{An open-source heuristic to reboot 2D nesting research}.
+arXiv:2509.13329, 2025.
+\href{https://arxiv.org/abs/2509.13329}{Bản thảo}.
+\end{thebibliography}
+\end{document}
+

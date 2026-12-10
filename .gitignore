@@ -1,0 +1,17 @@
+# Binaries & build artifacts
+*.exe
+*.o
+*.obj
+*.dll
+*.so
+*.out
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Temporary solver inputs/outputs
+Demo_ver_5/t*.txt
+Demo_ver_5/*_out*.txt
+Demo_ver_4/_t_*
+*.tmp

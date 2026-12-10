@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(f,'utf8').replace(/^\uFEFF/,'');
+const d=JSON.parse(read('sample.json'));
+let latest={placements:[]},policy;
+const ctx=vm.createContext({d,performance,importScripts(){},postMessage(m){if(m.out)latest=m.out;if(m.done)policy=m.model}});
+vm.runInContext(read('engine.js')+'\n'+read('solver.js')+'\nonmessage({data:{d,seconds:4}})',ctx);
+const grade=vm.runInContext('grade',ctx);
+assert.ok(grade(d,latest).n>0);
+const circle={L:10,W:10,pieces:[{id:'c',quantity:2,radius:1}]};
+const pair=x=>({placements:[[1,1],[x,1]].map(center=>({set_id:1,piece_id:'c',center}))});
+assert.ok(grade(circle,pair(4)).valid);assert.ok(!grade(circle,pair(3.99)).valid);
+assert.ok(!grade(circle,pair(2)).valid);assert.ok(!grade(circle,pair(10)).valid);
+assert.ok(!grade(circle,{placements:pair(4).placements.slice(1)}).valid);
+assert.ok(grade(circle,{placements:[]}).valid);
+fs.writeFileSync('example-result.json',JSON.stringify(latest));
+fs.writeFileSync('policy.json',JSON.stringify(policy));
+console.log(grade(d,latest));
