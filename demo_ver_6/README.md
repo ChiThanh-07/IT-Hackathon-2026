@@ -18,5 +18,14 @@ Thư mục `demo_ver_6/` đóng gói hoàn chỉnh **phiên bản thuật toán 
 ```bash
 # Chạy giao diện Web Demo (tự biên dịch nest7 nếu chưa có)
 python demo_ver_6/server.py --port 8766
+
+# Chạy benchmark chuẩn thi (<= 120s) trên 1.000 test TRAIN/train/
+python demo_ver_6/benchmark_120s.py --suite train --seconds 105 --workers 8
+
+# Chạy benchmark chuẩn thi (<= 120s) trên 211 test tự sinh (Test_100/ + stress_tests/)
+python demo_ver_6/benchmark_120s.py --suite generated --seconds 105 --workers 8
+
+# Chạy toàn bộ cả 2 tập (hỗ trợ tự Resume nếu ngắt giữa chừng)
+python demo_ver_6/benchmark_120s.py --suite all --seconds 105 --workers 8
 ```
 Mở `http://127.0.0.1:8766/` để chạy từng test hoặc chạy đánh giá lô 10 test trên `TRAIN/train/`, `TRAIN/Test_100/`, `TRAIN/stress_tests/`.
