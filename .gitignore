@@ -10,8 +10,14 @@
 __pycache__/
 *.pyc
 
+# Office temp lock files
+~$*
+
 # Temporary solver inputs/outputs
 Demo_ver_5/t*.txt
 Demo_ver_5/*_out*.txt
+Demo_ver_5/ts*.txt
+Demo_ver_5/ts*.json
+Demo_ver_5/exp499*
 Demo_ver_4/_t_*
 *.tmp

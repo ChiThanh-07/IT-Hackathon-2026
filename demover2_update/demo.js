@@ -238,7 +238,7 @@ $('mode').onchange = () => {
   const m = $('mode').value;
   if (m === 'unified') {
     $('samples').value = 100;
-    $('mode-hint').textContent = 'Thuật toán hợp nhất (1 file C++ duy nhất: nest5.cpp): xử lý đồng nhất đa giác tới 256 đỉnh, hình tròn, hốc lõm và nén cục bộ đa luồng.';
+    $('mode-hint').textContent = 'Mô hình mới nest7 (1 file C++ duy nhất): tự thích ứng cho đa giác train/, hình tròn tổ ong, hốc lõm (nudgeFreeIdx), tách đồng thời kiểu ILSQN và UCB1 Bandit.';
   } else if (m === 'hybrid') {
     $('samples').value = 0;
     $('mode-hint').textContent = 'Demo v2 nâng cấp (nest): K=0 để tự tăng K khi kẹt, kết hợp co dải GLS.';
@@ -493,6 +493,7 @@ async function ensureBatchSvg(item, svgEl, btn) {
 function renderBatch(st) {
   $('batch-run').disabled = st.running;
   $('batch-stop').disabled = !st.running;
+  $('batch-source').disabled = st.running;
   $('batch-count').disabled = st.running;
   $('batch-seconds').disabled = st.running;
 
@@ -613,13 +614,14 @@ async function pollBatch() {
 }
 
 $('batch-run').onclick = async () => {
+  const source = $('batch-source').value;
   const count = Math.max(1, Math.min(50, $('batch-count').valueAsNumber || 10));
-  const seconds = Math.max(1, Math.min(120, $('batch-seconds').valueAsNumber || 15));
-  $('batch-run').textContent = `Chạy ${count} test ngẫu nhiên`;
+  const seconds = Math.max(1, Math.min(120, $('batch-seconds').valueAsNumber || 105));
+  $('batch-run').textContent = `Chạy ${count} test`;
   batchLayoutCache.clear();
   $('batch-grid').replaceChildren();
   try {
-    await api('/api/batch/start', {count, seconds, seed: $('seed').valueAsNumber || 1, samples: $('samples').valueAsNumber || 100});
+    await api('/api/batch/start', {source, count, seconds, seed: $('seed').valueAsNumber || 1, samples: $('samples').valueAsNumber || 100});
     pollBatch();
   } catch (err) {
     $('b-status').textContent = err.message;

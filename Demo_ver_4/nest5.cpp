@@ -207,8 +207,43 @@ static void allCol(){int N=pcs.size();col.assign(N,{});
   for(int i=0;i<N;i++)for(int j=i+1;j<N;j++){const Pc&a=pcs[i],&b=pcs[j];
     if(a.x1+GG<=b.x0||b.x1+GG<=a.x0||a.y1+GG<=b.y0||b.y1+GG<=a.y0)continue;
     D p=pen(a,b);if(p>0){col[i].push_back({j,p});col[j].push_back({i,p});}}}
+static bool useNudge=false;
+static bool continuousSep(int maxIters){
+  int N=pcs.size();
+  vector<D> fx(N),fy(N);
+  for(int it=0;it<maxIters;it++){
+    if(now()>DEADLINE)return false;
+    bool any=false;
+    fill(fx.begin(),fx.end(),0.0);fill(fy.begin(),fy.end(),0.0);
+    for(int i=0;i<N;i++){
+      for(auto&pr:col[i]){
+        int j=pr.first;if(i>=j)continue;
+        any=true;
+        D dx=pcs[i].x-pcs[j].x, dy=pcs[i].y-pcs[j].y;
+        D d=hypot(dx,dy);
+        if(d<1e-6){dx=1.0;dy=0.0;d=1.0;}
+        D push=min(pr.second*0.65, 25.0);
+        D ux=dx/d*push, uy=dy/d*push;
+        fx[i]+=ux; fy[i]+=uy; fx[j]-=ux; fy[j]-=uy;
+      }
+    }
+    if(!any)return true;
+    for(int i=0;i<N;i++){
+      if(fabs(fx[i])+fabs(fy[i])<1e-7)continue;
+      int keepS=pcs[i].s;
+      Pc c;build(c,pcs[i].t,pcs[i].x+fx[i],pcs[i].y+fy[i],pcs[i].a);
+      c.s=keepS;pcs[i]=c;
+    }
+    allCol();
+  }
+  for(int i=0;i<N;i++)if(!col[i].empty())return false;
+  return true;
+}
+
 static bool gls(double tlim,int maxNoImp,int NG,int NF){
-  Wt.clear();allCol();D bestTot=1e18;int noimp=0;vector<Pc> bestP=pcs;double t0=now();
+  Wt.clear();allCol();
+  if(useNudge && DEADLINE-now()>0.8 && continuousSep(16))return true;
+  D bestTot=1e18;int noimp=0;vector<Pc> bestP=pcs;double t0=now();
   while(true){
     D tot=0;vector<int> cl;
     for(size_t i=0;i<pcs.size();i++)if(!col[i].empty()){cl.push_back(i);for(auto&pr:col[i])if((int)i<pr.first)tot+=pr.second*SC[pcs[i].t][pcs[pr.first].t];}
@@ -248,7 +283,8 @@ static void save(const string&fn,int n,D len){
   for(auto&p:pcs)fprintf(f,"%d %d %.12f %.12f %.12f\n",p.s,p.t,p.x,p.y,p.a);fclose(f);remove(fn.c_str());rename((fn+".tmp").c_str(),fn.c_str());}
 
 // ======================= ROTATION TEMPLATES + CONCAVE POCKET DETECTION =======================
-struct RotT{D a,mnx,mxx,mny,mxy;vector<P> pts;vector<P> pockets;};
+struct Pocket{D x,y,r;};
+struct RotT{D a,mnx,mxx,mny,mxy;vector<P> pts;vector<Pocket> pockets;};
 static vector<vector<D>> OA;
 static vector<vector<RotT>> OAT;
 
@@ -259,23 +295,51 @@ static void detectPockets(RotT&rt){
   vector<pair<D,P>> cands;
   const int G=13;
   int m=rt.pts.size();
-  for(int ix=1;ix<G;ix++)for(int iy=1;iy<G;iy++){
-    D px=rt.mnx+w*ix/G, py=rt.mny+h*iy/G;
-    if(inside(px,py,rt.pts))continue;
+  auto addPt=[&](D px,D py){
+    if(inside(px,py,rt.pts))return;
     D d2=1e18;
     for(int k=0;k<m;k++){const P&a=rt.pts[k],&b=rt.pts[(k+1)%m];d2=min(d2,ptseg2(px,py,a.x,a.y,b.x,b.y));}
     if(d2>=36.0)cands.push_back({d2,{px,py}});
+  };
+  addPt(0.0, 0.0);
+  addPt(0.5*(rt.mnx+rt.mxx), 0.5*(rt.mny+rt.mxy));
+  for(int ix=1;ix<G;ix++)for(int iy=1;iy<G;iy++){
+    addPt(rt.mnx+w*ix/G, rt.mny+h*iy/G);
   }
   sort(cands.begin(),cands.end(),[](const auto&a,const auto&b){return a.first>b.first;});
-  for(auto&it:cands){
+  int hcLimit=min<int>(4,cands.size());
+  for(int ci=0;ci<(int)cands.size();ci++){
+    auto&it=cands[ci];
+    D px=it.second.x, py=it.second.y, bd2=it.first;
+    // Hill-climb only top-4 pocket candidates to exact maximum inscribed circle center (fast O(1) startup)
+    if(ci<hcLimit){
+      for(D st=16.0;st>=2.0;st*=0.5){
+        bool imp=true;
+        for(int step=0;step<5 && imp;step++){
+          imp=false;
+          const D dx[4]={st,-st,0,0}, dy[4]={0,0,st,-st};
+          for(int d=0;d<4;d++){
+            D nx=px+dx[d], ny=py+dy[d];
+            if(nx<=rt.mnx||nx>=rt.mxx||ny<=rt.mny||ny>=rt.mxy||inside(nx,ny,rt.pts))continue;
+            D nd2=1e18;
+            for(int k=0;k<m;k++){const P&a=rt.pts[k],&b=rt.pts[(k+1)%m];nd2=min(nd2,ptseg2(nx,ny,a.x,a.y,b.x,b.y));}
+            if(nd2>bd2+1e-3){bd2=nd2;px=nx;py=ny;imp=true;}
+          }
+        }
+      }
+    }
     bool far=true;
-    for(const P&q:rt.pockets)if(hypot(q.x-it.second.x,q.y-it.second.y)<min(w,h)*0.16){far=false;break;}
-    if(far){rt.pockets.push_back(it.second);if(rt.pockets.size()>=8)break;}
+    for(const Pocket&q:rt.pockets)if(hypot(q.x-px,q.y-py)<min(w,h)*0.16){far=false;break;}
+    if(far){rt.pockets.push_back({px,py,sqrt(bd2)});if(rt.pockets.size()>=8)break;}
   }
 }
 
+static D maxPocketR[64];
+static vector<int> hostGuest; // for each host type t, best guest circle type (or -1)
+
 static void initOA(){
   OA.assign(NT,{});OAT.assign(NT,{});
+  memset(maxPocketR,0,sizeof(maxPocketR));
   D avgSz=0;for(int t=0;t<NT;t++)avgSz+=T[t].sz;avgSz/=max(1,NT);
   for(int t=0;t<NT;t++){
     T[t].isSmall=(T[t].circle && T[t].r<avgSz*0.55) || (T[t].sz<avgSz*0.72);
@@ -320,7 +384,18 @@ static void initOA(){
         rt.pts[i]={px,py};rt.mnx=min(rt.mnx,px);rt.mxx=max(rt.mxx,px);rt.mny=min(rt.mny,py);rt.mxy=max(rt.mxy,py);
       }
       detectPockets(rt);
+      for(const Pocket&pk:rt.pockets)if(t<64)maxPocketR[t]=max(maxPocketR[t],pk.r);
       OAT[t].push_back(move(rt));
+    }
+  }
+  // Automatically match each concave host type to its largest fitting circle guest type
+  hostGuest.assign(NT,-1);
+  for(int h=0;h<NT;h++){
+    if(T[h].circle || h>=64 || maxPocketR[h]<10.0)continue;
+    D bestR=-1;
+    for(int g=0;g<NT;g++){
+      if(!T[g].circle)continue;
+      if(T[g].r+GG+0.5<=maxPocketR[h] && T[g].r>bestR){bestR=T[g].r;hostGuest[h]=g;}
     }
   }
 }
@@ -337,7 +412,7 @@ static inline void buildIdx(Pc&c,int t,int oi,D x,D y){
 }
 
 static D curMaxX=0;
-static vector<P> pocketSeeds;
+static vector<Pocket> pocketSeeds;
 static D wTop=0.35,wFront=1.35,wContact=180,wSize=1.25,wWave=220.0,pWin=0.82;
 
 static bool slideDirIdx(Pc&c,int oi,D ux,D uy,D st0){
@@ -403,9 +478,48 @@ static Plc bestForType(int t,int K,int setDelta){
   bool small=T[t].isSmall;
   D wavePen=wWave*max(0,setDelta);
 
-  auto evalCand=[&](int oi,D x,D y,bool slideDown){
+  auto nudgeFreeIdx=[&](Pc&c,int oi)->bool{
+    for(int step=0;step<3;step++){
+      if(gVis.size()<pcs.size())gVis.resize(pcs.size()+64,0);
+      int st=++gStamp;
+      int x0=max(0,min(GX-1,(int)((c.x0-GG)*GX/gMaxW)));
+      int x1=max(0,min(GX-1,(int)((c.x1+GG)*GX/gMaxW)));
+      int y0=max(0,min(GY-1,(int)((c.y0-GG)*GY/FH)));
+      int y1=max(0,min(GY-1,(int)((c.y1+GG)*GY/FH)));
+      D rx=0,ry=0,mp=0;
+      for(int gx=x0;gx<=x1;gx++)for(int gy=y0;gy<=y1;gy++){
+        for(int j:gCells[gx*GY+gy]){
+          if(gVis[j]==st)continue;gVis[j]=st;
+          const Pc&o=pcs[j];
+          if(c.x1+GG<=o.x0||o.x1+GG<=c.x0||c.y1+GG<=o.y0||o.y1+GG<=c.y0)continue;
+          D p=pen(c,o);
+          if(p>0){
+            mp=max(mp,p);
+            D dx=c.x-o.x, dy=c.y-o.y, d=hypot(dx,dy);
+            if(d<1e-6){dx=urand()-0.5;dy=urand()-0.5;d=hypot(dx,dy)+1e-6;}
+            rx+=(dx/d)*p; ry+=(dy/d)*p;
+          }
+        }
+      }
+      if(mp<=0)return true;
+      if(mp>T[t].sz*0.75)return false;
+      D rn=hypot(rx,ry);if(rn<1e-9)return false;
+      D mv=min(mp*1.15+0.5, T[t].sz*0.45);
+      buildIdx(c,t,oi,c.x+rx/rn*mv,c.y+ry/rn*mv);
+    }
+    return freeAt(c);
+  };
+
+  auto evalCand=[&](int oi,D x,D y,bool slideDown,bool allowNudge=false,bool keepInPocket=false){
     buildIdx(c,t,oi,x,y);
-    if(!freeAt(c))return;
+    if(!freeAt(c)){
+      if(!allowNudge||!nudgeFreeIdx(c,oi))return;
+    }
+    if(keepInPocket){
+      D yPen=wTop*(slideDown?c.y0:(FH-c.y1));
+      D sc=c.x0+yPen+wFront*max(0.0,c.x1-curMaxX)-wSize*T[t].sz+wavePen-wContact*1.2;
+      if(sc<best.score){best.score=sc;best.c=c;best.ok=true;best.oi=oi;}
+    }
     D uy=slideDown?-1.0:1.0;
     for(int r=0;r<3;r++){
       bool m=slideDirIdx(c,oi,-1,0,40);
@@ -421,17 +535,35 @@ static Plc bestForType(int t,int K,int setDelta){
     if(sc<best.score){best.score=sc;best.c=c;best.ok=true;best.oi=oi;}
   };
 
-  // 1) For small pieces / circles: explicitly probe concave pocket seeds & empty grid cells across the sheet!
-  if(small){
-    if(!pocketSeeds.empty()){
-      int np=min<int>(45,pocketSeeds.size());
-      for(int p=0;p<np;p++){
-        if((p&7)==0&&now()>DEADLINE)return best;
-        const P&pk=pocketSeeds[rng()%pocketSeeds.size()];
-        int oi=(urand()<T[t].pOrth)?(rng()%no):(rng()%OAT[t].size());
-        evalCand(oi,pk.x,pk.y,p%2==1);
+  // 1) Size-matched concave pocket probing for circles of ANY radius + small polygons
+  if((small || T[t].circle) && !pocketSeeds.empty()){
+    D needR=T[t].circle ? (T[t].r*0.72) : (T[t].sz*0.24);
+    vector<int> matched;
+    matched.reserve(pocketSeeds.size());
+    for(int idx=0;idx<(int)pocketSeeds.size();idx++){
+      if(pocketSeeds[idx].r>=needR)matched.push_back(idx);
+    }
+    if(!matched.empty()){
+      if(T[t].circle){
+        sort(matched.begin(),matched.end(),[](int a,int b){return pocketSeeds[a].x<pocketSeeds[b].x;});
+        int np=min<int>(45,matched.size());
+        for(int p=0;p<np;p++){
+          if((p&7)==0&&now()>DEADLINE)return best;
+          const Pocket&pk=pocketSeeds[matched[p]];
+          evalCand(0,pk.x,pk.y,p%2==1,true,pk.r>=T[t].r+GG);
+        }
+      }else{
+        int np=min<int>(small?35:18,matched.size());
+        for(int p=0;p<np;p++){
+          if((p&7)==0&&now()>DEADLINE)return best;
+          const Pocket&pk=pocketSeeds[matched[rng()%matched.size()]];
+          int oi=(urand()<T[t].pOrth)?(rng()%no):(rng()%OAT[t].size());
+          evalCand(oi,pk.x,pk.y,p%2==1,useNudge && p<16);
+        }
       }
     }
+  }
+  if(small){
     int maxGx=max(1,min(GX,(int)(curMaxX*GX/gMaxW)+1));
     for(int ctry=0;ctry<16;ctry++){
       if((ctry&7)==0&&now()>DEADLINE)return best;
@@ -439,7 +571,22 @@ static Plc bestForType(int t,int K,int setDelta){
       if(gCells[gx*GY+gy].size()<=2){
         D px=(gx+urand())*(gMaxW/GX), py=(gy+urand())*(FH/GY);
         int oi=(urand()<T[t].pOrth)?(rng()%no):(rng()%OAT[t].size());
-        evalCand(oi,px,py,ctry%2==1);
+        evalCand(oi,px,py,ctry%2==1,false);
+      }
+    }
+  }
+
+  // 1a) Hexagonal tangent circle seeding when placing circles near existing circles
+  if(T[t].circle && !pcs.empty()){
+    int triesC=0;
+    for(int q=0;q<12 && triesC<4;q++){
+      const Pc&o=pcs[rng()%pcs.size()];
+      if(!T[o.t].circle)continue;
+      triesC++;
+      D dist=T[t].r+T[o.t].r+GG+0.05;
+      for(int h=0;h<6;h++){
+        D ang=h*M_PI/3.0;
+        evalCand(0,o.x+dist*cos(ang),o.y+dist*sin(ang),h>=3,false);
       }
     }
   }
@@ -457,7 +604,8 @@ static Plc bestForType(int t,int K,int setDelta){
     }
   }
 
-  for(int k=0;k<K;k++){
+  int kEff=(!T[t].circle && T[t].v.size()>=120)?min(K,36):K;
+  for(int k=0;k<kEff;k++){
     if((k&15)==0&&now()>DEADLINE)break;
     int oi=(urand()<T[t].pOrth)?(rng()%no):(rng()%OAT[t].size());
     D x, y=urand()*FH;
@@ -533,11 +681,14 @@ static void relocatePass(int rounds,int K2){
       int i=idx[q];Pc saved=pcs[i];int t=saved.t;
       pcs[i].x0=pcs[i].x1=pcs[i].y0=pcs[i].y1=-1e9;
       Pc best;bool ok=false;D bx=saved.x1-0.5;Pc c;int no=min<int>(4,OAT[t].size());
-      // Probe pocket seeds first for small pieces
-      if(T[t].isSmall && !pocketSeeds.empty()){
-        for(size_t s=0;s<min<size_t>(40,pocketSeeds.size());s++){
-          const P&pk=pocketSeeds[rng()%pocketSeeds.size()];
-          if(pk.x>=bx)continue;
+      // Probe size-matched pocket seeds for ANY piece (including large circles & L-shapes)
+      if(!pocketSeeds.empty()){
+        D needR=T[t].circle ? (T[t].r*0.72) : (T[t].sz*0.24);
+        int triesP=0;
+        for(size_t s=0;s<min<size_t>(60,pocketSeeds.size()) && triesP<35;s++){
+          const Pocket&pk=pocketSeeds[rng()%pocketSeeds.size()];
+          if(pk.r<needR || pk.x>=bx)continue;
+          triesP++;
           int oi=(urand()<T[t].pOrth)?(rng()%no):(rng()%OAT[t].size());
           buildIdx(c,t,oi,pk.x,pk.y);
           if(c.x1>=bx||!freeAt(c))continue;
@@ -563,27 +714,56 @@ static D ABORT_R=1.13;        // abort a build once the used length exceeds ABOR
 static const D TOO_LONG=1e15; // returned by aborted builds
 static D buildSeq(int n,int K){
   vector<pair<D,int>> seq;
-  for(int t=0;t<NT;t++)for(int q=0;q<T[t].qty*n;q++){
-    D baseKey=(ORDER_MODE==2)?(T[t].rad*T[t].sz):T[t].area;
-    D key=baseKey*(ORDER_NOISE>0?exp(ORDER_NOISE*nrand()):1.0);
-    seq.push_back({key,t});}
-  stable_sort(seq.begin(),seq.end(),[](const pair<D,int>&a,const pair<D,int>&b){return a.first>b.first;});
+  if(ORDER_MODE==3){
+    // Host-Guest interleaved ordering: whenever a concave host is placed, immediately place its matching guest circle!
+    vector<int> remQ(NT);
+    for(int t=0;t<NT;t++)remQ[t]=T[t].qty*n;
+    vector<int> order(NT);iota(order.begin(),order.end(),0);
+    stable_sort(order.begin(),order.end(),[](int a,int b){return T[a].area>T[b].area;});
+    for(int t:order){
+      while(remQ[t]>0){
+        seq.push_back({0.0,t});remQ[t]--;
+        int g=hostGuest[t];
+        if(g>=0 && remQ[g]>0){seq.push_back({0.0,g});remQ[g]--;}
+      }
+    }
+  }else{
+    for(int t=0;t<NT;t++)for(int q=0;q<T[t].qty*n;q++){
+      D baseKey=(ORDER_MODE==2)?(T[t].rad*T[t].sz):T[t].area;
+      D key=baseKey*(ORDER_NOISE>0?exp(ORDER_NOISE*nrand()):1.0);
+      seq.push_back({key,t});}
+    stable_sort(seq.begin(),seq.end(),[](const pair<D,int>&a,const pair<D,int>&b){return a.first>b.first;});
+  }
   vector<int> placed(NT,0);
-  for(auto&it:seq){
+  for(size_t si=0;si<seq.size();si++){
     if(now()>DEADLINE)return 1e18;
-    int t=it.second;
+    int t=seq[si].second;
     Plc p=bestForType(t,K,0);
     while(!p.ok){FW+=300;gridRebuild();if(FW>LT*3)return TOO_LONG;p=bestForType(t,K,0);if(now()>DEADLINE)return 1e18;}
     p.c.s=placed[t]/T[t].qty;placed[t]++;
     int newIdx=pcs.size();pcs.push_back(p.c);gridAdd(newIdx);curMaxX=max(curMaxX,p.c.x1);
-    if(!T[t].circle){for(const P&pk:OAT[t][p.oi].pockets)if(pocketSeeds.size()<600)pocketSeeds.push_back({p.c.x+pk.x,p.c.y+pk.y});}
+    if(!T[t].circle){for(const Pocket&pk:OAT[t][p.oi].pockets)if(pocketSeeds.size()<2500)pocketSeeds.push_back({p.c.x+pk.x,p.c.y+pk.y,pk.r});}
+    // Direct O(1) Host-Guest cavity fill when next item in ORDER_MODE==3 is the matched guest circle!
+    if(ORDER_MODE==3 && si+1<seq.size() && hostGuest[t]==seq[si+1].second && !OAT[t][p.oi].pockets.empty()){
+      int g=seq[si+1].second;
+      for(const Pocket&pk:OAT[t][p.oi].pockets){
+        if(pk.r<T[g].r+GG)continue;
+        Pc gc;buildIdx(gc,g,0,p.c.x+pk.x,p.c.y+pk.y);
+        if(freeAt(gc)){
+          gc.s=placed[g]/T[g].qty;placed[g]++;
+          int gi=pcs.size();pcs.push_back(gc);gridAdd(gi);curMaxX=max(curMaxX,gc.x1);
+          si++;
+          break;
+        }
+      }
+    }
     if(curMaxX>LT*ABORT_R)return TOO_LONG;
   }
   return curExtent();}
 
 static D buildAll(int n,int K){
   pcs.clear();pocketSeeds.clear();FW=LT*1.7;curMaxX=0;gridClear(FW);
-  if(ORDER_MODE==0||ORDER_MODE==2)return buildSeq(n,K);
+  if(ORDER_MODE==0||ORDER_MODE==2||ORDER_MODE==3)return buildSeq(n,K);
   vector<int> rem(NT),placed(NT,0);int left=0;for(int t=0;t<NT;t++){rem[t]=T[t].qty*n;left+=rem[t];}
   while(left>0){
     if(now()>DEADLINE)return 1e18;
@@ -601,8 +781,8 @@ static D buildAll(int n,int K){
     bp.c.s=placed[bt]/T[bt].qty;placed[bt]++;rem[bt]--;left--;
     int newIdx=pcs.size();pcs.push_back(bp.c);gridAdd(newIdx);curMaxX=max(curMaxX,bp.c.x1);
     if(!T[bt].circle){
-      for(const P&pk:OAT[bt][bp.oi].pockets){
-        if(pocketSeeds.size()<600)pocketSeeds.push_back({bp.c.x+pk.x,bp.c.y+pk.y});
+      for(const Pocket&pk:OAT[bt][bp.oi].pockets){
+        if(pocketSeeds.size()<2500)pocketSeeds.push_back({bp.c.x+pk.x,bp.c.y+pk.y,pk.r});
       }
     }
   }
@@ -639,7 +819,11 @@ int main(int argc,char**argv){
   EA.assign(NT,{});for(int i=0;i<NT;i++){int m=T[i].v.size();if(T[i].circle)continue;
     for(int k=0;k<m;k++){auto&a=T[i].v[k],&b=T[i].v[(k+1)%m];if(hypot(b.x-a.x,b.y-a.y)>0.15*T[i].sz)EA[i].push_back(atan2(b.y-a.y,b.x-a.x));}}
   initOA();
-  hasSmallTypes=false;for(int i=0;i<NT;i++)if(T[i].isSmall){hasSmallTypes=true;break;}
+  hasSmallTypes=false;useNudge=false;
+  for(int i=0;i<NT;i++){
+    if(T[i].isSmall)hasSmallTypes=true;
+    if(T[i].circle || T[i].v.size()>=128)useNudge=true;
+  }
 
   D Aset=0;for(auto&t:T)Aset+=t.qty*t.area;int U=(int)(L*W/Aset);
   randParams(false);
@@ -647,7 +831,10 @@ int main(int argc,char**argv){
   int nStart=max(1,(int)(U*0.5));
   // ---------------- online bandit (UCB1) over build strategies ----------------
   struct Arm{int mode;D noise;bool div;D sum=0;int cnt=0;};
-  vector<Arm> arms={{0,0.0,false},{0,0.10,true},{0,0.28,true},{2,0.0,false},{1,0.0,false},{1,0.0,true}};
+  bool hasHostGuest=false;
+  for(int h=0;h<NT;h++)if(hostGuest[h]>=0 && T[hostGuest[h]].r>=35.0){hasHostGuest=true;break;}
+  vector<Arm> arms={{0,0.0,false},{3,0.0,false},{0,0.10,true},{0,0.28,true},{2,0.0,false},{1,0.0,false},{1,0.0,true}};
+  if(hasHostGuest)swap(arms[0],arms[1]);
   int totalPulls=0;
   auto pickArm=[&]()->int{
     for(size_t i=0;i<arms.size();i++)if(arms[i].cnt==0)return (int)i;
@@ -710,7 +897,7 @@ int main(int argc,char**argv){
     vector<int> failed;
     for(int t:seq){
       if(now()>DEADLINE){pWin=savedWin;return false;}
-      Plc p=bestForType(t,max(K,240),0);
+      Plc p=bestForType(t,min(K,80),0);
       if(p.ok){p.c.s=target-1;int ni=pcs.size();pcs.push_back(p.c);gridAdd(ni);curMaxX=max(curMaxX,p.c.x1);}
       else failed.push_back(t);
     }

@@ -1,0 +1,12 @@
+test,U,n,valid,util,elapsed,err
+stress_00_easy_90pct.json,20,20,True,97.34,19.51,
+stress_01_circles_only.json,31,26,True,82.26,19.56,
+stress_02_mixed_circles_concave.json,36,24,True,65.923,19.55,
+stress_03_high_poly_250.json,25,18,True,70.503,19.55,
+stress_04_star_gear_circles.json,24,16,True,65.344,19.5,
+stress_05_garment_curves_circles.json,24,4,True,16.029,19.56,
+stress_06_many_circles_36pcs.json,24,18,True,72.053,19.52,
+stress_07_nested_hooks_circles.json,28,17,True,58.628,19.53,
+stress_08_symmetric_pairs_circles.json,24,4,True,16.052,19.51,
+stress_09_dense_20types_36pcs.json,15,10,True,64.459,19.5,
+stress_10_extreme_256_vertices.json,20,6,True,29.954,19.54,

@@ -1,0 +1,293 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+
+\geometry{margin=2.2cm}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\title{\textbf{Báo cáo Thuật toán Tối ưu hóa Xếp hình Bất quy tắc 2D}\\
+\large Kết hợp Học Tăng cường Trực tuyến (UCB1 Multi-Armed Bandit), Ghép cặp Hốc lõm Host--Guest,\\
+Xấp xỉ Biên NFP, Tách Đồng thời kiểu ILSQN và Guided Local Search kiểu Sparrow}
+\author{Đội thi IT Hackathon 2026}
+\date{Tháng 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Báo cáo này trình bày chi tiết kiến trúc và cơ sở toán học của thuật toán hợp nhất (\texttt{nest7} / \texttt{nest5} v7) dùng để giải bài toán tối ưu cắt vải bất quy tắc 2D trong giới hạn thời gian thực $T \le 120\text{ s}$. Thay vì phụ thuộc vào một heuristic cố định, mô hình tích hợp: (i) hình học giải tích chính xác và lưới băm không gian đảm bảo $0\%$ vi phạm khe cắt; (ii) \textbf{Học tăng cường trực tuyến (Online Reinforcement Learning)} dưới dạng \emph{Multi-Armed Bandit} với chỉ số \textbf{UCB1} để tự động học và chọn chiến lược dựng hình tốt nhất cho từng đề bài; (iii) phát hiện hốc lõm sâu kết hợp \textbf{ghép cặp trực tiếp $O(1)$ Host--Guest} và gieo tiếp tuyến lục giác cho hình tròn; (iv) lấy mẫu sát biên lân cận (xấp xỉ \emph{No-Fit Polygon}), trượt thích ứng đa hướng và vi chỉnh góc xoay cục bộ; (v) cơ chế leo tăng dần kiểu \emph{Sparrow} kết hợp \textbf{tách chồng lấn đồng thời kiểu ILSQN} và \emph{Guided Local Search} (GLS). Thực nghiệm kiểm chứng độc lập cho thấy thuật toán đạt $0$ lỗi Checker trên toàn bộ các tập kiểm thử và cải thiện vượt trội cả về số bộ hoàn chỉnh lẫn tỷ lệ che phủ vải.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{Phát biểu Toán học Bài toán}
+Cho tấm vải hình chữ nhật đóng $\mathcal{B} = [0, L] \times [0, W]$ và $K$ loại mảnh $\mathcal{T} = \{1, \dots, K\}$. Mỗi loại $t \in \mathcal{T}$ có số lượng yêu cầu trong một bộ là $q_t \in \mathbb{Z}_+$, diện tích $A_t$, kích thước đặc trưng $\text{sz}_t = \sqrt{A_t}$, và hình dạng là:
+\begin{itemize}
+    \item \textbf{Hình tròn} bán kính $r_t$ ($A_t = \pi r_t^2$), biểu diễn chính xác qua tâm $T_i = (x_i, y_i)$; hoặc
+    \item \textbf{Đa giác đơn} (có thể lõm sâu) gồm $m_t \in [3, 256]$ đỉnh $P^{(t)}_1, \dots, P^{(t)}_{m_t}$ đã tịnh tiến trọng tâm về gốc tọa độ.
+\end{itemize}
+Mỗi mảnh $i$ loại $t$ chỉ được phép thực hiện phép biến đổi cứng (tịnh tiến $T_i \in \mathbb{R}^2$ và xoay ngược chiều kim đồng hồ góc $\theta_i \in [0, 2\pi)$, không lật gương và không co giãn):
+\begin{equation}
+Q^{(i)}_k = T_i + \mathbf{R}(\theta_i)\,P^{(t)}_k, \qquad
+\mathbf{R}(\theta_i) = \begin{pmatrix} \cos\theta_i & -\sin\theta_i \\ \sin\theta_i & \cos\theta_i \end{pmatrix}.
+\end{equation}
+Một lời giải gồm $n$ bộ hoàn chỉnh là hợp lệ khi thỏa đồng thời $3$ ràng buộc:
+\begin{enumerate}
+    \item \textbf{Nằm trong biên vải:} $P_i \subseteq [0, L] \times [0, W]$ với sai số chấp nhận $\varepsilon = 10^{-6}\text{ mm}$.
+    \item \textbf{Khe cắt an toàn:} Khoảng cách Euclid giữa mọi cặp mảnh phân biệt $(i, j)$ thỏa $d(P_i, P_j) \ge g = 1.0\text{ mm}$ (lõi giải dùng biên bảo vệ $G = g + \delta = 1.001\text{ mm}$).
+    \item \textbf{Tính trọn bộ:} Mỗi bộ $s \in \{1, \dots, n\}$ có đủ đúng $q_t$ mảnh loại $t$ với mọi $t \in \mathcal{T}$.
+\end{enumerate}
+\textbf{Mục tiêu tối ưu:} Cực đại hóa số bộ nguyên $n \le U = \left\lfloor \frac{L \cdot W}{\sum_{t=1}^K q_t A_t} \right\rfloor$ và cực tiểu hóa diện tích vải thừa $WA = L \cdot W - n \sum_{t=1}^K q_t A_t$ trong thời gian thực thi $T \le 120\text{ s}$.
+
+\section{Biểu diễn Hình học Chính xác \& Lưới Băm Không gian}
+Kế thừa khái niệm độ sâu xuyên thấu (\emph{Penetration Depth}) và khoảng cách tách (\emph{Separation Distance}) trong hình học tính toán \cite{bennell2008tutorial,milenkovic2006,bergen2001,pan2012fcl}, hàm phạt $\text{pen}(A, B) \ge 0$ được tính thống nhất bằng số thực dấu phẩy động \texttt{double} (IEEE 754) với ngưỡng $G = 1.001\text{ mm}$:
+\begin{itemize}
+    \item \textbf{Tròn -- Tròn:}
+    \[
+    \text{pen}(A, B) = \max\!\Big(0,\; G - \big(\|T_A - T_B\|_2 - r_A - r_B\big)\Big).
+    \]
+    \item \textbf{Tròn -- Đa giác:} Đặt $d = \min_{e \in E(B)} \text{dist}(T_A, e)$ là khoảng cách ngắn nhất từ tâm hình tròn $A$ tới các cạnh đa giác $B$:
+    \[
+    \text{pen}(A, B) = \begin{cases}
+    G + r_A + d & \text{nếu } T_A \in \text{int}(B), \\
+    \max\!\big(0,\; G - (d - r_A)\big) & \text{ngược lại.}
+    \end{cases}
+    \]
+    \item \textbf{Đa giác -- Đa giác:} Lọc nhanh bằng hộp bao AABB nới rộng $G$; kiểm tra giao cắt cặp cạnh bằng tích có hướng (\texttt{orient}) và kiểm tra lồng nhau bằng thuật toán tia quét (\texttt{inside}). Khi chồng lấn, đặt $\text{pen}(A, B) = G + d_{\text{in}} + 0.1\,w_{\text{ov}}$ (với $d_{\text{in}}$ là độ sâu xuyên thấu đỉnh lớn nhất và $w_{\text{ov}}$ là bề rộng giao hộp bao); khi rời nhau, đặt $\text{pen}(A, B) = \max(0, G - d_{\min})$.
+\end{itemize}
+Tấm vải được lập chỉ mục bằng \textbf{lưới băm không gian $24 \times 6$ ô} để truy vấn lân cận nhanh trong hàm \texttt{freeAt}$(c)$. Mọi dịch chuyển trong pha nén \texttt{compactPass()} đều đồng bộ lại lưới ngay lập tức (\texttt{gridRebuild()}), và hàm \texttt{allValid()} thực hiện kiểm tra lại toàn bộ $O(N^2)$ cặp mảnh trước khi lưu nghiệm, loại bỏ hoàn toàn nguy cơ va chạm do sai lệch lưới.
+
+\section{Tiền xử lý Góc xoay Thích ứng, Dò Hốc lõm \& Ghép cặp Host--Guest}
+\subsection{Ngân hàng góc xoay thích ứng ($OA[t]$)}
+\begin{itemize}
+    \item Với hình tròn: $OA[t] = \{0\}$.
+    \item Với đa giác $m_t$ đỉnh: kết hợp $4$ góc trực giao $\{0, \frac{\pi}{2}, \pi, \frac{3\pi}{2}\}$, các góc căn $4$ cạnh dài nhất theo trục tọa độ, và $n_{\text{uni}}$ góc chia đều trên $[0, 2\pi)$ với $n_{\text{uni}} = 24$ khi $m_t > 16$ hoặc tỷ lệ chu vi song song trục $< 45\%$ (ngược lại $n_{\text{uni}} = 8$).
+    \item Xác suất ưu tiên góc trực giao $p_{\text{orth}}(t) = 0.92$ cho rập thẳng căn trục và $p_{\text{orth}}(t) = 0.35$ cho đa giác cong/hình sao để mở rộng khả năng xoay tự do.
+\end{itemize}
+
+\subsection{Phát hiện hốc lõm sâu (\texttt{detectPockets}) \& Ghép cặp Host--Guest}
+Với mỗi mẫu xoay của đa giác lõm, thuật toán quét lưới $13 \times 13$ kèm điểm gốc $(0,0)$ và tâm hộp bao; các điểm ngoài đa giác ($p \notin \text{int}(P)$) có $d^2 \ge 36\text{ mm}^2$ được chọn lọc. Top-$4$ ứng viên sâu nhất được \textbf{leo đồi cục bộ tối đa $5$ bước/tầng} ($s \in \{16, 8, 4, 2\}\text{ mm}$) để tìm chính xác tâm và bán kính đường tròn nội tiếp cực đại $r_{\text{pk}} = \sqrt{d^2}$ (ví dụ: hốc móc câu \texttt{Hook\_220} có $r_{\text{pk}} = 126.8\text{ mm}$). Mỗi mẫu lưu tối đa $8$ hốc (trần toàn cục $2500$ hốc).
+
+\noindent\textbf{Ghép cặp Host--Guest tự động (\texttt{hostGuest}):} Với mỗi đa giác lõm $h$, thuật toán tự động tìm loại hình tròn lớn nhất $g$ thỏa $r_g + G + 0.5 \le \max r_{\text{pk}}(h)$. Trong chiến lược dựng ghép cặp (\texttt{ORDER\_MODE=3}), ngay khi đặt xong một mảnh chủ $h$, hệ thống thực hiện \textbf{chèn trực tiếp $O(1)$} một bản sao của $g$ vào đúng tâm hốc của $h$ (\texttt{Direct Host--Guest Cavity Fill}) trước khi mảnh kế tiếp có thể chèn bít hốc lõm.
+
+\section{Học Tăng cường Trực tuyến (Online RL -- Multi-Armed Bandit UCB1)}
+Thay vì huấn luyện mạng sâu ngoại tuyến vốn khó tổng quát hóa qua hàng trăm hình dạng đa giác lạ, mô hình áp dụng \textbf{Học tăng cường trực tuyến (Online Reinforcement Learning)} theo bài toán \emph{Multi-Armed Bandit} với thuật toán \textbf{UCB1 (Upper Confidence Bound)} để tự học chiến lược dựng hình tối ưu ngay trong thời gian chạy của từng đề thi.
+
+\subsection{Không gian hành động (7 Cánh tay chiến lược)}
+Mỗi cánh tay $a \in \{0, \dots, 6\}$ quy định bộ ba (\texttt{ORDER\_MODE}, nhiễu thứ tự $\sigma$, đa dạng trọng số \texttt{div}):
+\begin{table}[h]
+\centering
+\begin{tabular}{clcc}
+\toprule
+Arm $a$ & Chiến lược thứ tự (\texttt{ORDER\_MODE}) & Nhiễu $\sigma$ & Đa dạng trọng số \\
+\midrule
+$0$ & \texttt{MODE=0}: Giảm dần toàn cục theo diện tích $A_t$ & $0.00$ & Không \\
+$1$ & \texttt{MODE=3}: Ghép cặp xen kẽ Host--Guest (ưu tiên khi có cặp hốc--tròn) & $0.00$ & Không \\
+$2$ & \texttt{MODE=0}: Giảm dần diện tích có nhiễu log-normal & $0.10$ & Có \\
+$3$ & \texttt{MODE=0}: Giảm dần diện tích có nhiễu mạnh & $0.28$ & Có \\
+$4$ & \texttt{MODE=2}: Giảm dần theo tích $\text{rad}_t \cdot \text{sz}_t$ (mảnh cồng kềnh trước) & $0.00$ & Không \\
+$5$ & \texttt{MODE=1}: Sóng từng bộ (\emph{Set-Wave}, đánh giá mọi loại tại mỗi bước) & $0.00$ & Không \\
+$6$ & \texttt{MODE=1}: Sóng từng bộ kết hợp đa dạng hóa trọng số & $0.00$ & Có \\
+\bottomrule
+\end{tabular}
+\caption{Không gian 7 hành động của bộ chọn chiến lược Online UCB1 Bandit.}
+\end{table}
+
+\subsection{Hàm phần thưởng và Luật cập nhật UCB1}
+Một lượt dựng cho mục tiêu $n$ bị cắt sớm nếu chiều dài vượt $1.13 L$ (\texttt{TOO\_LONG}). Phần thưởng tức thời $R_a$ phản ánh trực tiếp độ nén đạt được:
+\begin{equation}
+R_a = \begin{cases}
+\min\!\left(1.15,\; \dfrac{L}{L_{\text{used}}}\right) & \text{nếu dựng hoàn tất với độ dài } L_{\text{used}}, \\[8pt]
+0.85 & \text{nếu bị cắt sớm do vượt ngưỡng } 1.13 L.
+\end{cases}
+\end{equation}
+Sau $N_{\text{pulls}}$ lượt dựng, cánh tay kế tiếp được chọn nhằm cân bằng giữa \emph{khai thác} (exploitation) chiến lược tốt nhất và \emph{khám phá} (exploration) các chiến lược ít thử:
+\begin{equation}
+a^* = \arg\max_{a \in \{0,\dots,6\}} \left( \bar{R}_a + c_{\text{ucb}} \sqrt{\frac{2 \ln(N_{\text{pulls}} + 1)}{N_a}} \right), \qquad c_{\text{ucb}} = 0.06.
+\end{equation}
+Trạng thái học $(\bar{R}_a, N_a)$ được duy trì xuyên suốt giữa các mức $n$ tăng dần trong cùng một đề (\emph{continual online adaptation}).
+
+\section{Sinh Ứng viên, Xấp xỉ NFP, Trượt Thích ứng \& Vi chỉnh Góc}
+Tại mỗi bước đặt mảnh loại $t$, hàm \texttt{bestForType}$(t, K, \Delta s)$ tổng hợp $5$ nguồn ứng viên:
+\begin{enumerate}
+    \item \textbf{Dò hốc lõm theo kích thước (\texttt{pocketSeeds}):} Áp dụng cho mọi hình tròn (kể cả hình tròn lớn) và mảnh nhỏ, lọc các hốc có $r_{\text{pk}} \ge 0.72\,r_t$ (hoặc $0.24\,\text{sz}_t$), ưu tiên hốc bên trái nhất; khi chạm mép nhẹ, gọi \textbf{\texttt{nudgeFreeIdx}} đẩy tối đa $3$ bước theo vector phản lực từ các mảnh va chạm để lọt vào tâm hốc và giữ nguyên vị trí trong hốc (\texttt{keepInPocket}).
+    \item \textbf{Gieo tiếp tuyến lục giác (\emph{Hexagonal Tangent Circle Seeding}):} Với mảnh tròn, sinh các vị trí tiếp tuyến $60^\circ$ ở khoảng cách $r_t + r_o + G + 0.05$ quanh các hình tròn đã đặt.
+    \item \textbf{Frontier-Slide Probes:} Gieo $5 \times 4$ ứng viên chắc chắn hợp lệ tại $x_f = \min(FW - 1,\; x_{\max} + \text{rad}_t + 8)$ trên $5$ cao độ $\times$ $4$ góc trực giao rồi trượt ép sang trái.
+    \item \textbf{Neighbor-Boundary Seeding (Xấp xỉ NFP):} $30\%$ trong $k_{\text{eff}}$ mẫu ngẫu nhiên được gieo sát biên phải/trên/dưới của mảnh đã đặt $o$ (xấp xỉ nhanh tập tiếp xúc biên của \emph{No-Fit Polygon} \cite{burke2007nfp,bennell2008minkowski}).
+    \item \textbf{Quét toàn tấm & cửa sổ biên:} Phần còn lại quét $[0, x_{\max}+200]$ ($65\%$ với mảnh nhỏ, $35\%$ với mảnh lớn) và cửa sổ biên $[x_{\max}-900, x_{\max}+700]$.
+\end{enumerate}
+
+\noindent\textbf{Trượt thích ứng đa hướng (\texttt{slideDirIdx}):} Mỗi ứng viên trượt $3$ vòng theo $(-1, 0)$, $(0, u_y)$ và đường chéo $(-0.7071, 0.7071\,u_y)$ với bước nhảy nhân đôi khi thành công ($s \leftarrow \min(2s, 640)$) và chia đôi khi va chạm ($s \leftarrow s/2$ đến $0.4\text{ mm}$). Hàm chấm điểm vị trí kết hợp hoành độ trái, biên đứng nhỏ ($w_{\text{top}} \approx 0.12\text{--}0.14$ để lấp kín hàng giữa), phần nhô biên phải và tỷ lệ tiếp xúc biên $q(c)$:
+\begin{equation}
+\text{score}(c) = x_0(c) + w_{\text{top}}\,y_{\text{pen}}(c) + w_{\text{front}}\max(0, x_1(c) - x_{\max}) - w_{\text{size}}\,\text{sz}_t + w_{\text{wave}}\,\Delta s - w_{\text{contact}}\,q(c).
+\end{equation}
+Mảnh đa giác thắng cuộc được \textbf{vi chỉnh góc xoay cục bộ} thêm $\Delta\theta \in \{-0.04, +0.04, -0.015, +0.015\}\text{ rad}$ kèm trượt ép cục bộ để ôm khít các đường cong.
+
+\section{Leo Tăng dần kiểu Sparrow, Tách Đồng thời kiểu ILSQN \& GLS}
+Kết hợp ưu điểm của \emph{Sparrow} \cite{gardeyn2025sparrow} và \emph{ILSQN} \cite{imamichi2009ilsqn}:
+\begin{itemize}
+    \item \textbf{Nén cục bộ \& Di dời biên phải:} \texttt{compactPass()} trượt nén toàn bộ mảnh từ trái sang phải có cập nhật lưới tức thì; \texttt{relocatePass(250, 2500)} dời top-$8$ mảnh nhô xa nhất bên phải vào các hốc trống bên trái.
+    \item \textbf{Leo tăng dần (\texttt{tryInsert}):} Chèn trực tiếp thêm $1$ bộ đầy đủ vào lỗ trống của nghiệm khả thi tốt nhất; các mảnh chưa vừa được đặt tạm kèm chồng lấn và giải phóng bằng GLS.
+    \item \textbf{Tách chồng lấn đồng thời (\texttt{continuousSep}):} Lấy cảm hứng từ tách liên tục đồng thời trong ILSQN \cite{imamichi2009ilsqn}, với các đề có hình tròn hoặc đa giác $\ge 128$ đỉnh, hệ thống tính tổng lực đẩy tách trên mọi cặp va chạm $(i, j)$ theo vector tâm--tâm và cập nhật đồng thời tọa độ toàn bộ mảnh trong tối đa $16$ bước trước khi vào vòng lặp GLS.
+    \item \textbf{Guided Local Search (GLS):} Cực tiểu hóa tổng phạt có trọng số cặp động:
+    \begin{equation}
+    F(P) = \sum_{(i,j)\in\mathcal{C}} w_{ij}\,s_{ij}\,\text{pen}(P_i, P_j), \qquad
+    w_{ij} \leftarrow \min\!\left(10^6,\; w_{ij}\Big(1.2 + 0.8\frac{s_{ij}\,\text{pen}_{ij}}{p_{\max}}\Big)\right),
+    \end{equation}
+    với hệ số suy giảm $0.95$ cho các cặp đã hết va chạm, kết hợp tinh chỉnh tọa độ và góc liên tục \texttt{refine()}.
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Thuật toán Hợp nhất \texttt{nest7} (Online UCB1 + Host--Guest + ILSQN-Sep + Sparrow GLS)}
+\begin{algorithmic}[1]
+\Require Tập mảnh $\mathcal{T}$, tấm vải $L \times W$, giới hạn $T \le 120\text{ s}$, số mẫu $K$, \texttt{seed}
+\State Tiền xử lý $OA[t]$, $p_{\text{orth}}(t)$, leo đồi \texttt{detectPockets}, và ghép cặp tự động \texttt{hostGuest}
+\State Hiệu chỉnh nhanh $n_{\text{start}}$ bằng tìm kiếm nhị phân trên $[1, U]$ (ngưỡng vòng lặp $\le 25\% T$)
+\While{$\text{best} < U$ và $\text{now}() < \text{DEADLINE}$}
+    \If{\texttt{tryInsert}$(\text{best}+1)$ thành công} lưu nghiệm nếu \texttt{allValid}(); \textbf{continue} \EndIf
+    \State Chọn chiến lược $a^*$ bằng chỉ số \textbf{UCB1}
+    \State Dựng nghiệm \texttt{buildAll}$(\text{best}+1, K)$ (kèm Direct $O(1)$ Host--Guest Fill) $\to$ \texttt{compactPass}() $\to$ \texttt{relocatePass}()
+    \State Cập nhật phần thưởng $\bar{R}_{a^*}$; nếu độ dài $\le 1.045 L$, gọi \texttt{continuousSep}(16) + \texttt{gls}()
+    \If{độ dài $\le L$ và \texttt{allValid}()} cập nhật $\text{best} \leftarrow \text{best}+1$ và ghi nghiệm \Else\ tăng \texttt{fails} (dừng nếu $\ge 2$) \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\section{Kết quả Thực nghiệm Kiểm chứng}
+Mọi lời giải đều được chấm độc lập bằng Checker chính xác (\texttt{verify.py}, \texttt{Shapely} + \texttt{STRtree}, $g = 1.0\text{ mm}$, $\varepsilon = 10^{-6}\text{ mm}$):
+\begin{table}[h]
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+Tập kiểm thử & Phiên bản & Tổng bộ ($\sum n$) & Che phủ TB & Lỗi Checker & Thời gian max \\
+\midrule
+\texttt{dev.txt} (100 test, 30s) & Trước cải tiến (\texttt{nest5\_base}) & $1.245$ & $59.17\%$ & $2$ & $61.3\text{ s}$ \\
+\texttt{dev.txt} (100 test, 30s) & Cải tiến \texttt{nest6} v1 & $1.478$ & $68.45\%$ & $0$ & $40.9\text{ s}$ \\
+\midrule
+\texttt{quick.txt} (30 test, 15s) & Trước cải tiến (\texttt{nest5\_base}) & $407$ & $57.871\%$ & $0$ & $14.2\text{ s}$ \\
+\texttt{quick.txt} (30 test, 15s) & Cải tiến \texttt{nest6} v3 & $509$ & $69.529\%$ & $0$ & $14.5\text{ s}$ \\
+\texttt{quick.txt} (30 test, 15s) & \textbf{\texttt{nest7} (Hợp nhất thích ứng)} & $\mathbf{506}$ & $\mathbf{69.153\%}$ & $\mathbf{0}$ & $\mathbf{14.5\text{ s}}$ \\
+\midrule
+\texttt{stress.txt} (11 bài khó, 20s) & \texttt{nest6} v3 & $193$ & $69.689\%$ & $0$ & $20.3\text{ s}$ \\
+\texttt{stress.txt} (11 bài khó, 20s) & \textbf{\texttt{nest7} (Host--Guest + ILSQN)} & $\mathbf{198\text{--}199}$ & $\mathbf{71.47\text{--}71.97\%}$ & $\mathbf{0}$ & $\mathbf{19.5\text{ s}}$ \\
+\midrule
+\texttt{hold.txt} (100 test độc lập, 15s) & \textbf{\texttt{nest7} (50 \texttt{train} + 50 \texttt{Test\_100})} & $\mathbf{1.212}$ & $\mathbf{65.280\%}$ & $\mathbf{0}$ & $\mathbf{16.2\text{ s}}$ \\
+\bottomrule
+\end{tabular}
+\caption{Tổng hợp kết quả đo kiểm chứng thực tế trước và sau cải tiến (riêng \texttt{stress\_07} tăng từ $16$ lên $19\text{--}20$ bộ trong $20\text{ s}$).}
+\end{table}
+
+\begin{thebibliography}{99}
+
+% --- Nhóm 1: May mặc, Cắt vải & Xếp hình bất quy tắc 2D ---
+\bibitem{burke2007nfp}
+E.~K.~Burke, J.~Hellier, G.~Kendall, and G.~Whitwell,
+``Complete and robust no-fit polygon generation for the irregular stock cutting problem,''
+\emph{European Journal of Operational Research}.
+
+\bibitem{bennell2008minkowski}
+J.~A.~Bennell and X.~Song,
+``A comprehensive and robust procedure for obtaining the no-fit polygon using Minkowski sums,''
+\emph{Computers \& Operations Research}.
+
+\bibitem{bennell2008tutorial}
+J.~A.~Bennell and J.~F.~Oliveira,
+``The geometry of nesting problems: a tutorial,''
+\emph{European Journal of Operational Research}.
+
+\bibitem{imamichi2009ilsqn}
+T.~Imamichi, M.~Yagiura, and H.~Nagamochi,
+``An iterated local search algorithm based on nonlinear programming for the irregular strip packing problem,''
+\emph{Discrete Optimization}, vol.~6, no.~4, pp.~345--361, 2009.
+
+\bibitem{milenkovic2006}
+V.~Milenkovic and Z.~Li,
+``Compaction and separation algorithms for non-convex polygons and their applications,''
+\emph{European Journal of Operational Research}.
+
+\bibitem{egeblad2007}
+J.~Egeblad, B.~K.~Nielsen, and A.~Odgaard,
+``Fast neighborhood search for two- and three-dimensional nesting problems,''
+\emph{European Journal of Operational Research}.
+
+\bibitem{elkeran2013}
+A.~Elkeran,
+``A new approach for sheet nesting problem using guided cuckoo search and pairwise clustering,''
+\emph{European Journal of Operational Research}, 2013.
+
+\bibitem{leao2020review}
+A.~A.~S.~Leao, F.~M.~B.~Toledo, J.~F.~Oliveira, M.~A.~Carravilla, and R.~Alvarez-Vald{\'e}s,
+``Irregular packing problems: A review of mathematical models,''
+\emph{European Journal of Operational Research}, 2020.
+
+\bibitem{gardeyn2025sparrow}
+J.~Gardeyn, G.~Vanden~Berghe, and T.~Wauters,
+``An open-source heuristic to reboot 2D nesting research,''
+\emph{arXiv preprint}, 2025.
+
+\bibitem{mdpi2022sliding}
+``Improved Sliding Algorithm for Generating No-Fit Polygon in the 2D Irregular Packing Problem,''
+\emph{MDPI}, 2022.
+
+\bibitem{cad2021gsa}
+``2D Irregular Optimization Nesting Method based on Adaptive Probabilistic Genetic Simulated Annealing Algorithm,''
+\emph{Computer-Aided Design and Applications}, 2021.
+
+% --- Nhóm 2: Cơ khí hàn, Cắt tấm Laser & Robot công nghiệp ---
+\bibitem{springer_dsdf}
+``A distributed variable density path search and simplification method for industrial manipulators with end-effector's attitude constraints,''
+\emph{Frontiers of Information Technology \& Electronic Engineering}, Springer.
+
+\bibitem{robotica_pipes}
+``Path Planning Methodology for Multi-Layer Welding of Intersecting Pipes Considering Collision Avoidance,''
+\emph{Robotica}, Cambridge University Press.
+
+\bibitem{ieee_etfa_welding}
+``Collision-Free Path Planning for Multi-Pass Robotic Welding,''
+\emph{IEEE 20th Conference on Emerging Technologies \& Factory Automation (ETFA)}.
+
+\bibitem{springer_thickplate}
+``Robot Path Planning in Multi-Pass Weaving Welding for Thick Plates,''
+\emph{Robotic Welding, Intelligence and Automation}, Springer.
+
+% --- Nhóm 3: Lắp ráp cơ khí, CAD, Robot học & Đồ họa tính toán ---
+\bibitem{gilbert1988gjk}
+E.~G.~Gilbert, D.~W.~Johnson, and S.~S.~Keerthi,
+``A fast procedure for computing the distance between complex objects in three-dimensional space,''
+\emph{IEEE Journal of Robotics and Automation}, 1988.
+
+\bibitem{bergen2001}
+G.~van~den~Bergen,
+``Proximity Queries and Penetration Depth Computation on 3D Game Objects,''
+\emph{Game Developers Conference (GDC)}, 2001, and \emph{Collision Detection in Interactive 3D Environments}, Morgan Kaufmann, 2003.
+
+\bibitem{kim2002deep}
+Y.~J.~Kim, M.~C.~Lin, and D.~Manocha,
+``DEEP: Dual-space expansion for estimating penetration depth between convex polytopes,'' 2002.
+
+\bibitem{redon2006localpd}
+S.~Redon and M.~C.~Lin,
+``A Fast Method for Local Penetration Depth Computation,''
+\emph{Journal of Graphics Tools}, 2006.
+
+\bibitem{pan2012fcl}
+J.~Pan, S.~Chitta, and D.~Manocha,
+``FCL: A General Purpose Library for Collision and Proximity Queries,''
+\emph{IEEE International Conference on Robotics and Automation (ICRA)}, 2012.
+
+\bibitem{pan2013activepd}
+J.~Pan, X.~Zhang, and D.~Manocha,
+``Efficient Penetration Depth Approximation using Active Learning,''
+\emph{ACM Transactions on Graphics (SIGGRAPH Asia)}, 2013.
+
+\end{thebibliography}
+
+\end{document}

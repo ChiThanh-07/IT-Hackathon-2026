@@ -1,0 +1,11 @@
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_00_easy_90pct.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_01_circles_only.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_02_mixed_circles_concave.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_03_high_poly_250.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_04_star_gear_circles.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_05_garment_curves_circles.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_06_many_circles_36pcs.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_07_nested_hooks_circles.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_08_symmetric_pairs_circles.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_09_dense_20types_36pcs.json
+c:/Users/ADMIN/Downloads/IT HACKATHON/stress_tests\stress_10_extreme_256_vertices.json

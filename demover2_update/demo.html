@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xưởng giác sơ đồ · Thuật toán hợp nhất (nest5.cpp)</title>
+<title>Xưởng giác sơ đồ · Thuật toán hợp nhất v7 (nest7)</title>
 <style>
 :root{color:#183f36;background:#f3f5ef;font:15px/1.55 system-ui,sans-serif;--line:#d7dfd4;--green:#12644e;--green-soft:#e6efca;--amber:#a5762d}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -90,7 +90,7 @@ pre{overflow:auto;max-height:190px;white-space:pre-wrap;color:#2d5045;font-size:
 <div class="mast">
   <div>
     <strong>IT Hackathon 2026</strong>
-    <span class="badge">Thuật toán hợp nhất · 1 file C++ (nest5.cpp) · ≤ 120s</span>
+    <span class="badge">Mô hình mới · nest7 (UCB1 + Pocket Nudge + ILSQN-Sep) · ≤ 120s</span>
   </div>
 </div>
 <main>
@@ -110,7 +110,7 @@ pre{overflow:auto;max-height:190px;white-space:pre-wrap;color:#2d5045;font-size:
 
   <label class="field">Bộ giải / Chiến lược
     <select id="mode">
-      <option value="unified">Thuật toán hợp nhất (nest5.cpp · Toàn diện)</option>
+      <option value="unified">Mô hình mới · nest7 (Hợp nhất thích ứng)</option>
       <option value="hybrid">Demo v2 · nest (OCC + GLS)</option>
       <option value="occ">Chỉ OCC · nest (không GLS)</option>
     </select>
@@ -125,7 +125,7 @@ pre{overflow:auto;max-height:190px;white-space:pre-wrap;color:#2d5045;font-size:
     <label class="field">Số luồng (Workers)<input id="workers" type="number" value="4" min="1" max="16" required></label>
     <label class="field">Số mẫu (K)<input id="samples" type="number" value="100" min="0" max="500" required></label>
   </div>
-  <small id="mode-hint">Thuật toán hợp nhất (1 file C++ duy nhất: nest5.cpp): xử lý đồng nhất đa giác tới 256 đỉnh, hình tròn, hốc lõm và nén cục bộ đa luồng.</small>
+  <small id="mode-hint">Mô hình mới nest7 (1 file C++ duy nhất): tự thích ứng cho đa giác train/, hình tròn tổ ong, hốc lõm (nudgeFreeIdx), tách đồng thời kiểu ILSQN và UCB1 Bandit.</small>
 
   <div class="actions">
     <button id="run" disabled>Chạy mô hình</button>
@@ -201,10 +201,17 @@ pre{overflow:auto;max-height:190px;white-space:pre-wrap;color:#2d5045;font-size:
 <section id="batch-section" class="panel batch-panel" aria-label="Đánh giá 10 test ngẫu nhiên">
   <div class="row">
     <div>
-      <h2>Đánh giá 10 test ngẫu nhiên (tập train)</h2>
-      <p class="muted">Chọn ngẫu nhiên các đề trong <code>train/</code>, chạy thuật toán hợp nhất (<code>nest5.cpp</code>), vẽ sơ đồ từng test và tính trung bình.</p>
+      <h2>Đánh giá lô test ngẫu nhiên (mô hình mới nest7)</h2>
+      <p class="muted">Chọn nguồn đề (<code>train/</code>, <code>Test_100/</code> hoặc <code>stress_tests/</code>), chạy mô hình mới <code>nest7</code>, vẽ sơ đồ từng test và tính trung bình.</p>
     </div>
     <div class="batch-controls">
+      <label>Nguồn
+        <select id="batch-source" style="width:auto;min-height:34px;padding:4px 8px">
+          <option value="train">train/ (1000 đề)</option>
+          <option value="test100">Test_100/ (tròn + cong)</option>
+          <option value="stress">stress_tests/ (11 bài khó)</option>
+        </select>
+      </label>
       <label>Số test <input id="batch-count" type="number" value="10" min="1" max="50"></label>
       <label>Giây/test <input id="batch-seconds" type="number" value="105" min="1" max="120"></label>
       <button id="batch-run" type="button">Chạy 10 test ngẫu nhiên</button>

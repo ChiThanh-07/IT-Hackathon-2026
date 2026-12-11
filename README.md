@@ -1,59 +1,64 @@
 # IT Hackathon 2026 — Tối ưu hóa Xếp hình Bất quy tắc 2D (2D Irregular Nesting)
 
-Kho lưu trữ mã nguồn, tập dữ liệu kiểm thử, tài liệu nghiên cứu và giao diện web demo cho bài toán **tối ưu cắt vải / xếp rập bất quy tắc 2D** (tối đa hóa số bộ hoàn chỉnh $n$ và tối thiểu hóa phần vải thừa $WA$ trên tấm vải $L \times W$ trong giới hạn $\le 120\text{ s}$).
+Kho lưu trữ hoàn chỉnh mã nguồn, tập dữ liệu huấn luyện/kiểm thử, tài liệu LaTeX/PDF, báo cáo nghiên cứu khoa học và giao diện Web Demo cho bài toán **tối ưu cắt vải bất quy tắc 2D** (tối đa hóa số bộ hoàn chỉnh $n$ và tối thiểu hóa phần vải thừa $WA$ trên tấm vải cố định $L \times W$ trong giới hạn $\le 120\text{ s}$).
 
-## 1. Cấu trúc thư mục
+---
 
-| Thư mục / Tệp | Mô tả |
+## 1. Cấu trúc Thư mục Dự án
+
+| Thư mục / Tệp | Nội dung chính |
 |---|---|
-| `Demo_ver_5/` | **Phiên bản thuật toán mới nhất (`nest6.cpp`)** kèm bộ benchmark (`bench.py`, `dev.txt`, `hold.txt`, `quick.txt`) và kết quả CSV |
-| `Demo_ver_4/` | Bản hợp nhất `nest5.cpp` (đã đồng bộ từ `nest6.cpp`), solver CUDA `nest_gpu.cu`, checker `verify.py`, bộ chuyển đổi `conv.py` |
-| `demover2_update/` | **Giao diện Web Demo cục bộ** (`server.py`, `demo.html`, `demo.js`, `engine.js`) hỗ trợ chạy đơn luồng/đa luồng và đánh giá lô 10 test ngẫu nhiên |
-| `Demo_ver_3/`, `Demo_ver_2/`, `Demo model/` | Các phiên bản mô hình tiền nhiệm (`nest4.cpp`, `nest.cpp`, mô hình RL/prototype ban đầu) để đối chiếu tiến hóa |
-| `train/` | **1.000 bộ test chuẩn** (`set_000000.json` – `set_000999.json`) |
-| `Test_100/` | **200 bộ test mở rộng** (`test_001.json` – `test_200.json`) gồm hình tròn, hình sao lõm sâu, đa giác cong 3–256 đỉnh |
-| `stress_tests/` | **11 bộ test kiểm tra áp lực** (nhiều hình tròn, đa giác cực đại 256 đỉnh, mảnh siêu nhỏ) |
-| `docs/algorithm_comparison.tex` | Tài liệu LaTeX mô tả chi tiết thuật toán **trước cải tiến** và **sau cải tiến** |
-| `RESEARCH.md` | Tổng hợp tài liệu tham khảo (21 bài báo đa lĩnh vực) và kiến trúc kết hợp kỹ thuật |
+| **[`demo_ver_6/`](demo_ver_6/)** | **Phiên bản mới nhất (`nest7.cpp`)** — đóng gói trọn bộ mô hình hợp nhất (1 file C++), Web Demo (`server.py`, `demo.html`, `demo.js`, `engine.js`), Checker `verify.py`, `conv.py`, `bench.py` và PDF LaTeX `IT_Hackathon_2026_Thuat_Toan.pdf` |
+| **[`TRAIN/`](TRAIN/)** | **Toàn bộ tập dữ liệu kiểm thử** gom về 1 thư mục duy nhất gồm:<br>• `TRAIN/train/` (`1.000` đề chuẩn)<br>• `TRAIN/Test_100/` (`200` đề mở rộng hình tròn, sao, đa giác 3–256 đỉnh)<br>• `TRAIN/stress_tests/` (`11` bài kiểm tra áp lực cực khó) |
+| **[`docs/`](docs/)** | Tài liệu LaTeX & PDF mới nhất: `bao_cao_thuat_toan_day_du.tex`, `IT_Hackathon_2026_Thuat_Toan.pdf`, `algorithm_overleaf.tex`, `algorithm_comparison.tex` |
+| **[`Diem_nghen/`](Diem_nghen/)** | Tài liệu phân tích điểm nghẽn thuật toán (`Điểm nghẽn của thuật toán.docx`) |
+| **[`IMPROVEMENT_LOG.md`](IMPROVEMENT_LOG.md)** | Giải pháp cải thiện mô hình và giao diện demo qua từng vòng cải tiến |
+| **[`RESEARCH.md`](RESEARCH.md)** | Tổng hợp 6 lớp kỹ thuật kết hợp & 21 bài báo khoa học tham khảo đa lĩnh vực |
+| `Demo_ver_5/`, `Demo_ver_4/`, `Demo_ver_3/`, `Demo_ver_2/`, `Demo model/`, `demover2_update/` | Các phiên bản mô hình tiền nhiệm và lịch sử đối chiếu benchmark |
 
-## 2. Quy ước bài toán & Kiểm tra hợp lệ (`verify.py`)
+---
 
-- Tấm vải chữ nhật đóng $[0, L] \times [0, W]$, góc quay dương ngược chiều kim đồng hồ, **chỉ phép dời + xoay cứng** (không lật gương, không co giãn).
-- Khoảng cách Euclid tối thiểu giữa mọi cặp mảnh bất kỳ (kể cả cùng bộ) phải thỏa $d \ge g = 1\text{ mm}$ (sai số Checker $\varepsilon = 10^{-6}\text{ mm}$).
-- Chỉ tính các bộ (`set_id`) có **đủ mọi loại mảnh** với đúng `quantity`.
-- Thời gian thực thi mỗi test phải $\le 120\text{ s}$.
+## 2. Mô tả Mô hình Mới nhất (`demo_ver_6` — `nest7.cpp`)
 
-## 3. Kết quả Benchmark thực nghiệm
+`demo_ver_6` sử dụng **1 file C++ hợp nhất duy nhất (`nest7.cpp`)** kết hợp cùng lớp điều phối & kiểm tra chuẩn Python 3 (`conv.py`, `verify.py`, `server.py`):
+- **Hình học giải tích chính xác + Spatial Hash Grid (`24 × 6`):** hỗ trợ đa giác 3–256 đỉnh và hình tròn chính xác, khe cắt an toàn $G = 1.001\text{ mm}$, kiểm tra lại toàn cục `allValid()` đảm bảo `0` lỗi Checker.
+- **Online Reinforcement Learning (`UCB1` Multi-Armed Bandit):** tự học trực tuyến trên 7 chiến lược sắp xếp (`ORDER_MODE = 0, 1, 2, 3`, nhiễu thứ tự, đa dạng trọng số).
+- **Direct $O(1)$ Host–Guest Cavity Fill & Pocket Nudge:** leo đồi tìm tâm đường tròn nội tiếp cực đại trong hốc lõm, tự ghép cặp đa giác lõm với hình tròn lớn nhất vừa khít, kèm gieo tiếp tuyến lục giác $60^\circ$.
+- **Xấp xỉ NFP + Frontier-Slide Probes + Vi chỉnh góc xoay:** 30% mẫu bám biên lân cận, 20 mẫu trượt biên phải chắc chắn hợp lệ, trượt thích ứng 3 hướng và vi chỉnh góc cục bộ $\pm 0.04, \pm 0.015\text{ rad}$.
+- **Sparrow `tryInsert` + ILSQN `continuousSep` + GLS:** chèn tăng dần từng bộ vào khoảng trống, tách chồng lấn đồng thời trước khi chạy Guided Local Search.
 
-### Tập `dev.txt` (100 test: 50 `train/` + 50 `Test_100/`, giới hạn `30s/test`)
+---
 
-| Phiên bản | Tổng số bộ ($\sum n$) | % che phủ TB | Số bài lỗi (`invalid`) | Ghi chú |
-|---|---:|---:|---:|---|
-| Trước cải tiến (`nest5_base`) | `1.245` | `59.17%` | `2` (`gap = 0`) | `max_elapsed = 61.3s` |
-| **Cải tiến vòng 1 (`nest6` v1)** | **`1.478`** (`+233`) | **`68.45%`** (`+9.28%`) | **`0`** | Thắng `63`, Hòa `34`, Thua `3` |
+## 3. Tổng hợp Kết quả Benchmark Thực nghiệm (xác thực qua `verify.py`)
 
-### Tập `quick.txt` (30 test hỗn hợp `train/` + `Test_100/`, giới hạn `15s/test`)
+| Tập kiểm thử | Phiên bản | Tổng bộ ($\sum n$) | % che phủ TB | Lỗi (`invalid`) | `max_elapsed` |
+|---|---|---:|---:|---:|---:|
+| **`dev.txt`** (`100` test: 50 `train` + 50 `Test_100`, `30s`) | Trước cải tiến (`nest5_base`) | `1.245` | `59.17%` | `2` | `61.3s` |
+| **`dev.txt`** (`100` test, `30s`) | Cải tiến `nest6` v1 | `1.478` (`+233`) | `68.45%` (`+9.28%`) | `0` | `40.9s` |
+| **`quick.txt`** (`30` test hỗn hợp, `15s`) | Trước cải tiến (`nest5_base`) | `407` | `57.871%` | `0` | `14.2s` |
+| **`quick.txt`** (`30` test hỗn hợp, `15s`) | Cải tiến `nest6` v3 | `509` (`+25.1%`) | `69.529%` | `0` | `14.5s` |
+| **`quick.txt`** (`30` test hỗn hợp, `15s`) | **`demo_ver_6` (`nest7`)** | **`506`** (`+24.3%`) | **`69.153%`** | **`0`** | **`14.5s`** |
+| **`stress_tests/`** (`11` bài khó, `20s`) | `nest6` v3 | `193` | `69.689%` | `0` | `20.3s` |
+| **`stress_tests/`** (`11` bài khó, `20s`) | **`demo_ver_6` (`nest7`)** | **`198–199`** | **`71.47–71.97%`** | **`0`** | **`19.5s`** |
+| **`hold.txt`** (`100` test độc lập chưa thấy, `15s`) | **`demo_ver_6` (`nest7`)** | **`1.212`** | **`65.280%`** | **`0`** | **`16.2s`** |
 
-| Phiên bản | Tổng số bộ ($\sum n$) | % che phủ TB | `max_elapsed` | Số bài lỗi |
-|---|---:|---:|---:|---:|
-| Trước cải tiến (`nest5_base`) | `407` | `57.871%` | `14.2s` | `0` |
-| Cải tiến v1 (`nest6` v1) | `439` | `62.917%` | `32.2s` | `0` |
-| Cải tiến v2 (`nest6` v2) | `491` | `67.823%` | `33.0s` | `0` |
-| **Cải tiến v3 (`nest6` v3 — hiện tại)** | **`509`** (`+25.1%`) | **`69.529%`** (`+11.66%`) | **`14.5s`** | **`0`** |
+---
 
-## 4. Hướng dẫn chạy nhanh
+## 4. Hướng dẫn Chạy Nhanh (`demo_ver_6`)
 
-### Chạy Web Demo (khuyến nghị)
+### Chạy Giao diện Web Demo
 ```bash
-python demover2_update/server.py --port 8766
+python demo_ver_6/server.py --port 8766
 ```
-Mở `http://127.0.0.1:8766/` để chạy từng test hoặc chạy **10 test ngẫu nhiên trong `train/`** kèm sơ đồ SVG và thống kê trung bình.
+Truy cập `http://127.0.0.1:8766/` để:
+- Chạy từng bộ đề đơn lẻ (đa luồng, xem sơ đồ SVG trực tiếp, phóng to/thu nhỏ, chấm Checker, xuất JSON/SVG).
+- Chạy **đánh giá lô 10 test ngẫu nhiên** trên `TRAIN/train/`, `TRAIN/Test_100/` hoặc `TRAIN/stress_tests/` kèm sơ đồ từng test và bảng tính trung bình.
 
-### Biên dịch & chạy dòng lệnh (CLI)
+### Biên dịch & chạy CLI độc lập
 ```bash
-g++ -std=c++17 -O3 -march=native Demo_ver_4/nest5.cpp -o nest_unified
-python Demo_ver_4/conv.py in train/set_000000.json input.txt
-./nest_unified input.txt output.txt 105 1 100
-python Demo_ver_4/conv.py out train/set_000000.json output.txt result.json
-python Demo_ver_4/verify.py train/set_000000.json result.json
+g++ -std=c++17 -O3 -march=native demo_ver_6/nest7.cpp -o nest7
+python demo_ver_6/conv.py in TRAIN/train/set_000000.json input.txt
+./nest7 input.txt output.txt 105 1 100
+python demo_ver_6/conv.py out TRAIN/train/set_000000.json output.txt result.json
+python demo_ver_6/verify.py TRAIN/train/set_000000.json result.json
 ```

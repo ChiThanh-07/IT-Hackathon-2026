@@ -29,9 +29,9 @@ ROOT = Path(__file__).resolve().parent
 SOLVER_V2 = ROOT / ("nest.exe" if os.name == "nt" else "nest")
 SOLVER_UNIFIED = ROOT / ("nest_unified.exe" if os.name == "nt" else "nest_unified")
 SOLVER_UNIFIED_SRC = (ROOT / "nest5.cpp") if (ROOT / "nest5.cpp").exists() else (ROOT.parent / "Demo_ver_4" / "nest5.cpp")
-TRAIN = ROOT.parent / "train"
-STRESS = ROOT.parent / "stress_tests"
-TEST100 = ROOT.parent / "Test_100"
+TRAIN = (ROOT.parent / "TRAIN" / "train") if (ROOT.parent / "TRAIN" / "train").is_dir() else (ROOT.parent / "train")
+STRESS = (ROOT.parent / "TRAIN" / "stress_tests") if (ROOT.parent / "TRAIN" / "stress_tests").is_dir() else (ROOT.parent / "stress_tests")
+TEST100 = (ROOT.parent / "TRAIN" / "Test_100") if (ROOT.parent / "TRAIN" / "Test_100").is_dir() else (ROOT.parent / "Test_100")
 PRESETS = [f"set_{i:06d}.json" for i in (0, 55, 146, 215, 271, 298, 478, 479, 481, 499, 653, 836, 837, 838, 839, 999)]
 MAX_WORKERS = min(16, max(1, os.cpu_count() or 4))
 job = None
@@ -130,7 +130,7 @@ class Run:
 
             if mode in ("unified", "auto", "v4", "v3"):
                 ensure_solver(SOLVER_UNIFIED, SOLVER_UNIFIED_SRC)
-                w_engine = "nest5"
+                w_engine = "nest7"
                 k_val = samples if samples > 0 else 100
                 if os.name == "nt" and Path("C:/msys64/ucrt64/bin").is_dir():
                     env["PATH"] = f"C:\\msys64\\ucrt64\\bin;{env.get('PATH', '')}"
@@ -254,11 +254,19 @@ def cleanup():
 
 
 class BatchJob:
-    def __init__(self, count=10, seconds=15, seed=1, samples=100):
-        all_files = sorted(TRAIN.glob("set_*.json"))
+    def __init__(self, count=10, seconds=105, seed=1, samples=100, source="train"):
+        if source == "test100":
+            all_files = sorted(TEST100.glob("test_*.json"))
+            label = "Test_100"
+        elif source == "stress":
+            all_files = sorted(STRESS.glob("stress_*.json"))
+            label = "stress_tests"
+        else:
+            all_files = sorted(TRAIN.glob("set_*.json"))
+            label = "train"
         if not all_files:
-            raise ValueError("Không tìm thấy tập test trong thư mục train.")
-        chosen = random.sample(all_files, min(count, len(all_files)))
+            raise ValueError(f"Không tìm thấy tập test trong thư mục {label}.")
+        chosen = all_files[:count] if source == "stress" else random.sample(all_files, min(count, len(all_files)))
         self.seconds = seconds
         self.seed = seed
         self.samples = samples
@@ -490,14 +498,17 @@ class Handler(BaseHTTPRequestHandler):
                 size = int(self.headers.get("Content-Length", 0))
                 req = json.loads(self.rfile.read(size)) if size > 0 else {}
                 count = int(req.get("count", 10))
-                seconds = int(req.get("seconds", 15))
+                seconds = int(req.get("seconds", 105))
                 seed = int(req.get("seed", 1))
                 samples = int(req.get("samples", 100))
+                source = str(req.get("source", "train"))
+                if source not in ("train", "test100", "stress"):
+                    raise ValueError("Nguồn tập test không hợp lệ.")
                 if not 1 <= count <= 50:
                     raise ValueError("Số test chạy lô phải từ 1 đến 50.")
                 if not 1 <= seconds <= 300:
                     raise ValueError("Thời gian mỗi test phải từ 1 đến 300 giây.")
-                batch_job = BatchJob(count=count, seconds=seconds, seed=seed, samples=samples)
+                batch_job = BatchJob(count=count, seconds=seconds, seed=seed, samples=samples, source=source)
                 return self.reply({"started": True})
             if self.path != "/api/run":
                 return self.reply({"error": "Không tìm thấy."}, 404)

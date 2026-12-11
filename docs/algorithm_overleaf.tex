@@ -1,0 +1,173 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{hyperref}
+
+\geometry{margin=2.2cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+
+\title{\textbf{Thuật toán Hợp nhất Cải tiến cho Bài toán Xếp hình Bất quy tắc 2D}\\
+\large (Adaptive Cavity-Seeded, Neighbor-Boundary NFP Proxy, UCB1 Bandit \& Sparrow-style GLS)}
+\author{Đội thi IT Hackathon 2026}
+\date{Tháng 12, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tài liệu này trình bày chi tiết toàn bộ thuật toán cải tiến (\texttt{nest6} / \texttt{nest5} v3) được sử dụng để giải bài toán xếp rập cắt vải bất quy tắc 2D trong thời gian thực $T \le 120\text{ s}$. Thuật toán kết hợp hình học giải tích chính xác cho hình tròn và đa giác tới $256$ đỉnh, lưới băm không gian chống trôi tọa độ, phát hiện hốc lõm sâu, gieo mầm sát biên lân cận (xấp xỉ NFP), trượt thích ứng đa hướng kết hợp vi chỉnh góc xoay, học tăng cường trực tuyến \emph{Multi-Armed Bandit} (\texttt{UCB1}) để tự chọn chiến lược dựng hình, và cơ chế chèn tăng dần kết hợp \emph{Guided Local Search} (GLS) kiểu Sparrow.
+\end{abstract}
+
+\section{Phát biểu Toán học của Bài toán}
+Cho tấm vải hình chữ nhật đóng $\mathcal{B} = [0, L] \times [0, W]$ và $K$ loại mảnh $\mathcal{T} = \{1, \dots, K\}$. Mỗi loại $t \in \mathcal{T}$ có số lượng yêu cầu trong một bộ là $q_t \in \mathbb{Z}_+$, diện tích $A_t$, và hình dạng là:
+\begin{itemize}
+    \item \textbf{Hình tròn} tâm tại $(x, y)$ với bán kính $r_t$ ($A_t = \pi r_t^2$), hoặc
+    \item \textbf{Đa giác đơn} gồm $m_t \in [3, 256]$ đỉnh $P^{(t)}_1, \dots, P^{(t)}_{m_t}$ với trọng tâm chuẩn hóa về gốc tọa độ.
+\end{itemize}
+Mỗi mảnh được đặt ở vị trí $T_i = (x_i, y_i) \in \mathbb{R}^2$ và góc xoay $\theta_i \in [0, 2\pi)$ (biến đổi cứng, không lật gương):
+\[
+Q^{(i)}_k = T_i + \mathbf{R}(\theta_i) P^{(t)}_k, \qquad
+\mathbf{R}(\theta_i) = \begin{pmatrix} \cos\theta_i & -\sin\theta_i \\ \sin\theta_i & \cos\theta_i \end{pmatrix}.
+\]
+Một lời giải gồm $n$ bộ hoàn chỉnh là hợp lệ khi:
+\begin{enumerate}
+    \item \textbf{Nằm trong vải:} Mọi mảnh $P_i \subseteq [0, L] \times [0, W]$ (sai số biên $\varepsilon = 10^{-6}\text{ mm}$).
+    \item \textbf{Khe cắt tối thiểu:} Với mọi cặp mảnh phân biệt $(i, j)$, khoảng cách Euclid thỏa $d(P_i, P_j) \ge g = 1\text{ mm}$ (lõi giải sử dụng biên an toàn $G = g + \delta = 1.001\text{ mm}$).
+    \item \textbf{Đủ bộ:} Mỗi chỉ số bộ $s \in \{1, \dots, n\}$ chứa đúng $q_t$ mảnh loại $t$ với mọi $t \in \mathcal{T}$.
+\end{enumerate}
+\textbf{Hàm mục tiêu:} Tối đa hóa $n \le U = \left\lfloor \frac{L \cdot W}{\sum_{t=1}^K q_t A_t} \right\rfloor$, đồng thời tối thiểu hóa phần vải thừa $WA = L \cdot W - n \sum_{t=1}^K q_t A_t$ với thời gian chạy $\le 120\text{ s}$.
+
+\section{Hàm Phạt Hình học Chính xác \& Lưới Băm Không gian}
+Để phục vụ cả quá trình dựng nghiệm hợp lệ lẫn pha nới lỏng chồng lấn GLS, hàm phạt $\text{pen}(A, B) \ge 0$ được định nghĩa thống nhất với $G = 1.001\text{ mm}$:
+\begin{itemize}
+    \item \textbf{Tròn -- Tròn:}
+    \[
+    \text{pen}(A, B) = \max\Big(0,\; G - \big(\|T_A - T_B\|_2 - r_A - r_B\big)\Big).
+    \]
+    \item \textbf{Tròn -- Đa giác:} Gọi $d = \min_{e \in E(B)} \text{dist}(T_A, e)$ là khoảng cách từ tâm hình tròn $A$ tới các cạnh của đa giác $B$:
+    \[
+    \text{pen}(A, B) = \begin{cases}
+    G + r_A + d & \text{nếu } T_A \in \text{int}(B), \\
+    \max\big(0,\; G - (d - r_A)\big) & \text{ngược lại.}
+    \end{cases}
+    \]
+    \item \textbf{Đa giác -- Đa giác:} Lọc nhanh bằng hộp bao AABB nới rộng thêm $G$. Nếu hai đa giác cắt nhau hoặc lồng nhau (kiểm tra bằng tích có hướng \texttt{orient} và tia quét \texttt{inside}), đặt $\text{pen}(A, B) = G + d_{\text{in}} + 0.1 \cdot w_{\text{ov}}$, trong đó $d_{\text{in}}$ là độ sâu đỉnh xuyên thấu lớn nhất và $w_{\text{ov}}$ là bề rộng giao của hai hộp bao. Ngược lại, $\text{pen}(A, B) = \max(0, G - d_{\min})$.
+\end{itemize}
+Không gian tấm vải được chia thành lưới băm $24 \times 6$ ô để truy vấn nhanh các mảnh lân cận trong hàm \texttt{freeAt}$(c)$. Đặc biệt, trong pha nén \texttt{compactPass()}, mỗi khi một mảnh dịch chuyển tọa độ, lưới băm được đồng bộ lại ngay (\texttt{gridRebuild()}), và trước khi lưu bất kỳ nghiệm tốt nhất nào, hàm \texttt{allValid()} thực hiện kiểm tra lại toàn bộ $O(N^2)$ cặp mảnh với ngưỡng $g = 1.0\text{ mm}$ để đảm bảo $0\%$ lỗi Checker.
+
+\section{Tiền xử lý Góc xoay Thích ứng \& Phát hiện Hốc lõm}
+Với mỗi loại mảnh $t$:
+\begin{enumerate}
+    \item \textbf{Ngân hàng góc xoay $OA[t]$:}
+    \begin{itemize}
+        \item Nếu $t$ là hình tròn: $OA[t] = \{0\}$.
+        \item Nếu $t$ là đa giác $m_t$ đỉnh: thêm $4$ góc trực giao $\{0, \frac{\pi}{2}, \pi, \frac{3\pi}{2}\}$, thêm các góc căn chỉnh $4$ cạnh dài nhất theo trục tọa độ, và thêm $n_{\text{uni}}$ góc chia đều trên $[0, 2\pi)$ với $n_{\text{uni}} = 24$ nếu $m_t > 16$ hoặc tỷ lệ chu vi song song trục $< 45\%$ (ngược lại $n_{\text{uni}} = 8$).
+    \end{itemize}
+    \item \textbf{Xác suất ưu tiên góc trực giao $p_{\text{orth}}(t)$:} Đặt $p_{\text{orth}}(t) = 0.92$ nếu đa giác có nhiều cạnh thẳng căn trục, ngược lại $p_{\text{orth}}(t) = 0.35$ để ưu tiên xoay tự do cho hình sao và đa giác cong.
+    \item \textbf{Phát hiện hốc lõm sâu (\texttt{detectPockets}):} Trên từng mẫu xoay trong $OA[t]$, quét lưới $13 \times 13$ bên trong hộp bao. Với các điểm nằm ngoài đa giác ($p \notin \text{int}(P)$) có bình phương khoảng cách tới biên $d^2 \ge 36.0\text{ mm}^2$, sắp xếp giảm dần theo $d^2$ và chọn tối đa $8$ tâm hốc cách nhau ít nhất $0.16 \min(w, h)$ để bổ sung vào \texttt{pocketSeeds}.
+    \item \textbf{Nhận diện mảnh nhỏ/trung bình:} Mảnh thỏa $\big(\text{circle} \land r_t < 0.55\bar{s}\big) \lor \big(\text{sz}_t < 0.72\bar{s}\big)$ được kích hoạt chế độ dò hốc lõm và lấp khoảng trống phía trái.
+\end{enumerate}
+
+\section{Đánh giá Ứng viên, Trượt Thích ứng & Vi chỉnh Góc}
+Tại mỗi bước đặt mảnh loại $t$, hàm \texttt{bestForType}$(t, K, \Delta s)$ kết hợp $4$ nguồn sinh ứng viên $(o_i, x, y)$:
+\begin{enumerate}
+    \item \textbf{Dò hốc lõm & ô lưới thưa} (với mảnh nhỏ/trung bình): tối đa $45$ điểm từ \texttt{pocketSeeds} và $16$ điểm tại các ô lưới có $\le 2$ mảnh.
+    \item \textbf{Frontier-Slide Probes (chắc chắn hợp lệ):} Gieo $5 \times 4 = 20$ ứng viên tại hoành độ $x_f = \min(FW - 1,\; x_{\max} + \text{rad}_t + 8)$ ứng với $5$ cao độ $y_i = \frac{i}{4} FH$ ($i=0..4$) và $4$ góc đầu tiên trong $OA[t]$.
+    \item \textbf{Neighbor-Boundary Seeding (NFP Proxy):} $30\%$ trong $K$ mẫu ngẫu nhiên được gieo sát biên phải, trên hoặc dưới của một mảnh đã đặt $o$ ở khoảng đệm $0.55\,\text{sz}_t + G + 2$.
+    \item \textbf{Lấy mẫu toàn tấm & cửa sổ biên:} Phần còn lại lấy mẫu trên $[0, x_{\max} + 200]$ ($35\%$ với mảnh lớn, $65\%$ với mảnh nhỏ) và cửa sổ biên $[x_{\max} - 900, x_{\max} + 700]$.
+\end{enumerate}
+
+\noindent\textbf{Trượt thích ứng đa hướng (\texttt{slideDirIdx}):} Mỗi ứng viên hợp lệ ban đầu được trượt tối đa $3$ vòng theo $3$ hướng: sang trái $(-1, 0)$, ép lên/xuống $(0, u_y)$ với $u_y \in \{-1, +1\}$, và trượt chéo $(-0.7071,\; 0.7071 u_y)$. Bước trượt khởi đầu $s_0 = 40\text{ mm}$ được \emph{nhân đôi khi thành công} ($s \leftarrow \min(2s, 640)$) để lướt nhanh qua khoảng trống dài và \emph{chia đôi khi va chạm} ($s \leftarrow s/2$ tới $0.4\text{ mm}$) để tiếp xúc sát.
+
+\noindent\textbf{Hàm chấm điểm vị trí:}
+\[
+\text{score}(c) = x_0(c) + w_{\text{top}} \cdot y_{\text{pen}}(c) + w_{\text{front}} \cdot \max\big(0,\, x_1(c) - x_{\max}\big) - w_{\text{size}} \cdot \text{sz}_t + w_{\text{wave}} \cdot \Delta s - w_{\text{contact}} \cdot q(c),
+\]
+trong đó $y_{\text{pen}} = y_0$ nếu trượt xuống ($FH - y_1$ nếu trượt lên), $w_{\text{top}} \approx 0.12\text{--}0.14$ (ưu tiên lấp hàng giữa trước khi đẩy sang phải), và $q(c) \in [0, 1]$ là tỷ lệ điểm biên mảnh tiếp xúc trong bán kính $G + 2.5\text{ mm}$ với tường hoặc mảnh lân cận ($16$ điểm quanh hình tròn, lấy mẫu mỗi $25\text{ mm}$ trên cạnh đa giác).
+
+\noindent\textbf{Vi chỉnh góc xoay cục bộ:} Sau khi chọn được ứng viên đa giác tốt nhất $c^*$, thuật toán thử thêm $4$ góc nhiễu nhỏ $\Delta\theta \in \{-0.04, +0.04, -0.015, +0.015\}\text{ rad}$ kèm trượt ép cục bộ để ôm khít các đường cong và hốc lõm.
+
+\section{Online UCB1 Bandit, Chèn Tăng dần & Sparrow GLS}
+\subsection{Online Multi-Armed Bandit (\texttt{UCB1})}
+Thuật toán duy trì $6$ chiến lược dựng nghiệm $a \in \{0, \dots, 5\}$:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Arm $a$ & Chế độ thứ tự (\texttt{ORDER\_MODE}) & Nhiễu thứ tự $\sigma$ & Đa dạng trọng số (\texttt{div}) \\
+\midrule
+$0$ & $0$: Giảm dần toàn cục theo diện tích $A_t$ & $0.00$ & Không \\
+$1$ & $0$: Giảm dần theo diện tích $A_t$ & $0.10$ & Có \\
+$2$ & $0$: Giảm dần theo diện tích $A_t$ & $0.28$ & Có \\
+$3$ & $2$: Giảm dần theo $\text{rad}_t \cdot \text{sz}_t$ (mảnh cồng kềnh trước) & $0.00$ & Không \\
+$4$ & $1$: Theo sóng từng bộ (\emph{Set-Wave}) & $0.00$ & Không \\
+$5$ & $1$: Theo sóng từng bộ (\emph{Set-Wave}) & $0.00$ & Có \\
+\bottomrule
+\end{tabular}
+\end{center}
+Mỗi lần dựng mục tiêu $n$ bị cắt sớm nếu $x_{\max} > 1.13 L$ (\texttt{TOO\_LONG}). Phần thưởng nhận được là $R_a = \min(1.15,\, L / L_{\text{used}})$ nếu dựng xong (hoặc $0.85$ nếu bị cắt sớm). Chiến lược tiếp theo được chọn theo chỉ số UCB1:
+\[
+a^* = \arg\max_{a} \left( \bar{R}_a + 0.06 \sqrt{\frac{2 \ln(N_{\text{pulls}} + 1)}{N_a}} \right).
+\]
+
+\subsection{Nén cục bộ, Di dời biên phải, Leo tăng dần \& GLS}
+\begin{itemize}
+    \item Sau khi dựng xong, thực hiện \texttt{compactPass()} (trượt từng mảnh về trái/trên-dưới có cập nhật lưới tức thì) và \texttt{relocatePass(250, 2500)} (tìm vị trí bên trái tốt hơn cho tối đa $8$ mảnh có hoành độ phải $x_1$ lớn nhất).
+    \item \textbf{Leo tăng dần \texttt{tryInsert}$(\text{best}+1)$:} Lấy nghiệm khả thi tốt nhất hiện tại (chiều dài $\le L$), thử chèn thêm $1$ bộ đầy đủ vào các khoảng trống. Các mảnh không chèn trực tiếp được sẽ được đặt tạm với chồng lấn và giải phóng bằng \textbf{Guided Local Search} (GLS) tối ưu tổng phạt có trọng số động:
+    \[
+    f(P) = \sum_{(i, j) \in \mathcal{C}} w_{ij} \cdot s_{ij} \cdot \text{pen}(P_i, P_j), \qquad
+    w_{ij} \leftarrow \min\!\left(10^6,\; w_{ij}\Big(1.2 + 0.8\frac{s_{ij}\,\text{pen}_{ij}}{p_{\max}}\Big)\right),
+    \]
+    trong đó các cặp không còn va chạm giảm trọng số $w_{ij} \leftarrow \max(1, 0.95\,w_{ij})$.
+    \item \textbf{GLS thu gọn dải:} Khi \texttt{solveTarget} tìm được nghiệm có độ dài $L_{\text{cur}} \in (L,\; 1.045 L]$, nén tỷ lệ $x_i \leftarrow x_i \cdot L_{\text{new}}/L_{\text{cur}}$ và gọi GLS để ép về $\le L$.
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Quy trình Tổng thể Thuật toán Hợp nhất (\texttt{nest6} / \texttt{nest5} v3)}
+\begin{algorithmic}[1]
+\Require Tập mảnh $\mathcal{T}$, tấm vải $L \times W$, giới hạn thời gian $T$, số mẫu $K$, hạt giống \texttt{seed}
+\State Khởi tạo \texttt{DEADLINE} $= t_0 + \max(0.5,\, T - 0.6)$; tiền xử lý $OA[t]$, $p_{\text{orth}}(t)$ và \texttt{detectPockets}
+\State Hiệu chỉnh nhanh $n_{\text{start}}$ bằng tìm kiếm nhị phân trên $[1, U]$ (tối đa $25\%$ thời gian)
+\While{$\text{best} < U$ và $\text{now}() < \text{DEADLINE}$}
+    \If{\texttt{tryInsert}$(\text{best}+1)$ thành công} \textbf{continue} \Comment{Leo từng bộ qua lỗ trống + Sparrow GLS}
+    \EndIf
+    \State Chạy \texttt{solveTarget}$(\text{best}+1)$: kéo arm $a^*$ theo UCB1 $\to$ \texttt{buildAll} $\to$ \texttt{compactPass} $\to$ \texttt{relocatePass}
+    \State Cập nhật phần thưởng $\bar{R}_{a^*}$; nếu $L_{\text{best}} \le 1.045 L$, gọi GLS thu gọn về $\le L$
+    \If{tìm được nghiệm $\le L$ và \texttt{allValid}()} cập nhật $\text{best} \leftarrow \text{best}+1$ và lưu ra đĩa
+    \Else\ tăng \texttt{fails}; dừng nếu $\text{fails} \ge 2$
+    \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\section{Kết quả Thực nghiệm}
+Toàn bộ nghiệm xuất ra được kiểm tra lại độc lập bằng Checker hình học chính xác (\texttt{verify.py} dùng \texttt{Shapely} + \texttt{STRtree}, $\varepsilon = 10^{-6}\text{ mm}$):
+\begin{table}[h]
+\centering
+\begin{tabular}{llrrrr}
+\toprule
+Tập kiểm thử & Phiên bản & Tổng bộ ($\sum n$) & Che phủ TB & Lỗi Checker & Thời gian max \\
+\midrule
+\texttt{dev.txt} (100 test, 30s) & Trước cải tiến (\texttt{nest5\_base}) & $1.245$ & $59.17\%$ & $2$ & $61.3\text{ s}$ \\
+\texttt{dev.txt} (100 test, 30s) & \textbf{Cải tiến v1 (\texttt{nest6})} & $\mathbf{1.478}$ & $\mathbf{68.45\%}$ & $\mathbf{0}$ & $40.9\text{ s}$ \\
+\midrule
+\texttt{quick.txt} (30 test, 15s) & Trước cải tiến (\texttt{nest5\_base}) & $407$ & $57.871\%$ & $0$ & $14.2\text{ s}$ \\
+\texttt{quick.txt} (30 test, 15s) & Cải tiến v2 (\texttt{nest6} v2) & $491$ & $67.823\%$ & $0$ & $33.0\text{ s}$ \\
+\texttt{quick.txt} (30 test, 15s) & \textbf{Cải tiến v3 (\texttt{nest6} v3)} & $\mathbf{509}$ & $\mathbf{69.529\%}$ & $\mathbf{0}$ & $\mathbf{14.5\text{ s}}$ \\
+\texttt{quick.txt} (30 test, 15s) & \texttt{nest7} (Thích ứng ILSQN-sep) & $506$ & $69.153\%$ & $0$ & $14.5\text{ s}$ \\
+\midrule
+\texttt{stress.txt} (11 test, 20s) & \texttt{nest6} v3 & $193$ & $69.689\%$ & $0$ & $20.3\text{ s}$ \\
+\texttt{stress.txt} (11 test, 20s) & \textbf{\texttt{nest7} (Hốc lõm + Tròn + ILSQN)} & $\mathbf{199}$ & $\mathbf{71.970\%}$ & $\mathbf{0}$ & $\mathbf{19.5\text{ s}}$ \\
+\midrule
+\texttt{hold.txt} (100 test, 15s) & \texttt{nest7} (Tập kiểm chứng độc lập) & $1.212$ & $65.280\%$ & $0$ & $16.2\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\caption{Hiệu năng trước và sau cải tiến trên các bộ test chuẩn và hỗn hợp hình tròn -- đa giác cong.}
+\end{table}
+
+\end{document}
