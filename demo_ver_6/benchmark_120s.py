@@ -169,22 +169,36 @@ def summarize_csv(csv_path: Path) -> dict:
         sum_n = sum(int(r["n"]) for r in subset)
         avg_n = sum_n / cnt
         avg_util = sum(float(r["util_pct"]) for r in subset) / cnt
+        avg_elapsed = sum(float(r["elapsed"]) for r in subset) / cnt
         avg_wa = sum(float(r["WA"]) for r in subset) / cnt
         valid_cnt = sum(1 for r in subset if r["valid"] == "True")
         ok_time = sum(1 for r in subset if r["within_120s"] == "True")
         max_t = max(float(r["elapsed"]) for r in subset)
         print(
-            f"  [{title:14s}] tests={cnt:4d} | sum_n={sum_n:6d} | avg_n={avg_n:5.2f} | "
-            f"avg_util={avg_util:6.3f}% | avg_WA={avg_wa:10.1f} | "
-            f"valid={valid_cnt}/{cnt} | <=120s={ok_time}/{cnt} | max_t={max_t:5.1f}s"
+            f"  [{title:14s}] tests={cnt:4d} | TB số bộ={avg_n:5.2f} (tổng {sum_n}) | "
+            f"TB % che phủ={avg_util:6.3f}% | TB thời gian={avg_elapsed:5.2f}s (max {max_t:5.1f}s) | "
+            f"TB WA={avg_wa:10.1f} | hợp lệ={valid_cnt}/{cnt} | <=120s={ok_time}/{cnt}"
         )
-        return dict(tests=cnt, sum_n=sum_n, avg_n=avg_n, avg_util=avg_util, avg_wa=avg_wa, valid=valid_cnt, max_t=max_t)
+        return dict(
+            tests=cnt,
+            sum_n=sum_n,
+            avg_n=round(avg_n, 3),
+            avg_util_pct=round(avg_util, 3),
+            avg_elapsed_s=round(avg_elapsed, 3),
+            max_elapsed_s=round(max_t, 2),
+            avg_wa=round(avg_wa, 2),
+            valid=valid_cnt,
+            within_120s=ok_time,
+        )
 
     print("\n================ TỔNG HỢP BENCHMARK (<= 120s) ================")
     overall = _stats(rows, "TỔNG CỘNG")
+    by_suite = {}
     for label in sorted({r["suite"] for r in rows}):
-        _stats([r for r in rows if r["suite"] == label], label)
+        by_suite[label] = _stats([r for r in rows if r["suite"] == label], label)
     print("==============================================================\n")
+    summary_path = csv_path.with_suffix(".summary.json")
+    summary_path.write_text(json.dumps({"overall": overall, "by_suite": by_suite}, indent=2, ensure_ascii=False), encoding="utf-8")
     return overall
 
 
