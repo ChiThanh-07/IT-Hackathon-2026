@@ -8,13 +8,12 @@ Kho lưu trữ hoàn chỉnh mã nguồn, tập dữ liệu huấn luyện/kiể
 
 | Thư mục / Tệp | Nội dung chính |
 |---|---|
-| **[`demo_ver_6/`](demo_ver_6/)** | **Phiên bản mới nhất (`nest7.cpp`)** — đóng gói trọn bộ mô hình hợp nhất (1 file C++), Web Demo (`server.py`, `demo.html`, `demo.js`, `engine.js`), Checker `verify.py`, `conv.py`, `bench.py` và PDF LaTeX `IT_Hackathon_2026_Thuat_Toan.pdf` |
+| **[`demo_ver_6/`](demo_ver_6/)** | **Phiên bản mới nhất (`nest7.cpp`)** — đóng gói trọn bộ mô hình hợp nhất (1 file C++), Web Demo (`server.py`, `demo.html`, `demo.js`, `engine.js`), Checker `verify.py`, `conv.py`, `benchmark_120s.py`, `bench.py` và PDF LaTeX `IT_Hackathon_2026_Thuat_Toan.pdf` |
+| **[`bench.py`](bench.py)** & **[`README_BENCH.md`](README_BENCH.md)** | Bộ công cụ & hướng dẫn chạy **Benchmark chuẩn thi (`<= 120s`)** tính **TB số bộ**, **TB thời gian chạy**, **TB % che phủ**, **TB WA** trên 1.000 test `TRAIN/train/` và 211 test tự sinh |
 | **[`TRAIN/`](TRAIN/)** | **Toàn bộ tập dữ liệu kiểm thử** gom về 1 thư mục duy nhất gồm:<br>• `TRAIN/train/` (`1.000` đề chuẩn)<br>• `TRAIN/Test_100/` (`200` đề mở rộng hình tròn, sao, đa giác 3–256 đỉnh)<br>• `TRAIN/stress_tests/` (`11` bài kiểm tra áp lực cực khó) |
 | **[`docs/`](docs/)** | Tài liệu LaTeX & PDF mới nhất: `bao_cao_thuat_toan_day_du.tex`, `IT_Hackathon_2026_Thuat_Toan.pdf`, `algorithm_overleaf.tex`, `algorithm_comparison.tex` |
-| **[`Diem_nghen/`](Diem_nghen/)** | Tài liệu phân tích điểm nghẽn thuật toán (`Điểm nghẽn của thuật toán.docx`) |
 | **[`IMPROVEMENT_LOG.md`](IMPROVEMENT_LOG.md)** | Giải pháp cải thiện mô hình và giao diện demo qua từng vòng cải tiến |
 | **[`RESEARCH.md`](RESEARCH.md)** | Tổng hợp 6 lớp kỹ thuật kết hợp & 21 bài báo khoa học tham khảo đa lĩnh vực |
-| **[`Demo/`](Demo/)** | Các phiên bản tiền nhiệm (`Demo model`, `Demo_ver_2`, `demover2_update`, `Demo_ver_3`, `Demo_ver_4`, `Demo_ver_5`) |
 
 ---
 
