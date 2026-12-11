@@ -1,4 +1,0 @@
-c:\Users\ADMIN\Downloads\IT HACKATHON\stress_tests\stress_07_nested_hooks_circles.json
-c:\Users\ADMIN\Downloads\IT HACKATHON\Test_100\test_160.json
-c:\Users\ADMIN\Downloads\IT HACKATHON\Test_100\test_027.json
-c:\Users\ADMIN\Downloads\IT HACKATHON\train\set_000673.json

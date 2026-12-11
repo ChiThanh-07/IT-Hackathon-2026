@@ -21,3 +21,16 @@ Demo_ver_5/ts*.json
 Demo_ver_5/exp499*
 Demo_ver_4/_t_*
 *.tmp
+
+# Local-only folders & files excluded from GitHub
+Demo/
+Diem_nghen/
+Các_thuật_toán_heuristic_cho_bài_toánxếp_bộ_rập_bất_quy_tắc_trên_tấm_vải.pdf
+Thuật_toán_demo_version_2.pdf
+Tối ưu xếp hình bất quy tắc bằng học tăng cường - Claude.pdf
+Tối ưu xếp hình bất quy tắc bằng học tăng cường -tiếp tục.pdf
+set_000006.ban-cu.json
+XepRap-120giay.zip
+MDP.py
+mh
+Phân tích.docx

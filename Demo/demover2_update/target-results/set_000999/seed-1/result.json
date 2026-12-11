@@ -1,1 +1,0 @@
-{"test":"set_000999","seed":1,"target":20,"within_band":true,"expected":0.8108818877777778,"seconds":156.6,"verified":false,"extent_mm":6192.333,"limit_mm":6000,"valid_sets":0,"coverage":0.0,"errors":["30 out of fabric","41 out of fabric","97 out of fabric","164 out of fabric","177 out of fabric"]}
