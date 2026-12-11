@@ -14,7 +14,7 @@ Kho lưu trữ hoàn chỉnh mã nguồn, tập dữ liệu huấn luyện/kiể
 | **[`Diem_nghen/`](Diem_nghen/)** | Tài liệu phân tích điểm nghẽn thuật toán (`Điểm nghẽn của thuật toán.docx`) |
 | **[`IMPROVEMENT_LOG.md`](IMPROVEMENT_LOG.md)** | Giải pháp cải thiện mô hình và giao diện demo qua từng vòng cải tiến |
 | **[`RESEARCH.md`](RESEARCH.md)** | Tổng hợp 6 lớp kỹ thuật kết hợp & 21 bài báo khoa học tham khảo đa lĩnh vực |
-| `Demo_ver_5/`, `Demo_ver_4/`, `Demo_ver_3/`, `Demo_ver_2/`, `Demo model/`, `demover2_update/` | Các phiên bản mô hình tiền nhiệm và lịch sử đối chiếu benchmark |
+| **[`Demo/`](Demo/)** | Các phiên bản tiền nhiệm (`Demo model`, `Demo_ver_2`, `demover2_update`, `Demo_ver_3`, `Demo_ver_4`, `Demo_ver_5`) |
 
 ---
 
