@@ -1,14 +1,14 @@
-"""demo_ver_7/solver_v8.py — Multi-Paradigm Cross-Domain 2D Irregular Nesting Optimizer (v8.8).
+"""demo_ver_7/solver_v8.py — Multi-Paradigm Cross-Domain 2D Irregular Nesting Optimizer (v8.12).
 
-Kiến trúc tối ưu hóa đa mô hình (đã hiệu chỉnh qua kiểm chứng A/B trên TRAIN/train + So sánh.docx):
+Kiến trúc tối ưu hóa đa mô hình (đóng gói độc lập trong demo_ver_7/):
   1. Geometric Feature Classifier + Minimum-Rotated-Rectangle (MRR) Grain-Line Alignment (Garment CAD)
   2. Unified Fast Warm-Start (0 tranh chấp CPU):
        - 2D FFT Raster No-Fit Polygon (Minkowski Sum via fftconvolve, binary search 1..U) trên mọi lớp bài
-       - Tự động kích hoạt C++17 nest8.exe (4 luồng: 64-bit Bitboard + UCB1 + Direct O(1) Cavity Fill)
-         khi mật độ khởi tạo < 72% U để bứt tốc ngay các ca phức tạp / lõm / nhiều đỉnh
-  3. Multi-Worker Tight-Separation Collision-Guided Strip Packing (spyrrow, num_workers=2, gap=1.008mm)
+       - Tự động kích hoạt C++17 nest8 (4 luồng: 64-bit Bitboard + UCB1 + Direct O(1) Cavity Fill)
+         khi mật độ khởi tạo < 68% U hoặc hình khối gần vuông (axis_ratio >= 0.85)
+  3. Multi-Worker Tight-Separation Collision-Guided Strip Packing (spyrrow, num_workers=4, gap=1.006mm)
   4. Periodic Strip Tiling (m = 2, 3) + Hybrid Tile-and-Tail (Sheet-Metal Progressive Die) + Transposed Strip
-  5. Mọi nghiệm đều qua kiểm duyệt độc lập demo_ver_6/verify.py (đảm bảo 0 lỗi Checker).
+  5. Mọi nghiệm đều qua kiểm duyệt độc lập demo_ver_7/verify.py (đảm bảo 0 lỗi Checker).
 """
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,15 +31,39 @@ import spyrrow
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-DEMO6_DIR = ROOT / "demo_ver_6"
-if str(DEMO6_DIR) not in sys.path:
-    sys.path.insert(0, str(DEMO6_DIR))
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
 
 import conv  # noqa: E402
 import verify  # noqa: E402
 
+NEST8_SRC = HERE / "nest8.cpp"
 NEST8_BIN = HERE / ("nest8.exe" if os.name == "nt" else "nest8")
-GAP_TILE = 1.015
+GAP_TILE = 1.012
+
+
+def ensure_nest8_binary() -> Path | None:
+    if NEST8_BIN.is_file():
+        return NEST8_BIN
+    if not NEST8_SRC.is_file():
+        return None
+    compiler = shutil.which("g++")
+    if not compiler and os.name == "nt":
+        fb = Path("C:/msys64/ucrt64/bin/g++.exe")
+        if fb.is_file():
+            compiler = str(fb)
+    if not compiler:
+        return None
+    try:
+        subprocess.run(
+            [compiler, "-std=c++17", "-O3", "-march=native", "-pthread", str(NEST8_SRC), "-o", str(NEST8_BIN)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=True,
+        )
+        return NEST8_BIN if NEST8_BIN.is_file() else None
+    except Exception:
+        return None
 
 
 def analyze_problem(problem: dict) -> dict:
@@ -479,7 +504,8 @@ def _verify_in_memory(inp_path: Path, sol: dict, tmp_dir: Path) -> dict:
 
 
 def _run_nest8_warmstart(inp_path: Path, seconds: float, tmp_dir: Path) -> tuple[dict | None, dict | None]:
-    if not NEST8_BIN.is_file() or seconds < 1.0:
+    bin_path = ensure_nest8_binary()
+    if bin_path is None or seconds < 1.0:
         return None, None
     env = os.environ.copy()
     if os.name == "nt" and Path("C:/msys64/ucrt64/bin").is_dir():
@@ -559,7 +585,7 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
         # ---- STAGE 2: High-Throughput Multi-Worker Spyrrow (up to 4 workers) + Periodic Tiling ----
         hw = os.cpu_count() or 4
         n_workers = max(2, min(4, hw))
-        sep = 1.008 if not meta["has_circles"] else 1.012
+        sep = 1.006 if not meta["has_circles"] else 1.010
         circle_segs = 32
         has_mrr_tilt = any(abs(v) >= 1.5 for v in meta["mrr_shifts"].values())
 

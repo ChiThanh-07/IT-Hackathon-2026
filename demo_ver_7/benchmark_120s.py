@@ -1,14 +1,15 @@
-"""Benchmark runner (<= 120s contest limit) for demo_ver_6 (nest7.cpp).
+"""Benchmark runner (<= 120s contest limit) for demo_ver_7 (v8.13: solver_v8.py + nest8.cpp).
 
 Chạy benchmark trên:
   - suite 'train'     : 1.000 test trong TRAIN/train/set_*.json
   - suite 'generated' : 211 test tự sinh (TRAIN/Test_100/ + TRAIN/stress_tests/)
   - suite 'all'       : cả 'train' và 'generated'
 
-Ví dụ sử dụng:
-  python demo_ver_6/benchmark_120s.py --suite train --seconds 105 --workers 8
-  python demo_ver_6/benchmark_120s.py --suite generated --seconds 105 --workers 8
-  python demo_ver_6/benchmark_120s.py --suite all --seconds 105 --workers 8
+Tính và xuất tự động:
+  - Trung bình số bộ (avg_n) & tổng số bộ (sum_n)
+  - Trung bình thời gian chạy (avg_elapsed_s) & thời gian tối đa (max_elapsed_s)
+  - Trung bình % che phủ (avg_util_pct) & trung bình diện tích thừa WA (avg_wa)
+  - Tỷ lệ hợp lệ theo verify.py (valid) & tỷ lệ đạt giới hạn <= 120s
 """
 from __future__ import annotations
 
@@ -36,9 +37,9 @@ if str(HERE) not in sys.path:
 import conv  # noqa: E402
 import verify  # noqa: E402
 
-SOLVER_SRC = HERE / "nest7.cpp"
-SOLVER_BIN = HERE / ("nest7.exe" if os.name == "nt" else "nest7")
-SOLVER_V8 = ROOT / "demo_ver_7" / "solver_v8.py"
+SOLVER_V8 = HERE / "solver_v8.py"
+NEST8_SRC = HERE / "nest8.cpp"
+NEST8_BIN = HERE / ("nest8.exe" if os.name == "nt" else "nest8")
 TRAIN_DIR = ROOT / "TRAIN" / "train"
 TEST100_DIR = ROOT / "TRAIN" / "Test_100"
 STRESS_DIR = ROOT / "TRAIN" / "stress_tests"
@@ -58,27 +59,25 @@ FIELDNAMES = [
 ]
 
 
-def ensure_solver_binary() -> Path:
-    """Biên dịch nest7.cpp nếu chưa có file thực thi."""
-    if SOLVER_BIN.is_file():
-        return SOLVER_BIN
+def ensure_nest8_binary() -> Path | None:
+    if NEST8_BIN.is_file():
+        return NEST8_BIN
     compiler = shutil.which("g++")
     if not compiler and os.name == "nt":
-        fallback = Path("C:/msys64/ucrt64/bin/g++.exe")
-        if fallback.is_file():
-            compiler = str(fallback)
+        fb = Path("C:/msys64/ucrt64/bin/g++.exe")
+        if fb.is_file():
+            compiler = str(fb)
     if not compiler:
-        raise RuntimeError("Không tìm thấy g++ để biên dịch demo_ver_6/nest7.cpp")
-    print(f"[Build] Biên dịch {SOLVER_SRC.name} -> {SOLVER_BIN.name} ...", flush=True)
+        return None
+    print(f"[Build] Biên dịch {NEST8_SRC.name} -> {NEST8_BIN.name} ...", flush=True)
     subprocess.run(
-        [compiler, "-std=c++17", "-O3", "-march=native", str(SOLVER_SRC), "-o", str(SOLVER_BIN)],
+        [compiler, "-std=c++17", "-O3", "-march=native", "-pthread", str(NEST8_SRC), "-o", str(NEST8_BIN)],
         check=True,
     )
-    return SOLVER_BIN
+    return NEST8_BIN
 
 
 def compute_upper_bound(data: dict) -> tuple[int, float]:
-    """Tính cận trên U = floor(L * W / A_set) và diện tích 1 bộ."""
     a_set = 0.0
     for p in data["pieces"]:
         if "radius" in p:
@@ -91,7 +90,6 @@ def compute_upper_bound(data: dict) -> tuple[int, float]:
 
 
 def collect_suite_files(suite: str) -> list[tuple[str, Path]]:
-    """Thu thập danh sách file JSON theo tên suite."""
     items: list[tuple[str, Path]] = []
     if suite in ("train", "all"):
         for p in sorted(glob.glob(str(TRAIN_DIR / "set_*.json"))):
@@ -107,13 +105,12 @@ def collect_suite_files(suite: str) -> list[tuple[str, Path]]:
 def run_single_test(
     suite_label: str,
     inp_path: Path,
-    solver_bin: Path | None,
-    seconds: int = 105,
+    nest8_bin: Path | None,
+    seconds: int = 110,
     seed: int = 1,
     samples: int = 100,
     engine: str = "v8",
 ) -> dict:
-    """Chạy solver (v8 mới nhất hoặc nest7) trên 1 file JSON và chấm bằng verify.py."""
     data = json.loads(inp_path.read_text(encoding="utf-8"))
     u_bound, _ = compute_upper_bound(data)
     env = os.environ.copy()
@@ -124,13 +121,13 @@ def run_single_test(
         js = Path(tmp) / "out.json"
         t0 = time.monotonic()
         try:
-            if engine == "v8" and SOLVER_V8.is_file():
+            if engine == "v8":
                 subprocess.run(
                     [sys.executable, str(SOLVER_V8), str(inp_path), str(js), "--seconds", str(seconds), "--seed", str(seed)],
                     env=env,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
-                    timeout=max(125, seconds + 25),
+                    timeout=max(125, seconds + 20),
                     check=False,
                 )
                 elapsed = round(time.monotonic() - t0, 2)
@@ -140,11 +137,11 @@ def run_single_test(
                 out = Path(tmp) / "out.txt"
                 conv.to_txt(str(inp_path), str(txt))
                 subprocess.run(
-                    [str(solver_bin), str(txt), str(out), str(seconds), str(seed), str(samples)],
+                    [str(nest8_bin), str(txt), str(out), str(seconds), str(seed), str(samples), "4"],
                     env=env,
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
-                    timeout=max(125, seconds + 25),
+                    timeout=max(125, seconds + 20),
                     check=False,
                 )
                 elapsed = round(time.monotonic() - t0, 2)
@@ -171,7 +168,6 @@ def run_single_test(
 
 
 def summarize_csv(csv_path: Path) -> dict:
-    """Tính và in bảng tổng hợp từ file CSV kết quả benchmark."""
     rows = list(csv.DictReader(csv_path.open("r", encoding="utf-8")))
     if not rows:
         print("Chưa có dữ liệu trong CSV.")
@@ -217,16 +213,15 @@ def summarize_csv(csv_path: Path) -> dict:
 
 def benchmark_suite(
     suite: str = "train",
-    seconds: int = 105,
-    workers: int = 4,
+    seconds: int = 110,
+    workers: int = 2,
     seed: int = 1,
     samples: int = 100,
     out_csv: Path | None = None,
     limit: int | None = None,
     engine: str = "v8",
 ) -> dict:
-    """Hàm chính chạy benchmark cho suite ('train', 'generated', 'all') có hỗ trợ Resume."""
-    solver_bin = ensure_solver_binary() if engine == "nest7" else None
+    nest8_bin = ensure_nest8_binary()
     all_items = collect_suite_files(suite)
     if limit is not None:
         all_items = all_items[:limit]
@@ -257,7 +252,7 @@ def benchmark_suite(
                 f.flush()
             with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
                 futs = {
-                    ex.submit(run_single_test, lbl, path, solver_bin, seconds, seed, samples, engine): (lbl, path)
+                    ex.submit(run_single_test, lbl, path, nest8_bin, seconds, seed, samples, engine): (lbl, path)
                     for lbl, path in pending
                 }
                 for idx, fut in enumerate(as_completed(futs), 1):
@@ -277,13 +272,13 @@ def benchmark_suite(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Benchmark mô hình mới nhất (v8 / nest7) trên tập train (1000) & tập tự sinh (<=120s).")
-    parser.add_argument("--engine", choices=["v8", "nest7"], default="v8", help="Chọn bộ giải: v8 (demo_ver_7 mới nhất) hoặc nest7 (demo_ver_6)")
+    parser = argparse.ArgumentParser(description="Benchmark demo_ver_7 (v8 / nest8) trên tập train (1000) & tập tự sinh (<=120s).")
+    parser.add_argument("--engine", choices=["v8", "nest8"], default="v8", help="Chọn bộ giải: v8 (đầy đủ) hoặc nest8 (C++17 thuần)")
     parser.add_argument("--suite", choices=["train", "generated", "all"], default="all", help="Tập test cần đo")
-    parser.add_argument("--seconds", type=int, default=105, help="Thời gian cho mỗi test (mặc định 105s để đảm bảo tổng <= 120s)")
-    parser.add_argument("--workers", type=int, default=max(1, min(4, os.cpu_count() or 2)), help="Số tiến trình chạy song song")
+    parser.add_argument("--seconds", type=int, default=110, help="Thời gian tối đa mỗi test (mặc định 110s, khóa trần cứng <= 115s)")
+    parser.add_argument("--workers", type=int, default=max(1, min(2, os.cpu_count() or 2)), help="Số test chạy song song")
     parser.add_argument("--seed", type=int, default=1, help="Seed ngẫu nhiên")
-    parser.add_argument("--samples", type=int, default=100, help="Số mẫu K (dành cho nest7)")
+    parser.add_argument("--samples", type=int, default=100, help="Số mẫu K (dành cho nest8)")
     parser.add_argument("--out", type=str, default=None, help="Đường dẫn file CSV đầu ra")
     parser.add_argument("--limit", type=int, default=None, help="Giới hạn số test (dùng để test nhanh)")
     args = parser.parse_args()
