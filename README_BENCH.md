@@ -1,6 +1,6 @@
-# Hướng dẫn Benchmark Mô hình (`demo_ver_6` — `nest7.cpp`, giới hạn `<= 120s`)
+# Hướng dẫn Benchmark Mô hình (`demo_ver_7` — `v8.11` / `demo_ver_6` — `nest7.cpp`, giới hạn `<= 120s`)
 
-Tài liệu này hướng dẫn cách chạy bộ benchmark chuẩn thi cho mô hình hợp nhất **`demo_ver_6/nest7.cpp`** trên:
+Tài liệu này hướng dẫn cách chạy bộ benchmark chuẩn thi cho **mô hình mới nhất `demo_ver_7/solver_v8.py` (`--engine v8`, mặc định)** hoặc bản C++17 thuần `demo_ver_6/nest7.cpp` (`--engine nest7`) trên:
 - **1.000 test chuẩn có sẵn:** `TRAIN/train/set_*.json`
 - **211 test tự sinh mở rộng:** `TRAIN/Test_100/test_*.json` (200 bài: hình tròn lớn/nhỏ, đa giác 3–256 đỉnh, hình sao/lõm) và `TRAIN/stress_tests/stress_*.json` (11 bài kiểm tra áp lực cực khó).
 
@@ -57,6 +57,7 @@ python bench.py --suite train --seconds 15 --workers 4 --limit 10
 
 | Tham số | Giá trị mặc định | Ý nghĩa |
 |---|---|---|
+| `--engine` | `v8` | Chọn mô hình: `v8` (`demo_ver_7/solver_v8.py` mới nhất) hoặc `nest7` (`demo_ver_6/nest7.cpp`) |
 | `--suite` | `all` | Chọn tập test: `train` (1.000 test), `generated` (211 test), hoặc `all` (1.211 test) |
 | `--seconds` | `105` | Thời gian chạy tối đa cho solver trên mỗi test (giây) |
 | `--workers` | `min(4, cpu_count)` | Số tiến trình chạy song song |
