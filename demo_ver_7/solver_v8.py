@@ -101,7 +101,7 @@ def analyze_problem(problem: dict) -> dict:
 
     if has_circles and max_verts >= 12:
         pclass = "MIXED_CIRCLES"
-    elif max_verts >= 45 or axis_ratio < 0.30:
+    elif max_verts >= 110 or axis_ratio < 0.32:
         pclass = "HIGH_POLY_CURVED"
     else:
         pclass = "GARMENT_ORTH"
@@ -540,9 +540,9 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 105.0, seed: int =
         fft_dl = min(deadline, t0 + min(4.8, max(2.2, seconds * 0.22)))
         _run_fft_raster_stage(inp_path, problem, meta, best_chk["n"], fft_dl, tmp_dir, save_if_better)
 
-        # Trigger 4-thread C++17 nest8.exe ONLY when FFT < 68% U (boosts 250, 450, stress_07 without slowing garments)
-        if best_chk["n"] < int(U * 0.68) and (deadline - time.monotonic()) > 4.5:
-            ws_sol, ws_chk = _run_nest8_warmstart(inp_path, min(2.4, max(1.8, seconds * 0.13)), tmp_dir)
+        # Trigger 4-thread C++17 nest8.exe when FFT < 68% U OR near-rectangular grid (axis_ratio >= 0.85)
+        if (best_chk["n"] < int(U * 0.68) or meta["axis_ratio"] >= 0.85) and best_chk["n"] < U and (deadline - time.monotonic()) > 4.5:
+            ws_sol, ws_chk = _run_nest8_warmstart(inp_path, min(3.0, max(2.0, seconds * 0.14)), tmp_dir)
             if ws_sol is not None and ws_chk is not None:
                 save_if_better(ws_sol, ws_chk, "nest8-C++")
 
@@ -609,12 +609,13 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 105.0, seed: int =
             ]
         else:
             arms = [
+                ("orth4", False, 1),
                 ("orth4", False, 2),
                 ("step45", False, 2),
                 ("free", False, 2),
-                ("orth4", False, 3),
                 ("step45", False, 1),
                 ("free", False, 1),
+                ("orth4", False, 3),
                 ("free", True, 1),
             ]
 
@@ -653,11 +654,14 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 105.0, seed: int =
                                 save_if_better(sol2, chk2, f"{tag}+2")
                         continue
             else:
-                # Only skip Tile m on small odd targets (< 12) where m*ceil(target/m) overshoots too far
+                # Skip Tile m on small odd targets (< 12) or when m*k overshoots feasible density (> 83%)
                 if target < tile_m or (target < 12 and target % tile_m != 0):
                     attempt += 1
                     continue
                 k = (target + tile_m - 1) // tile_m
+                if target % tile_m != 0 and (k * tile_m * meta["a_set"]) / (L * W) > 0.83:
+                    attempt += 1
+                    continue
                 if k * tile_m > U:
                     k = target // tile_m
                     if k < 1:

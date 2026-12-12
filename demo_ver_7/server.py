@@ -132,7 +132,8 @@ class Run:
                 w_engine = "nest8"
                 out_file = folder / f"layout_{i}.txt"
                 k_val = samples if samples > 0 else 100
-                cmd = [str(SOLVER_NEST8), str(inp), str(out_file), str(seconds), str(w_seed), str(k_val), "4"]
+                n8_threads = max(1, 4 // max(1, eff_workers))
+                cmd = [str(SOLVER_NEST8), str(inp), str(out_file), str(seconds), str(w_seed), str(k_val), str(n8_threads)]
                 is_json = False
 
             log_file = log_path.open("wb")
