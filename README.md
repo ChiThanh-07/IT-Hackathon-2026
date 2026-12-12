@@ -30,13 +30,13 @@ Kho lưu trữ hoàn chỉnh mã nguồn mô hình mới nhất (`demo_ver_7`), 
 
 ## 3. Kết quả Kiểm chứng Thực nghiệm (`demo_ver_7/verify.py`, `0` lỗi Checker)
 
-| Tập kiểm thử | Tổng bộ ($\sum n$) | % che phủ TB | Thời gian TB | Lỗi (`invalid`) |
+| Tập kiểm thử | Tổng bộ ($\sum n$) | % che phủ TB | Thời gian TB (Max) | Hợp lệ & `<= 120s` |
 |---|---:|---:|---:|---:|
-| **5 bài ngẫu nhiên `TRAIN/train/` (chuẩn thi `<= 115s`)** | **`75`** (`15,0` bộ/bài) | **`80,70%`** (cao nhất `82,85%`) | `109–115s` | **`0`** |
-| **8 bài chọn lọc khó (`20s/test`)** | **`170`** (`21,25` bộ/bài) | **`77,00%`** | `19,91s` | **`0`** |
-| **20 bài phân tầng `TRAIN/train/` (`15s/test`)** | **`359`** (`17,95` bộ/bài) | **`75,51%`** | `15,17s` | **`0`** |
-| **`stress_00_easy_90pct.json` (`U = 20`)** | **`20 / 20`** | **`97,34%`** | **`2,29s`** | **`0`** |
-| **`set_000052.json` (`25s`)** | **`13 / 16`** | **`78,93%`** | **`11,01s`** (đạt `13`) | **`0`** |
+| **Toàn bộ 1.000 test `TRAIN/train/` (chuẩn thi `120s/set`, 20 máy GitHub Actions)** | **`18.272`** (**`18,272`** bộ/bài) | **`78,944%`** (trung vị `79,174%`, max **`87,932%`**) | **`105,15s`** (max **`108,04s`**) | **`1.000 / 1.000`** (`100%`) |
+| **`stress_00_easy_90pct.json` (`U = 20`)** | **`20 / 20`** | **`97,34%`** | **`1,43s`** | **`1 / 1`** |
+| **`set_000052.json` (`25s`)** | **`13 / 16`** | **`78,93%`** | **`11,01s`** (đạt `13`) | **`1 / 1`** |
+
+*(Xem bảng phân bố chi tiết & dữ liệu 1.000 dòng tại [`README_BENCH.md`](README_BENCH.md) và [`demo_ver_7/benchmark_results/train_1000_benchmark.csv`](demo_ver_7/benchmark_results/train_1000_benchmark.csv).)*
 
 ---
 
