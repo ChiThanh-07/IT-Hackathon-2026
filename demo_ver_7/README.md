@@ -1,4 +1,4 @@
-# `demo_ver_7` — Mô hình Đa ngành Hợp nhất Mới nhất (`solver_v8.py` + `nest8.cpp`)
+# `demo_ver_7` — Mô hình Đa Kết Cấu (`solver_v8.py` + `nest8.cpp`)
 
 Thư mục `demo_ver_7/` đóng gói **độc lập hoàn toàn** phiên bản thuật toán mới nhất kèm giao diện Web Demo (`server.py`, `demo.html`, `demo.js`, `engine.js`), Checker chính xác (`verify.py`), bộ chuyển đổi (`conv.py`), công cụ benchmark (`benchmark_120s.py`) và tài liệu LaTeX (`thuat_toan_v8.tex`).
 
