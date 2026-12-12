@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xưởng giác sơ đồ · Mô hình mới nhất v8.11 (demo_ver_7)</title>
+<style>
+:root{color:#183f36;background:#f3f5ef;font:15px/1.55 system-ui,sans-serif;--line:#d7dfd4;--green:#12644e;--green-soft:#e6efca;--amber:#a5762d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0}
+main,.mast>div{max-width:1440px;margin:auto;padding-inline:clamp(16px,3.5vw,56px)}
+.mast{background:#103d33;color:#fff}
+.mast>div{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:12px}
+.mast .badge{background:rgba(255,255,255,.14);color:#e6f2e8;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+header{padding-block:20px 16px}
+h1{font:500 clamp(30px,4.5vw,46px)/1.15 Georgia,serif;letter-spacing:-.03em;margin:0}
+h2{font-size:17px;margin:0}
+p{margin:4px 0}
+.muted,small{color:#52675e}
+.layout{display:grid;grid-template-columns:minmax(260px,315px) minmax(0,1fr);align-items:start;gap:16px;margin-bottom:32px}
+.panel,.metric{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.controls{display:grid;gap:12px}
+label.field{display:grid;gap:4px;font-weight:600;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,input,select,.file{font:inherit;color:inherit}
+select,input[type=number],button,.file{border:1px solid #b9cabf;border-radius:7px;min-height:40px;padding:7px 9px;background:#fbfcf8}
+select,input[type=number]{width:100%}
+button,.file{cursor:pointer;font-weight:650;padding-inline:12px}
+button:disabled{opacity:.5;cursor:default}
+button.sm{min-height:32px;padding:4px 10px;font-size:13px}
+:focus-visible,.file:focus-within{outline:3px solid var(--amber);outline-offset:2px}
+.file{position:relative;text-align:center;display:flex;align-items:center;justify-content:center}
+.file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.actions{display:flex;gap:7px}
+#run{flex:1;background:var(--green);color:#fff;border-color:var(--green)}
+.quick-load{display:flex;gap:6px}
+.quick-load input{flex:1}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:12px}
+.metric:first-child{background:var(--green-soft)}
+.metric strong{display:block;font-size:clamp(18px,2vw,24px);line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.metric span{font-size:13px}
+.bar-wrap{height:6px;background:#e4ece2;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;width:0%;background:var(--green);transition:width .25s ease}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.toolbar select{width:auto;min-height:32px;padding:4px 8px;font-size:13px}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 8px;border:1px solid #d7dfd4;border-radius:7px;background:#fbfcf8;cursor:pointer}
+.board{position:relative;background:radial-gradient(#aebdb0 1px,transparent 1px) 0 0/12px 12px,#edf2e9;border-radius:8px;margin:12px 0;padding:clamp(8px,1.8vw,18px);overflow:hidden}
+#cloth{width:100%;max-height:54vh;display:block;border:1px solid #a7b29d;background:#fffdf4;cursor:grab;user-select:none}
+#cloth.dragging{cursor:grabbing}
+#empty{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 12px;border-radius:6px;background:#fff;text-align:center;max-width:95%;width:max-content;border:1px solid var(--line)}
+.inspector{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;padding:6px 10px;background:#f7faf5;border:1px solid var(--line);border-radius:7px;margin-bottom:8px;min-height:34px}
+#legend{display:flex;flex-wrap:wrap;gap:5px 10px;margin:7px 0}
+#legend button{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:2px 8px;font-size:12px;border-radius:999px;border:1px solid #d7dfd4;background:#fff}
+#legend button.active{border-color:var(--green);background:var(--green-soft)}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px}
+.workers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wpill{font-size:12px;padding:2px 8px;border-radius:999px;background:#eef3ec;border:1px solid #d4dfd1;font-variant-numeric:tabular-nums}
+.wpill.best{background:var(--green-soft);border-color:#98b66c;font-weight:700}
+.results-table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:10px;white-space:nowrap}
+th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:650}
+pre{overflow:auto;max-height:190px;white-space:pre-wrap;color:#2d5045;font-size:12px;background:#f7faf5;padding:8px;border-radius:7px;border:1px solid var(--line)}
+#report{overflow-wrap:anywhere}
+.batch-panel{margin-bottom:36px}
+.batch-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.batch-controls label{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.batch-controls input[type=number]{width:74px;min-height:34px;padding:4px 8px}
+#batch-run{background:var(--green);color:#fff;border-color:var(--green);min-height:34px;padding:4px 12px}
+#batch-stop{min-height:34px;padding:4px 12px}
+.batch-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}
+.batch-summary .metric{padding:11px 13px}
+.batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:12px}
+.batch-card{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fbfcf8;display:grid;gap:8px}
+.batch-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.batch-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#e8efe7;color:#355247}
+.batch-pill.ok{background:var(--green-soft);color:#124d39}
+.batch-pill.run{background:#fef3c7;color:#92400e}
+.batch-pill.err{background:#fee2e2;color:#991b1b}
+.batch-svg{width:100%;height:110px;display:block;border:1px solid #b8c4b0;border-radius:6px;background:#fffdf4}
+.batch-stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;font-variant-numeric:tabular-nums}
+.batch-stats span{color:#52675e}
+@media(max-width:820px){.layout{grid-template-columns:1fr}.panel,.metric{padding:11px}}
+</style>
+</head>
+<body>
+<div class="mast">
+  <div>
+    <strong>IT Hackathon 2026</strong>
+    <span class="badge">Mô hình mới nhất · v8.11 (MRR + 2D FFT NFP + nest8 + Periodic Tiling + Spyrrow) · ≤ 120s</span>
+  </div>
+</div>
+<main>
+<header>
+  <h1>Xưởng giác sơ đồ</h1>
+  <p id="meta" class="muted"></p>
+</header>
+<div class="layout">
+<aside class="panel controls">
+  <h2>Cấu hình chạy</h2>
+  <label class="field">Bộ test mẫu<select id="preset" disabled></select></label>
+  <div class="quick-load">
+    <input id="test-id" type="number" min="0" max="999" placeholder="Số test (0–999)">
+    <button id="load-id" class="sm" type="button">Mở</button>
+  </div>
+  <label class="file">Mở đề JSON từ máy<input id="input" type="file" accept=".json"></label>
+
+  <label class="field">Bộ giải / Chiến lược
+    <select id="mode">
+      <option value="v8" selected>Mô hình mới nhất · v8.11 (Đa ngành hợp nhất)</option>
+      <option value="nest8">Lõi C++17 thuần · nest8 (4 luồng Bitboard + UCB1 + GLS)</option>
+    </select>
+  </label>
+
+  <div class="pair">
+    <label class="field">Thời gian (giây)<input id="seconds" type="number" value="105" min="1" max="3600" required></label>
+    <label class="field">Seed đầu<input id="seed" type="number" value="1" min="0" max="2147483647" required></label>
+  </div>
+
+  <div class="pair">
+    <label class="field">Số luồng (Workers)<input id="workers" type="number" value="4" min="1" max="16" required></label>
+    <label class="field">Số mẫu (K)<input id="samples" type="number" value="100" min="0" max="500" required></label>
+  </div>
+  <small id="mode-hint">Mô hình mới nest7 (1 file C++ duy nhất): tự thích ứng cho đa giác train/, hình tròn tổ ong, hốc lõm (nudgeFreeIdx), tách đồng thời kiểu ILSQN và UCB1 Bandit.</small>
+
+  <div class="actions">
+    <button id="run" disabled>Chạy mô hình</button>
+    <button id="stop" disabled>Dừng</button>
+  </div>
+</aside>
+
+<section aria-label="Kết quả xếp">
+  <div class="metrics">
+    <div class="metric"><span>Bộ hoàn chỉnh</span><strong id="sets">—</strong><small id="set-status">Chưa chạy</small></div>
+    <div class="metric"><span>Cận trên U</span><strong id="upper">—</strong><small>U = ⌊L × W / A bộ⌋</small></div>
+    <div class="metric"><span>Tỷ lệ sử dụng</span><strong id="util">—</strong><div class="bar-wrap"><div id="util-bar" class="bar-fill"></div></div></div>
+    <div class="metric"><span>Vải thừa WA (mm²)</span><strong id="wa">—</strong></div>
+    <div class="metric"><span>Diện tích 1 bộ (mm²)</span><strong id="set-area">—</strong></div>
+    <div class="metric"><span>Khe nhỏ nhất</span><strong id="min-gap">—</strong><small>Yêu cầu ≥ 1,0000 mm</small></div>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <h2>Sơ đồ trên vải</h2>
+      <div class="actions">
+        <button id="download" class="sm" disabled>Tải JSON</button>
+        <button id="download-svg" class="sm" disabled>Tải SVG</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <select id="set-filter" aria-label="Lọc theo bộ"><option value="all">Hiển thị tất cả bộ</option></select>
+      <label class="chk"><input id="show-labels" type="checkbox"> Hiện số bộ</label>
+      <button id="zoom-in" class="sm" type="button">Zoom +</button>
+      <button id="zoom-out" class="sm" type="button">Zoom −</button>
+      <button id="zoom-reset" class="sm" type="button">Vừa khung</button>
+    </div>
+
+    <div class="board">
+      <svg id="cloth" viewBox="0 0 6000 1500" role="img" aria-label="Bố cục các mảnh rập trên tấm vải"></svg>
+      <small id="empty">Chạy mô hình để tạo bố cục.</small>
+    </div>
+
+    <div class="inspector">
+      <span id="hover-info" class="muted">Rê chuột hoặc bấm vào mảnh rập / chú thích màu để soi chi tiết. Cuộn chuột để zoom, kéo để di chuyển.</span>
+      <span id="zoom-info" class="muted">100%</span>
+    </div>
+
+    <div id="legend" aria-label="Màu của từng loại mảnh"></div>
+
+    <div class="row" style="margin-top:8px">
+      <p id="status" role="status">Đang tải bộ test mẫu…</p>
+      <small id="elapsed"></small>
+    </div>
+    <div id="worker-pills" class="workers"></div>
+    <details><summary>Nhật ký bộ xếp tốt nhất</summary><pre id="log"></pre></details>
+  </div>
+
+  <details class="panel">
+    <summary>Chấm lời giải JSON</summary>
+    <p class="muted">Chọn lời giải tương ứng với đề đang mở để kiểm tra chuẩn Checker (khe ≥ 1 mm, biến dạng ≤ 1e-6 mm, đủ bộ).</p>
+    <label class="file">Mở lời giải JSON<input id="submission" type="file" accept=".json"></label>
+    <p id="report" role="status"></p>
+  </details>
+
+  <details class="panel">
+    <summary>So sánh với Demo v2</summary>
+    <p id="bench-meta" class="muted"></p>
+    <div class="results-table"><table id="bench-table" hidden>
+      <thead><tr><th scope="col">Test</th><th scope="col">Seed</th><th scope="col">Bộ v2</th><th scope="col">Bộ OCC + GLS</th><th scope="col">WA v2 (mm²)</th><th scope="col">WA OCC + GLS (mm²)</th></tr></thead>
+      <tbody id="bench-rows"></tbody><tfoot id="bench-summary"></tfoot>
+    </table></div>
+  </details>
+</section>
+</div>
+
+<section id="batch-section" class="panel batch-panel" aria-label="Đánh giá 10 test ngẫu nhiên">
+  <div class="row">
+    <div>
+      <h2>Đánh giá lô test ngẫu nhiên (mô hình mới nest7)</h2>
+      <p class="muted">Chọn nguồn đề (<code>train/</code>, <code>Test_100/</code> hoặc <code>stress_tests/</code>), chạy mô hình mới <code>nest7</code>, vẽ sơ đồ từng test và tính trung bình.</p>
+    </div>
+    <div class="batch-controls">
+      <label>Nguồn
+        <select id="batch-source" style="width:auto;min-height:34px;padding:4px 8px">
+          <option value="train">train/ (1000 đề)</option>
+          <option value="test100">Test_100/ (tròn + cong)</option>
+          <option value="stress">stress_tests/ (11 bài khó)</option>
+        </select>
+      </label>
+      <label>Số test <input id="batch-count" type="number" value="10" min="1" max="50"></label>
+      <label>Giây/test <input id="batch-seconds" type="number" value="105" min="1" max="120"></label>
+      <button id="batch-run" type="button">Chạy 10 test ngẫu nhiên</button>
+      <button id="batch-stop" type="button" disabled>Dừng</button>
+    </div>
+  </div>
+
+  <div class="batch-summary">
+    <div class="metric"><span>Tiến độ</span><strong id="b-progress">0 / 0</strong><small id="b-status">Sẵn sàng</small></div>
+    <div class="metric"><span>TB số bộ (n)</span><strong id="b-avg-n">—</strong><small>Trung bình mỗi test</small></div>
+    <div class="metric"><span>TB % che phủ</span><strong id="b-avg-util">—</strong><small>Diện tích hữu ích / L×W</small></div>
+    <div class="metric"><span>TB vải thừa WA</span><strong id="b-avg-wa">—</strong><small>mm²</small></div>
+    <div class="metric"><span>Hợp lệ (Checker)</span><strong id="b-valid">—</strong><small id="b-avg-time">TB thời gian: —</small></div>
+  </div>
+
+  <div id="batch-grid" class="batch-grid"></div>
+</section>
+</main>
+<script src="/engine.js"></script>
+<script src="/demo.js"></script>
+</body>
+</html>
