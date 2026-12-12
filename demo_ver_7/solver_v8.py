@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 import numpy as np
@@ -535,11 +536,17 @@ def _run_nest8_warmstart(inp_path: Path, seconds: float, tmp_dir: Path) -> tuple
     return None, None
 
 
-def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int = 1) -> dict:
+def solve_v8(
+    inp_path: Path,
+    out_path: Path,
+    seconds: float = 110.0,
+    seed: int = 1,
+    hard_exit: bool = False,
+) -> dict:
     t0 = time.monotonic()
-    # Hard safety cap: never exceed 115s wall-clock (and always leave margin for export + verify.py)
-    eff_limit = min(float(seconds), 115.0) if seconds <= 125.0 else float(seconds)
-    safety_margin = 4.5 if eff_limit >= 60.0 else (2.5 if eff_limit >= 25.0 else 1.8)
+    # Hard safety cap: target <= 112s normal finish, and absolute watchdog <= 114.5s (NEVER exceed 120s!)
+    eff_limit = min(float(seconds), 112.0) if seconds <= 125.0 else float(seconds)
+    safety_margin = 5.5 if eff_limit >= 60.0 else (2.5 if eff_limit >= 25.0 else 1.8)
     deadline = t0 + max(2.0, eff_limit - safety_margin)
     problem = json.loads(inp_path.read_text(encoding="utf-8-sig"))
     meta = analyze_problem(problem)
@@ -547,20 +554,49 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
 
     best_sol: dict = {"placements": []}
     best_chk: dict = {"valid": True, "n": 0, "util": 0.0, "WA": L * W, "min_gap": -1.0, "errors": []}
+    io_lock = threading.Lock()
+
+    def _atomic_write_best() -> None:
+        tmp_out = out_path.with_suffix(out_path.suffix + ".tmp")
+        tmp_out.write_text(json.dumps(best_sol, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        os.replace(tmp_out, out_path)
+
+    with io_lock:
+        _atomic_write_best()
+
+    watchdog: threading.Timer | None = None
+    if hard_exit and seconds >= 15.0:
+        hard_cap = min(float(seconds) - 4.0, 114.5) if seconds <= 125.0 else float(seconds) + 2.0
+
+        def _force_exit() -> None:
+            with io_lock:
+                el = time.monotonic() - t0
+                print(
+                    f"[v8] HARD_CAP n={best_chk['n']}/{U} util={best_chk['util']*100:.2f}% time={el:.2f}s valid={best_chk['valid']}",
+                    flush=True,
+                )
+                sys.stdout.flush()
+                sys.stderr.flush()
+                os._exit(0)
+
+        watchdog = threading.Timer(max(2.0, hard_cap), _force_exit)
+        watchdog.daemon = True
+        watchdog.start()
 
     def save_if_better(sol: dict, chk: dict, tag: str) -> bool:
         nonlocal best_sol, best_chk
         if not chk.get("valid"):
             return False
         if chk["n"] > best_chk["n"]:
-            best_sol = sol
-            best_chk = chk
+            with io_lock:
+                best_sol = sol
+                best_chk = chk
+                _atomic_write_best()
             el = time.monotonic() - t0
             print(
                 f"[v8:{tag}] t={el:.2f}s n={chk['n']}/{U} util={chk['util']*100:.2f}% gap={chk.get('min_gap', 0):.3f}",
                 flush=True,
             )
-            out_path.write_text(json.dumps(best_sol, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             return True
         return False
 
@@ -579,7 +615,10 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                 save_if_better(ws_sol, ws_chk, "nest8-C++")
 
         if best_chk["n"] >= U or time.monotonic() >= deadline:
-            out_path.write_text(json.dumps(best_sol, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            if watchdog is not None:
+                watchdog.cancel()
+            with io_lock:
+                _atomic_write_best()
             return best_chk
 
         # ---- STAGE 2: High-Throughput Multi-Worker Spyrrow (up to 4 workers) + Periodic Tiling ----
@@ -588,6 +627,7 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
         sep = 1.006 if not meta["has_circles"] else 1.010
         circle_segs = 32
         has_mrr_tilt = any(abs(v) >= 1.5 for v in meta["mrr_shifts"].values())
+        max_overshoot = 1.5
 
         def run_strip_probe(
             target: int,
@@ -599,8 +639,10 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
             transposed: bool = False,
             early_term: bool = True,
         ) -> tuple[dict | None, float]:
+            nonlocal max_overshoot
             if bud_sec < 1 or time.monotonic() >= deadline:
                 return None, math.inf
+            pt0 = time.monotonic()
             try:
                 inst = _build_spyrrow_instance(problem, meta, target, strip_h - 0.008, angle_mode, circle_segs)
                 cfg = spyrrow.StripPackingConfig(
@@ -613,6 +655,10 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                 res = inst.solve(cfg)
             except Exception:
                 return None, math.inf
+            finally:
+                pdt = time.monotonic() - pt0
+                if pdt > bud_sec:
+                    max_overshoot = min(12.0, max(max_overshoot, pdt - bud_sec))
             if res.width > strip_len + 0.05:
                 return None, float(res.width)
             return _export_spyrrow_layout(res.placed_items, problem, transposed=transposed, fabric_L=L)
@@ -654,13 +700,22 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
             ]
 
         attempt = 0
-        while best_chk["n"] < U and time.monotonic() < deadline - 1.5:
-            rem_int = int(deadline - time.monotonic() - 1.2)
-            if rem_int < 2:
-                break
+        while best_chk["n"] < U and time.monotonic() < deadline - 2.0:
             angle_mode, transposed, tile_m = arms[attempt % len(arms)]
             round_idx = attempt // len(arms)
             run_seed = seed * 1009 + attempt * 37 + 13
+
+            # Reserve extra buffer for heavy angle modes (free/step45/step30) so spyrrow never overshoots 115s
+            heavy_arm = angle_mode in ("free", "step45", "step30")
+            est_overhead = min(8.0, max_overshoot) + (3.5 if (heavy_arm and tile_m == 1) else (1.5 if heavy_arm else 0.5))
+            rem_int = int(deadline - time.monotonic() - est_overhead)
+            if rem_int < 2:
+                if heavy_arm and (deadline - time.monotonic()) >= 4.0:
+                    # Fallback to fast orth4 instead of launching a heavy free/step45 probe near deadline
+                    angle_mode = "orth4"
+                    rem_int = int(deadline - time.monotonic() - min(4.0, max_overshoot) - 0.5)
+                if rem_int < 2:
+                    break
 
             if eff_limit <= 25:
                 bud = min(4 if round_idx == 0 else 6, rem_int)
@@ -741,7 +796,10 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
 
             attempt += 1
 
-    out_path.write_text(json.dumps(best_sol, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    if watchdog is not None:
+        watchdog.cancel()
+    with io_lock:
+        _atomic_write_best()
     el = time.monotonic() - t0
     print(f"[v8] FINAL n={best_chk['n']}/{U} util={best_chk['util']*100:.2f}% time={el:.2f}s valid={best_chk['valid']}", flush=True)
     return best_chk
@@ -754,7 +812,7 @@ def main() -> None:
     ap.add_argument("--seconds", type=float, default=105.0)
     ap.add_argument("--seed", type=int, default=1)
     args = ap.parse_args()
-    solve_v8(args.input, args.output, seconds=args.seconds, seed=args.seed)
+    solve_v8(args.input, args.output, seconds=args.seconds, seed=args.seed, hard_exit=True)
 
 
 if __name__ == "__main__":
