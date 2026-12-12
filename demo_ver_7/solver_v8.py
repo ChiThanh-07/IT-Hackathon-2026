@@ -290,14 +290,16 @@ def _run_fft_raster_stage(
         return best_n
     base_step = max(6.0, round(min(L, W) / 115.0, 1))
     fine_step = max(4.5, round(min(L, W) / 155.0, 1))
+    has_mrr_tilt = any(abs(v) >= 1.5 for v in meta["mrr_shifts"].values())
     configs = [
         (base_step, (0.0, 180.0), False, False, 0.0, "FFT-horiz"),
         (base_step, (0.0, 90.0, 180.0, 270.0), False, False, 0.5, "FFT-orth4"),
-        (base_step, (0.0, 180.0), True, False, 0.0, "FFT-mrrH"),
         (base_step, (0.0, 90.0, 180.0, 270.0), False, True, 0.0, "FFT-trans"),
         (fine_step, (0.0, 180.0), False, False, 0.0, "FFT-fineH"),
         (fine_step, (0.0, 90.0, 180.0, 270.0), False, False, 0.5, "FFT-fine4"),
     ]
+    if has_mrr_tilt:
+        configs.insert(2, (base_step, (0.0, 180.0), True, False, 0.0, "FFT-mrrH"))
     for step, turns, use_mrr, transposed, wbias, tag in configs:
         if time.monotonic() >= deadline or best_n >= U:
             break
@@ -350,10 +352,11 @@ def _build_spyrrow_instance(
         qty = int(p["quantity"]) * target_sets
         if "radius" in p:
             r = float(p["radius"])
-            r_out = r / math.cos(math.pi / circle_segs)
+            segs = 16 if r <= 22.0 else circle_segs
+            r_out = r / math.cos(math.pi / segs)
             contour = [
-                (r_out * math.cos(i * math.tau / circle_segs), r_out * math.sin(i * math.tau / circle_segs))
-                for i in range(circle_segs)
+                (r_out * math.cos(i * math.tau / segs), r_out * math.sin(i * math.tau / segs))
+                for i in range(segs)
             ]
             angles = [0.0]
         else:
@@ -553,11 +556,12 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
             out_path.write_text(json.dumps(best_sol, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             return best_chk
 
-        # ---- STAGE 2: Multi-Worker Tight-Separation Spyrrow (num_workers=2) + Periodic Tiling ----
+        # ---- STAGE 2: High-Throughput Multi-Worker Spyrrow (up to 4 workers) + Periodic Tiling ----
         hw = os.cpu_count() or 4
-        n_workers = max(1, min(2, hw))
+        n_workers = max(2, min(4, hw))
         sep = 1.008 if not meta["has_circles"] else 1.012
         circle_segs = 32
+        has_mrr_tilt = any(abs(v) >= 1.5 for v in meta["mrr_shifts"].values())
 
         def run_strip_probe(
             target: int,
@@ -593,13 +597,14 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                 ("horiz", False, 1),
                 ("orth4", False, 1),
                 ("horiz", False, 2),
-                ("mrr4", False, 1),
                 ("orth4", True, 1),
                 ("step45", False, 2),
                 ("orth4", False, 3),
                 ("free", False, 2),
                 ("free", False, 1),
             ]
+            if has_mrr_tilt:
+                arms.insert(4, ("mrr4", False, 1))
         elif pclass == "MIXED_CIRCLES":
             arms = [
                 ("free", False, 2),
@@ -632,11 +637,12 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
             run_seed = seed * 1009 + attempt * 37 + 13
 
             if eff_limit <= 25:
-                bud = min(5 if round_idx == 0 else 7, rem_int)
+                bud = min(4 if round_idx == 0 else 6, rem_int)
             elif eff_limit <= 50:
-                bud = min(8 if round_idx == 0 else 12, rem_int)
+                bud = min(6 if round_idx == 0 else 10, rem_int)
             else:
-                bud = min(10 if round_idx == 0 else (15 if round_idx == 1 else 20), rem_int)
+                # 4-worker spyrrow converges ~1.8x faster: fast sweep (6s) then deep squeeze (14s -> 20s) right up to <=115s!
+                bud = min(6 if round_idx == 0 else (14 if round_idx == 1 else 20), rem_int)
             if bud < 2:
                 break
 
