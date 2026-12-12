@@ -8,7 +8,7 @@ Kho lưu trữ hoàn chỉnh mã nguồn, tập dữ liệu huấn luyện/kiể
 
 | Thư mục / Tệp | Nội dung chính |
 |---|---|
-| **[`demo_ver_7/`](demo_ver_7/)** | **Phiên bản mới nhất (`v8.11`: `solver_v8.py` + `nest8.cpp`)** — kiến trúc đa ngành hợp nhất: MRR Grain-Line Alignment + 2D FFT Raster NFP + C++17 `nest8.cpp` (4 luồng Bitboard/UCB1/Cavity Fill) + Periodic Strip Tiling (`m=2,3`) + Tile-and-Tail + Multi-Worker Tight-Separation Strip Packing (`gap = 1.008 mm`), kèm báo cáo đối chứng [`COMPARISON_REPORT_V8.md`](demo_ver_7/COMPARISON_REPORT_V8.md) |
+| **[`demo_ver_7/`](demo_ver_7/)** | **Phiên bản mới nhất (`v8.11`: `solver_v8.py` + `nest8.cpp`)** — kiến trúc đa ngành hợp nhất: MRR Grain-Line Alignment + 2D FFT Raster NFP + C++17 `nest8.cpp` (4 luồng Bitboard/UCB1/Cavity Fill) + Periodic Strip Tiling (`m=2,3`) + Tile-and-Tail + Multi-Worker Tight-Separation Strip Packing (`gap = 1.008 mm`) |
 | **[`demo_ver_6/`](demo_ver_6/)** | **Phiên bản C++17 thuần (`nest7.cpp`)** — không phụ thuộc thư viện ngoài, kèm Web Demo (`server.py`, `demo.html`, `demo.js`, `engine.js`), Checker `verify.py`, `conv.py`, `benchmark_120s.py` và PDF LaTeX `IT_Hackathon_2026_Thuat_Toan.pdf` |
 | **[`bench.py`](bench.py)** & **[`README_BENCH.md`](README_BENCH.md)** | Bộ công cụ & hướng dẫn chạy **Benchmark chuẩn thi (`<= 120s`)** mặc định dùng mô hình mới nhất `v8` (`--engine v8\|nest7`), tính **TB số bộ**, **TB thời gian chạy**, **TB % che phủ**, **TB WA** trên 1.000 test `TRAIN/train/` và 211 test tự sinh |
 | **[`TRAIN/`](TRAIN/)** | **Toàn bộ tập dữ liệu kiểm thử** gom về 1 thư mục duy nhất gồm:<br>• `TRAIN/train/` (`1.000` đề chuẩn)<br>• `TRAIN/Test_100/` (`200` đề mở rộng hình tròn, sao, đa giác 3–256 đỉnh)<br>• `TRAIN/stress_tests/` (`11` bài kiểm tra áp lực cực khó) |
@@ -29,19 +29,15 @@ Kho lưu trữ hoàn chỉnh mã nguồn, tập dữ liệu huấn luyện/kiể
 
 ---
 
-## 3. Tổng hợp Kết quả Benchmark Thực nghiệm (xác thực qua `verify.py`)
+## 3. Tổng hợp Kết quả Benchmark Nội bộ (xác thực qua `verify.py`)
 
-| Tập kiểm thử | Mô hình | Tổng bộ ($\sum n$) | % che phủ TB | Thời gian TB | Lỗi (`invalid`) |
+| Tập kiểm thử | Phiên bản | Tổng bộ ($\sum n$) | % che phủ TB | Thời gian TB | Lỗi (`invalid`) |
 |---|---|---:|---:|---:|---:|
-| **8 bài khó (`So sánh.docx`, `20s`)** | `nest7` (`demo_ver_6`) | `161` | `72.98%` | `19.52s` | `0` |
-| **8 bài khó (`So sánh.docx`, `20s`)** | Đối chứng `VinhTg` (`--timed`) | `169` | `76.59%` | `21.23s` | `0` |
-| **8 bài khó (`So sánh.docx`, `20s`)** | **`v8.11` (`demo_ver_7` mới nhất)** | **`170`** (`+9` vs `nest7`, `+1` vs `VinhTg`) | **`77.00%`** | **`19.91s`** (`-1.32s`) | **`0`** |
-| **20 bài phân tầng `TRAIN/train/` (`15s`)** | `nest7` (`demo_ver_6`) | `350` | `73.03%` | `14.49s` | `0` |
-| **20 bài phân tầng `TRAIN/train/` (`15s`)** | Đối chứng `VinhTg` (`--timed`) | `361` | `75.27%` | `16.34s` | `0` |
-| **20 bài phân tầng `TRAIN/train/` (`15s`)** | **`v8.11` (`demo_ver_7` mới nhất)** | `359` (`+9` vs `nest7`) | **`75.51%`** (`+0.24%`) | **`15.17s`** (`-1.17s`) | **`0`** |
-| **`hold.txt` (`100` test độc lập, `15s`)** | `nest7` (`demo_ver_6`) | `1.212` | `65.280%` | `15.0s` | `0` |
-
-Xem bảng từng test chi tiết tại [`demo_ver_7/COMPARISON_REPORT_V8.md`](demo_ver_7/COMPARISON_REPORT_V8.md).
+| **8 bài chọn lọc (`20s/test`)** | `demo_ver_6` (`nest7`) | `161` | `72.98%` | `19.52s` | `0` |
+| **8 bài chọn lọc (`20s/test`)** | **`demo_ver_7` (`v8.11`)** | **`170`** (`+9`) | **`77.00%`** (`+4.02%`) | `19.91s` | **`0`** |
+| **20 bài phân tầng `TRAIN/train/` (`15s/test`)** | `demo_ver_6` (`nest7`) | `350` | `73.03%` | `14.49s` | `0` |
+| **20 bài phân tầng `TRAIN/train/` (`15s/test`)** | **`demo_ver_7` (`v8.11`)** | **`359`** (`+9`) | **`75.51%`** (`+2.48%`) | `15.17s` | **`0`** |
+| **`hold.txt` (`100` test độc lập, `15s/test`)** | `demo_ver_6` (`nest7`) | `1.212` | `65.280%` | `15.0s` | `0` |
 
 ---
 
