@@ -623,13 +623,9 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
             ]
 
         attempt = 0
-        stagnant_probes = 0
         while best_chk["n"] < U and time.monotonic() < deadline - 1.5:
             rem_int = int(deadline - time.monotonic() - 1.2)
             if rem_int < 2:
-                break
-            # Zero-loss early stop when already >= 80% utilization and 2 full portfolio cycles found no +1
-            if best_chk["util"] >= 0.80 and stagnant_probes >= 2 * len(arms):
                 break
             angle_mode, transposed, tile_m = arms[attempt % len(arms)]
             round_idx = attempt // len(arms)
@@ -645,7 +641,6 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                 break
 
             target = best_chk["n"] + 1
-            prev_n = best_chk["n"]
             early_t = True
             if tile_m == 1:
                 strip_len = W if transposed else L
@@ -655,7 +650,6 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                     chk = _verify_in_memory(inp_path, sol, tmp_dir)
                     tag = f"{angle_mode}{'-T' if transposed else ''}"
                     if save_if_better(sol, chk, tag):
-                        stagnant_probes = 0
                         rem2 = int(deadline - time.monotonic() - 1.5)
                         if used < strip_len * 0.965 and best_chk["n"] + 2 <= U and rem2 >= 3:
                             sol2, _ = run_strip_probe(
@@ -694,8 +688,7 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                     total_used = tile_m * tile_used + (tile_m - 1) * GAP_TILE
                     if total_n > best_chk["n"]:
                         chk = _verify_in_memory(inp_path, full_sol, tmp_dir)
-                        if save_if_better(full_sol, chk, f"Tile{tile_m}x{k}-{angle_mode}"):
-                            stagnant_probes = 0
+                        save_if_better(full_sol, chk, f"Tile{tile_m}x{k}-{angle_mode}")
                     rem_tail = L - total_used - GAP_TILE
                     rem_t = int(deadline - time.monotonic() - 1.5)
                     if rem_tail > 40.0 and total_n < U and rem_t >= 2:
@@ -712,11 +705,8 @@ def solve_v8(inp_path: Path, out_path: Path, seconds: float = 110.0, seed: int =
                                 merged = _merge_tile_and_tail(full_sol, total_n, total_used, sol_tail)
                                 chk_m = _verify_in_memory(inp_path, merged, tmp_dir)
                                 if save_if_better(merged, chk_m, f"Tile{tile_m}x{k}+{extra}"):
-                                    stagnant_probes = 0
                                     break
 
-            if best_chk["n"] == prev_n:
-                stagnant_probes += 1
             attempt += 1
 
     out_path.write_text(json.dumps(best_sol, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
