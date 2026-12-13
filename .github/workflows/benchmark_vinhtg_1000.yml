@@ -1,4 +1,4 @@
-name: Benchmark 1000 VinhTg Tests (demo_ver_7 <= 120s, 20 Machines Parallel)
+name: Benchmark 1000 VinhTg Tests (demo_ver_7 <= 120s, 10 Machines Parallel)
 
 on:
   workflow_dispatch:
@@ -25,14 +25,14 @@ on:
 
 jobs:
   benchmark-shard:
-    name: "VinhTg Shard ${{ matrix.shard }} / 20"
+    name: "VinhTg Shard ${{ matrix.shard }} / 10"
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 10
       matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
 
     steps:
       - name: Checkout repository
@@ -51,7 +51,7 @@ jobs:
           pip install -r demo_ver_7/requirements.txt
           g++ -std=c++17 -O3 -pthread demo_ver_7/nest8.cpp -o demo_ver_7/nest8
 
-      - name: Run VinhTg shard ${{ matrix.shard }} / 20
+      - name: Run VinhTg shard ${{ matrix.shard }} / 10
         run: |
           mkdir -p results
           EXTRA_ARGS=""
@@ -65,7 +65,7 @@ jobs:
             --workers 1 \
             --seed "${{ inputs.seed }}" \
             --shard-index "${{ matrix.shard }}" \
-            --num-shards 20 \
+            --num-shards 10 \
             --out "results/shard_${{ matrix.shard }}.csv" \
             $EXTRA_ARGS
 
@@ -81,7 +81,7 @@ jobs:
           if-no-files-found: warn
 
   merge-and-summarize:
-    name: "Gộp 20 máy & Xuất bảng Benchmark VinhTg"
+    name: "Gộp 10 máy & Xuất bảng Benchmark VinhTg"
     needs: benchmark-shard
     if: always()
     runs-on: ubuntu-latest
