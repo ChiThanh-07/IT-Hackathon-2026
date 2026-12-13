@@ -1,0 +1,124 @@
+name: Benchmark 1000 VinhTg Tests (demo_ver_7 <= 120s, 20 Machines Parallel)
+
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Bộ giải sử dụng"
+        type: choice
+        default: "v8"
+        options:
+          - v8
+          - nest8
+      seconds:
+        description: "Giới hạn thời gian mỗi test (giây, mặc định 120s, khóa trần cứng <= 114.5s)"
+        type: string
+        default: "120"
+      seed:
+        description: "Seed ngẫu nhiên"
+        type: string
+        default: "1"
+      limit:
+        description: "Giới hạn tổng số test (để trống = chạy đủ 1.000 test VinhTg; nhập 20 để test nhanh)"
+        type: string
+        default: ""
+
+jobs:
+  benchmark-shard:
+    name: "VinhTg Shard ${{ matrix.shard }} / 20"
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "demo_ver_7/requirements.txt"
+
+      - name: Install Python dependencies & compile nest8 (C++17)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r demo_ver_7/requirements.txt
+          g++ -std=c++17 -O3 -pthread demo_ver_7/nest8.cpp -o demo_ver_7/nest8
+
+      - name: Run VinhTg shard ${{ matrix.shard }} / 20
+        run: |
+          mkdir -p results
+          EXTRA_ARGS=""
+          if [ -n "${{ inputs.limit }}" ]; then
+            EXTRA_ARGS="--limit ${{ inputs.limit }}"
+          fi
+          python bench.py \
+            --engine "${{ inputs.engine }}" \
+            --suite vinhtg \
+            --seconds "${{ inputs.seconds }}" \
+            --workers 1 \
+            --seed "${{ inputs.seed }}" \
+            --shard-index "${{ matrix.shard }}" \
+            --num-shards 20 \
+            --out "results/shard_${{ matrix.shard }}.csv" \
+            $EXTRA_ARGS
+
+      - name: Upload shard CSV & summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinhtg-shard-${{ matrix.shard }}
+          path: |
+            results/shard_${{ matrix.shard }}.csv
+            results/shard_${{ matrix.shard }}.summary.json
+          retention-days: 30
+          if-no-files-found: warn
+
+  merge-and-summarize:
+    name: "Gộp 20 máy & Xuất bảng Benchmark VinhTg"
+    needs: benchmark-shard
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install shapely for summary script
+        run: pip install shapely
+
+      - name: Download all 20 shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: vinhtg-shard-*
+          path: downloaded_shards
+
+      - name: Merge all shards into final CSV + JSON + Markdown Summary
+        run: |
+          mkdir -p final_results
+          python bench.py \
+            --merge-glob "downloaded_shards/**/shard_*.csv" \
+            --out final_results/vinhtg_1000_benchmark.csv \
+            --markdown-out final_results/summary.md
+          cat final_results/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload final merged VinhTg benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: vinhtg-1000-benchmark-final
+          path: |
+            final_results/vinhtg_1000_benchmark.csv
+            final_results/vinhtg_1000_benchmark.summary.json
+            final_results/summary.md
+          retention-days: 90

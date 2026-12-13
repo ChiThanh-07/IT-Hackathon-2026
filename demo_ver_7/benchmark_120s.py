@@ -43,6 +43,8 @@ NEST8_BIN = HERE / ("nest8.exe" if os.name == "nt" else "nest8")
 TRAIN_DIR = ROOT / "TRAIN" / "train"
 TEST100_DIR = ROOT / "TRAIN" / "Test_100"
 STRESS_DIR = ROOT / "TRAIN" / "stress_tests"
+GEN_TEST_DIR = ROOT / "Gen_test"
+VINHTG_TEST_DIR = ROOT / "bench_vinhtg_test" / "train"
 
 FIELDNAMES = [
     "suite",
@@ -99,6 +101,12 @@ def collect_suite_files(suite: str) -> list[tuple[str, Path]]:
             items.append(("Test_100", Path(p)))
         for p in sorted(glob.glob(str(STRESS_DIR / "stress_*.json"))):
             items.append(("stress_tests", Path(p)))
+    if suite == "gen_test":
+        for p in sorted(glob.glob(str(GEN_TEST_DIR / "gen_*.json"))):
+            items.append(("Gen_test", Path(p)))
+    if suite == "vinhtg":
+        for p in sorted(glob.glob(str(VINHTG_TEST_DIR / "*.json"))):
+            items.append(("bench_vinhtg_test", Path(p)))
     return items
 
 
@@ -326,7 +334,12 @@ def benchmark_suite(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Benchmark demo_ver_7 (v8 / nest8) trên tập train (1000) & tập tự sinh (<=120s).")
     parser.add_argument("--engine", choices=["v8", "nest8"], default="v8", help="Chọn bộ giải: v8 (đầy đủ) hoặc nest8 (C++17 thuần)")
-    parser.add_argument("--suite", choices=["train", "generated", "all"], default="all", help="Tập test cần đo")
+    parser.add_argument(
+        "--suite",
+        choices=["train", "generated", "all", "gen_test", "vinhtg"],
+        default="all",
+        help="Tập test cần đo (train, generated, all, gen_test, vinhtg)",
+    )
     parser.add_argument("--seconds", type=int, default=120, help="Thời gian tối đa mỗi test (mặc định 120s, khóa trần cứng <= 114.5s)")
     parser.add_argument("--workers", type=int, default=1, help="Số test chạy song song trên cùng 1 máy (khuyến nghị 1 khi dùng v8 4-luồng)")
     parser.add_argument("--seed", type=int, default=1, help="Seed ngẫu nhiên")
