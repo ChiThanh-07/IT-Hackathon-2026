@@ -1,0 +1,15 @@
+{
+  "overall": {
+    "tests": 1000,
+    "sum_n": 37067,
+    "avg_n": 37.067,
+    "contest_sum_n": 37067,
+    "contest_avg_n": 37.067,
+    "avg_util_pct": 68.806,
+    "avg_elapsed_s": 85.896,
+    "max_elapsed_s": 97.56,
+    "avg_wa": 2807496.04,
+    "valid": 1000,
+    "within_120s": 1000
+  }
+}
