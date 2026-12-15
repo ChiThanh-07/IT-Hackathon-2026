@@ -6,7 +6,7 @@ Enforces 100% of the IT Hackathon 2026 contest input rules:
   2. Pieces: non-empty list, unique string `id`, positive int `quantity`, strictly XOR (`vertices` vs `radius`).
   3. Polygons: 3..256 vertices, finite floats, no duplicate consecutive points, min edge >= 0.5 mm,
      simple & valid Shapely polygon, CCW positive area >= 25 mm^2, fits inside [0, L] x [0, W].
-  4. Circles: finite radius in [5.0, 450.0] mm.
+  4. Circles: STRICT positive integer `radius` (int, not bool/float) in [1, 750] mm (2*r <= min(L, W)).
   5. Set bounds: 3 <= U <= 55, 5 <= total pieces/set <= 65.
   6. Constructive feasibility proof: verifies at least 1 complete set packs inside 6000 x 1500
      with >= 1.05 mm gap using shelf-packing of rotated bounding boxes.
@@ -28,8 +28,8 @@ MIN_VERTS = 3
 MAX_VERTS = 256
 MIN_EDGE_LEN = 0.5
 MIN_POLY_AREA = 25.0
-MIN_RADIUS = 5.0
-MAX_RADIUS = 450.0
+MIN_RADIUS = 1
+MAX_RADIUS = 750
 
 
 def _signed_area(verts: list[list[float]]) -> float:
@@ -103,8 +103,8 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
         errors.append(f"Sheet must be {CONTEST_L}x{CONTEST_W}, got {L}x{W}")
 
     pieces = data.get("pieces")
-    if not isinstance(pieces, list) or not (3 <= len(pieces) <= 24):
-        return False, errors + [f"pieces must be list of 3..24 types, got {type(pieces).__name__}"], {}
+    if not isinstance(pieces, list) or not (1 <= len(pieces) <= 30):
+        return False, errors + [f"pieces must be list of 1..30 types, got {len(pieces) if isinstance(pieces, list) else type(pieces).__name__}"], {}
 
     seen_ids: set[str] = set()
     total_qty = 0
@@ -134,18 +134,22 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
         if has_v == has_r:
             errors.append(f"piece[{idx}] must have exactly one of 'vertices' or 'radius'")
             continue
+        allowed_keys = {"id", "quantity", "radius"} if has_r else {"id", "quantity", "vertices"}
+        extra_keys = set(p.keys()) - allowed_keys
+        if extra_keys:
+            errors.append(f"piece[{idx}] unexpected keys: {sorted(extra_keys)}")
+            continue
 
         if has_r:
             r = p["radius"]
-            if not isinstance(r, (int, float)) or isinstance(r, bool) or not math.isfinite(r):
-                errors.append(f"piece[{idx}] non-finite radius")
+            if not isinstance(r, int) or isinstance(r, bool):
+                errors.append(f"piece[{idx}] radius={r!r} must be a positive integer (int)")
                 continue
-            r = float(r)
-            if not (MIN_RADIUS <= r <= MAX_RADIUS):
-                errors.append(f"piece[{idx}] radius={r} out of [{MIN_RADIUS}, {MAX_RADIUS}]")
+            if not (MIN_RADIUS <= r <= MAX_RADIUS) or (2 * r > min(CONTEST_L, CONTEST_W)):
+                errors.append(f"piece[{idx}] integer radius={r} out of [{MIN_RADIUS}, {min(MAX_RADIUS, int(min(CONTEST_L, CONTEST_W)//2))}]")
                 continue
             num_circles += 1
-            a_set += qty * (math.pi * r * r)
+            a_set += qty * (math.pi * float(r) * float(r))
         else:
             verts = p["vertices"]
             if not isinstance(verts, list) or not (MIN_VERTS <= len(verts) <= MAX_VERTS):
@@ -221,7 +225,7 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
 
 
 def validate_folder(folder: Path) -> dict[str, Any]:
-    files = sorted(folder.glob("gen_*.json"))
+    files = sorted(p for p in folder.glob("*.json") if p.name != "manifest.json")
     passed = 0
     failed: list[tuple[str, list[str]]] = []
     for f in files:

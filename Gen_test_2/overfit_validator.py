@@ -20,8 +20,8 @@ MIN_VERTS = 3
 MAX_VERTS = 256
 MIN_EDGE_LEN = 0.5
 MIN_POLY_AREA = 25.0
-MIN_RADIUS = 5.0
-MAX_RADIUS = 450.0
+MIN_RADIUS = 1
+MAX_RADIUS = 750
 
 
 def _signed_area(verts: list[list[float]]) -> float:
@@ -91,8 +91,8 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
         errors.append(f"Sheet must be {CONTEST_L}x{CONTEST_W}, got {L}x{W}")
 
     pieces = data.get("pieces")
-    if not isinstance(pieces, list) or not (3 <= len(pieces) <= 24):
-        return False, errors + [f"pieces must be list of 3..24 types"], {}
+    if not isinstance(pieces, list) or not (1 <= len(pieces) <= 30):
+        return False, errors + [f"pieces must be list of 1..30 types"], {}
 
     seen_ids: set[str] = set()
     total_qty = 0
@@ -122,18 +122,22 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
         if has_v == has_r:
             errors.append(f"piece[{idx}] must have exactly one of 'vertices' or 'radius'")
             continue
+        allowed_keys = {"id", "quantity", "radius"} if has_r else {"id", "quantity", "vertices"}
+        extra_keys = set(p.keys()) - allowed_keys
+        if extra_keys:
+            errors.append(f"piece[{idx}] unexpected keys: {sorted(extra_keys)}")
+            continue
 
         if has_r:
             r = p["radius"]
-            if not isinstance(r, (int, float)) or isinstance(r, bool) or not math.isfinite(r):
-                errors.append(f"piece[{idx}] non-finite radius")
+            if not isinstance(r, int) or isinstance(r, bool):
+                errors.append(f"piece[{idx}] radius={r!r} must be a positive integer (int)")
                 continue
-            r = float(r)
-            if not (MIN_RADIUS <= r <= MAX_RADIUS):
-                errors.append(f"piece[{idx}] radius={r} out of [{MIN_RADIUS}, {MAX_RADIUS}]")
+            if not (MIN_RADIUS <= r <= MAX_RADIUS) or (2 * r > min(CONTEST_L, CONTEST_W)):
+                errors.append(f"piece[{idx}] integer radius={r} out of [{MIN_RADIUS}, {min(MAX_RADIUS, int(min(CONTEST_L, CONTEST_W)//2))}]")
                 continue
             num_circles += 1
-            a_set += qty * (math.pi * r * r)
+            a_set += qty * (math.pi * float(r) * float(r))
         else:
             verts = p["vertices"]
             if not isinstance(verts, list) or not (MIN_VERTS <= len(verts) <= MAX_VERTS):
