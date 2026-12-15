@@ -7,7 +7,7 @@ Enforces 100% of the IT Hackathon 2026 contest input rules:
   3. Polygons: 3..256 vertices, finite floats, no duplicate consecutive points, min edge >= 0.5 mm,
      simple & valid Shapely polygon, CCW positive area >= 25 mm^2, fits inside [0, L] x [0, W].
   4. Circles: STRICT positive integer `radius` (int, not bool/float) in [1, 750] mm (2*r <= min(L, W)).
-  5. Set bounds: 3 <= U <= 55, 5 <= total pieces/set <= 65.
+  5. Set bounds: U >= 1, 1 <= total pieces/set <= 40 (official contest limit).
   6. Constructive feasibility proof: verifies at least 1 complete set packs inside 6000 x 1500
      with >= 1.05 mm gap using shelf-packing of rotated bounding boxes.
 """
@@ -202,12 +202,12 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
                 num_concave += 1
             a_set += qty * poly.area
 
-    if total_qty < 5 or total_qty > 65:
-        errors.append(f"total pieces/set={total_qty} out of [5, 65]")
+    if total_qty < 1 or total_qty > 40:
+        errors.append(f"total pieces/set={total_qty} out of [1, 40]")
 
     u_bound = int((CONTEST_L * CONTEST_W) // a_set) if a_set > 0 else 0
-    if not (3 <= u_bound <= 55):
-        errors.append(f"U={u_bound} out of [3, 55]")
+    if u_bound < 1:
+        errors.append(f"U={u_bound} < 1 (kit_area > sheet)")
 
     if not errors and not _can_pack_one_set_shelf(pieces, CONTEST_L, CONTEST_W):
         errors.append("Failed constructive 1-set feasibility shelf-pack check")

@@ -189,12 +189,12 @@ def validate_test(data: dict[str, Any]) -> tuple[bool, list[str], dict[str, Any]
                 num_concave += 1
             a_set += qty * poly.area
 
-    if total_qty < 5 or total_qty > 65:
-        errors.append(f"total pieces/set={total_qty} out of [5, 65]")
+    if total_qty < 1 or total_qty > 40:
+        errors.append(f"total pieces/set={total_qty} out of [1, 40]")
 
     u_bound = int((CONTEST_L * CONTEST_W) // a_set) if a_set > 0 else 0
-    if not (3 <= u_bound <= 55):
-        errors.append(f"U={u_bound} out of [3, 55]")
+    if u_bound < 1:
+        errors.append(f"U={u_bound} < 1 (kit_area > sheet)")
 
     if not errors and not _can_pack_one_set_shelf(pieces, CONTEST_L, CONTEST_W):
         errors.append("Failed constructive 1-set feasibility shelf-pack check")
