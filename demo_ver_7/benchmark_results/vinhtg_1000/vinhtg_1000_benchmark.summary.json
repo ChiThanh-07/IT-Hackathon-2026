@@ -1,0 +1,30 @@
+{
+  "overall": {
+    "tests": 1000,
+    "sum_n": 35929,
+    "avg_n": 35.929,
+    "contest_sum_n": 35929,
+    "contest_avg_n": 35.929,
+    "avg_util_pct": 74.777,
+    "avg_elapsed_s": 100.171,
+    "max_elapsed_s": 115.5,
+    "avg_wa": 2270056.21,
+    "valid": 1000,
+    "within_120s": 1000
+  },
+  "by_suite": {
+    "bench_vinhtg_test": {
+      "tests": 1000,
+      "sum_n": 35929,
+      "avg_n": 35.929,
+      "contest_sum_n": 35929,
+      "contest_avg_n": 35.929,
+      "avg_util_pct": 74.777,
+      "avg_elapsed_s": 100.171,
+      "max_elapsed_s": 115.5,
+      "avg_wa": 2270056.21,
+      "valid": 1000,
+      "within_120s": 1000
+    }
+  }
+}
