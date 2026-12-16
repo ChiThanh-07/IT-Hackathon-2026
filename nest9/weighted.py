@@ -5,7 +5,7 @@ import numpy as np
 from functools import lru_cache
 @lru_cache(None)
 def library():
-    lib=ct.CDLL(str(Path(__file__).with_name('weighted.dll' if os.name=='nt' else 'weighted.so')))
+    lib=ct.CDLL(str(Path(__file__).with_name('weighted.dll' if os.name=='nt' else 'libweighted.so')))
     lib.dense.argtypes=front.library().pack.argtypes+[ct.c_double,ct.c_int,ct.c_double,ct.c_double]
     return lib
 def trial(data,H=1500,modes=4,weight=3,order=1,seconds=5.,steps=700,bias=.45,power=0):

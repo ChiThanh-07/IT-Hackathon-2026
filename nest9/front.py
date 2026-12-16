@@ -6,7 +6,7 @@ import verify
 from functools import lru_cache
 @lru_cache(None)
 def library():
-    lib=ct.CDLL(str(Path(__file__).with_name('front.dll' if os.name=='nt' else 'front.so')))
+    lib=ct.CDLL(str(Path(__file__).with_name('front.dll' if os.name=='nt' else 'libfront.so')))
     I,D,V=ct.c_int,ct.c_double,ct.c_void_p
     lib.pack.argtypes=[I,D,D,I,I,V,V,V,V,V,I,D,I,V]
     return lib

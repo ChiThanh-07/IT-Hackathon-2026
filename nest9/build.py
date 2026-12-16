@@ -14,7 +14,7 @@ def build(name):
         flags += ['-shared', '-static' if os.name == 'nt' else '-fPIC']
         if name in ('dense', 'weighted'):
             flags += ['-ffast-math']
-        output = name + ('.dll' if os.name == 'nt' else '.so')
+        output = (name + '.dll') if os.name == 'nt' else ('lib' + name + '.so')
     subprocess.run([*flags, name+'.cpp', '-o', output], cwd=HERE, check=True)
 
 

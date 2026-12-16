@@ -5,7 +5,7 @@ import numpy as np
 import verify
 @lru_cache(None)
 def native():
-    lib=ct.CDLL(str(Path(__file__).with_name('diskpack.dll' if __import__('os').name=='nt' else 'diskpack.so')))
+    lib=ct.CDLL(str(Path(__file__).with_name('diskpack.dll' if __import__('os').name=='nt' else 'libdiskpack.so')))
     I,D,V=ct.c_int,ct.c_double,ct.c_void_p
     lib.pack_disks.argtypes=[I,D,D,V,V,I,I,D,I]
     return lib
