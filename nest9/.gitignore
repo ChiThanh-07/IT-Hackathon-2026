@@ -1,0 +1,5 @@
+*.exe
+*.dll
+*.so
+/nest8
+__pycache__/

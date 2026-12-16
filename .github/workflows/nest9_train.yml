@@ -1,0 +1,95 @@
+name: Nest9 - BTC TRAIN 1000 (20 x 50)
+run-name: Nest9 · 1,000 BTC tests · 20 runners · 110s
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nest9-btc-train
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  bench:
+    name: Group ${{ matrix.group }} · 50 tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            nest9
+            TRAIN/train
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: nest9/requirements.txt
+      - name: Install dependencies and verify Linux libraries
+        run: |
+          python -m pip install -r nest9/requirements.txt
+          python nest9/build.py
+      - name: Run 50 cases and verify layouts
+        run: python nest9/benchmark.py --shard ${{ matrix.group }}
+      - name: Save CSV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nest9-shard-${{ matrix.group }}
+          path: results/shard_*.csv
+          if-no-files-found: error
+          retention-days: 30
+      - name: Save layouts and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nest9-layouts-${{ matrix.group }}
+          path: results/layouts_*/
+          retention-days: 7
+          if-no-files-found: warn
+
+  summary:
+    name: Verify 1,000 unique tests and compare with v8
+    runs-on: ubuntu-latest
+    needs: bench
+    if: always() && !cancelled()
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            nest9
+            TRAIN/train
+            demo_ver_7/benchmark_results
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "shapely>=2.1,<3"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nest9-shard-*
+          merge-multiple: true
+          path: shards
+      - run: python nest9/benchmark.py --merge shards
+      - if: always() && hashFiles('final_results/summary.md') != ''
+        run: cat final_results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nest9-train-1000-final
+          path: final_results/
+          retention-days: 90
+          if-no-files-found: error
