@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import json
 import math
 import os
@@ -750,11 +751,12 @@ def _export_spyrrow_layout(
     problem: dict,
     transposed: bool = False,
     fabric_L: float = 0.0,
+    max_strip_h: float | None = None,
 ) -> tuple[dict | None, float]:
     pmap = {p["id"]: p for p in problem["pieces"]}
     counts = Counter()
     raw = []
-    min_x, min_y, max_x = math.inf, math.inf, -math.inf
+    min_x, min_y, max_x, max_y = math.inf, math.inf, -math.inf, -math.inf
 
     for item in placed_items:
         if item.reflected:
@@ -772,6 +774,7 @@ def _export_spyrrow_layout(
             min_x = min(min_x, tx - r)
             min_y = min(min_y, ty - r)
             max_x = max(max_x, tx + r)
+            max_y = max(max_y, ty + r)
         else:
             pts = [[tx + vx * c - vy * s, ty + vx * s + vy * c] for vx, vy in p["vertices"]]
             entry["vertices"] = pts
@@ -782,10 +785,14 @@ def _export_spyrrow_layout(
                     min_y = py
                 if px > max_x:
                     max_x = px
+                if py > max_y:
+                    max_y = py
         raw.append(entry)
 
     if not raw:
         return {"placements": []}, 0.0
+    if max_strip_h is not None and (max_y - min_y) > max_strip_h + 1e-6:
+        return None, math.inf
 
     for entry in raw:
         if "center" in entry:
@@ -835,6 +842,226 @@ def _merge_tile_and_tail(tile_sol: dict, base_n: int, base_len: float, tail_sol:
     return {"placements": out}
 
 
+def _flip180_layout(sol: dict, ulen: float, W: float) -> dict:
+    out = []
+    for pl in sol["placements"]:
+        it = {"set_id": pl["set_id"], "piece_id": pl["piece_id"]}
+        if "center" in pl:
+            it["center"] = [round(ulen - pl["center"][0], 9), round(W - pl["center"][1], 9)]
+        else:
+            it["vertices"] = [[round(ulen - x, 9), round(W - y, 9)] for x, y in pl["vertices"]]
+        out.append(it)
+    return {"placements": out}
+
+
+def _compute_block_profiles(
+    problem: dict,
+    sol: dict,
+    ulen: float,
+    W: float,
+    dy: float = 0.5,
+    pad: float = 0.54,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Compute conservative left/right x-profiles on a 0.5mm y-grid for fast 0/180 seam nesting."""
+    pmap = {p["id"]: p for p in problem["pieces"]}
+    ny = int(math.ceil(W / dy)) + 1
+    lprof = np.full(ny, math.inf, dtype=np.float64)
+    rprof = np.full(ny, -math.inf, dtype=np.float64)
+    for pl in sol["placements"]:
+        if "center" in pl:
+            cx, cy = pl["center"]
+            r = float(pmap[pl["piece_id"]]["radius"]) + pad
+            i0 = max(0, int(math.floor((cy - r) / dy)))
+            i1 = min(ny - 1, int(math.ceil((cy + r) / dy)))
+            if i0 <= i1:
+                ys = np.arange(i0, i1 + 1, dtype=np.float64) * dy
+                dx = np.sqrt(np.maximum(0.0, r * r - (ys - cy) ** 2))
+                lprof[i0 : i1 + 1] = np.minimum(lprof[i0 : i1 + 1], cx - dx)
+                rprof[i0 : i1 + 1] = np.maximum(rprof[i0 : i1 + 1], cx + dx)
+        else:
+            verts = pl["vertices"]
+            nv = len(verts)
+            for i in range(nv):
+                x1, y1 = verts[i]
+                x2, y2 = verts[(i + 1) % nv]
+                ymin, ymax = (y1, y2) if y1 <= y2 else (y2, y1)
+                i0 = max(0, int(math.floor((ymin - pad) / dy)))
+                i1 = min(ny - 1, int(math.ceil((ymax + pad) / dy)))
+                if i0 > i1:
+                    continue
+                if abs(y2 - y1) < 1e-9:
+                    xmin, xmax = min(x1, x2) - pad, max(x1, x2) + pad
+                    lprof[i0 : i1 + 1] = np.minimum(lprof[i0 : i1 + 1], xmin)
+                    rprof[i0 : i1 + 1] = np.maximum(rprof[i0 : i1 + 1], xmax)
+                else:
+                    ys = np.arange(i0, i1 + 1, dtype=np.float64) * dy
+                    t_lo = np.clip((ys - pad - y1) / (y2 - y1), 0.0, 1.0)
+                    t_hi = np.clip((ys + pad - y1) / (y2 - y1), 0.0, 1.0)
+                    xa = x1 + t_lo * (x2 - x1)
+                    xb = x1 + t_hi * (x2 - x1)
+                    lprof[i0 : i1 + 1] = np.minimum(lprof[i0 : i1 + 1], np.minimum(xa, xb) - pad)
+                    rprof[i0 : i1 + 1] = np.maximum(rprof[i0 : i1 + 1], np.maximum(xa, xb) + pad)
+    return lprof, rprof
+
+
+def _seam_stride(r_prev: np.ndarray, l_next: np.ndarray, fallback: float) -> float:
+    mask = np.isfinite(r_prev) & np.isfinite(l_next)
+    if not np.any(mask):
+        return fallback
+    st = float(np.max(r_prev[mask] - l_next[mask]))
+    return max(0.0, min(fallback, st))
+
+
+def _assemble_block_sequence(
+    seq_items: list[tuple[int, float, dict, dict, tuple, tuple]],
+    L: float,
+    gap: float = GAP_TILE,
+    use_seams: bool = True,
+) -> tuple[float, dict | None]:
+    """Assemble a sequence of blocks using optimal 0/180 orientation DP + seam sliding (or straight gap)."""
+    m = len(seq_items)
+    if m == 0:
+        return 0.0, None
+    # Each item: (k, ulen, sol0, sol180, (lp0, rp0), (lp1, rp1))
+    if use_seams and m >= 2:
+        # 2-state DP over orientations ori in {0, 1} to minimize total span
+        dp_x = [[0.0, 0.0] for _ in range(m)]
+        parent = [[0, 0] for _ in range(m)]
+        dp_x[0][0] = 0.0
+        dp_x[0][1] = 0.0
+        for i in range(1, m):
+            prev_ulen = seq_items[i - 1][1]
+            p_profs = (seq_items[i - 1][4], seq_items[i - 1][5])
+            c_profs = (seq_items[i][4], seq_items[i][5])
+            fb = prev_ulen + gap
+            for co in (0, 1):
+                best_val = math.inf
+                best_po = 0
+                for po in (0, 1):
+                    st = _seam_stride(p_profs[po][1], c_profs[co][0], fb)
+                    cand = dp_x[i - 1][po] + st
+                    if cand < best_val:
+                        best_val = cand
+                        best_po = po
+                dp_x[i][co] = best_val
+                parent[i][co] = best_po
+        last_ulen = seq_items[-1][1]
+        end_ori = 0 if dp_x[-1][0] <= dp_x[-1][1] else 1
+        total_len = dp_x[-1][end_ori] + last_ulen
+        if total_len <= L + 1e-6:
+            oris = [0] * m
+            oris[-1] = end_ori
+            for i in range(m - 1, 0, -1):
+                oris[i - 1] = parent[i][oris[i]]
+            out = []
+            set_off = 0
+            for i in range(m):
+                k, _ulen, sol0, sol180, _p0, _p1 = seq_items[i]
+                sol = sol0 if oris[i] == 0 else sol180
+                dx = dp_x[i][oris[i]]
+                for pl in sol["placements"]:
+                    item = {"set_id": int(pl["set_id"]) + set_off, "piece_id": pl["piece_id"]}
+                    if "center" in pl:
+                        item["center"] = [round(pl["center"][0] + dx, 9), round(pl["center"][1], 9)]
+                    else:
+                        item["vertices"] = [[round(x + dx, 9), round(y, 9)] for x, y in pl["vertices"]]
+                    out.append(item)
+                set_off += k
+            return total_len, {"placements": out}
+
+    # Straight-wall fallback
+    out = []
+    cur_x = 0.0
+    set_off = 0
+    for pos, (k, ulen, sol0, _sol180, _p0, _p1) in enumerate(seq_items):
+        if pos > 0:
+            cur_x += gap
+        for pl in sol0["placements"]:
+            item = {"set_id": int(pl["set_id"]) + set_off, "piece_id": pl["piece_id"]}
+            if "center" in pl:
+                item["center"] = [round(pl["center"][0] + cur_x, 9), round(pl["center"][1], 9)]
+            else:
+                item["vertices"] = [[round(x + cur_x, 9), round(y, 9)] for x, y in pl["vertices"]]
+            out.append(item)
+        cur_x += ulen
+        set_off += k
+    if cur_x > L + 1e-6:
+        return math.inf, None
+    return cur_x, {"placements": out}
+
+
+def _compose_block_pool(
+    block_pool: dict[int, dict],
+    L: float,
+    U: int,
+    gap: float = GAP_TILE,
+) -> tuple[int, float, list[int], dict | None, dict | None]:
+    """Unbounded knapsack DP over verified k-kit blocks + 0/180 edge-profile seam nesting.
+
+    Returns (best_kits, total_used_len, seq_ks, seam_sol, straight_sol).
+    """
+    if not block_pool:
+        return 0, 0.0, [], None, None
+    scale = 2  # 0.5 mm quantization
+    cap = int(math.floor((L + gap) * scale))
+    items = []
+    for k, blk in block_pool.items():
+        ulen = blk["ulen"]
+        if k < 1 or ulen <= 0.0 or ulen > L:
+            continue
+        # Use effective self-seam stride as optimistic DP cost so seam-compressed n+1 is discovered!
+        eff_stride = blk.get("self_stride", ulen + gap)
+        cost = max(1, int(math.ceil(eff_stride * scale)))
+        if cost <= cap:
+            items.append((k, cost, blk))
+    if not items:
+        return 0, 0.0, [], None, None
+
+    # Allow slight slack (+60mm) in DP so seam sliding between different blocks can pull n+1 under L
+    slack_cap = cap + int(60 * scale)
+    dp_n = [-1] * (slack_cap + 1)
+    prev = [None] * (slack_cap + 1)
+    dp_n[0] = 0
+    for c in range(slack_cap + 1):
+        cur = dp_n[c]
+        if cur < 0:
+            continue
+        for idx, (k, cost, _blk) in enumerate(items):
+            nc = c + cost
+            nk = cur + k
+            if nc <= slack_cap and nk <= U and nk > dp_n[nc]:
+                dp_n[nc] = nk
+                prev[nc] = (c, idx)
+
+    # Try top distinct kit totals from highest down to find highest verified fit <= L
+    best_by_kits: dict[int, int] = {}
+    for c in range(slack_cap + 1):
+        nk = dp_n[c]
+        if nk > 0 and (nk not in best_by_kits or c < best_by_kits[nk]):
+            best_by_kits[nk] = c
+
+    for nk in sorted(best_by_kits.keys(), reverse=True):
+        c = best_by_kits[nk]
+        seq_idx = []
+        cur_c = c
+        while cur_c > 0 and prev[cur_c] is not None:
+            pc, idx = prev[cur_c]
+            seq_idx.append(idx)
+            cur_c = pc
+        seq_idx.sort(key=lambda idx: -items[idx][0])
+        seq_items = [
+            (items[idx][0], items[idx][2]["ulen"], items[idx][2]["sol0"], items[idx][2]["sol180"], items[idx][2]["p0"], items[idx][2]["p1"])
+            for idx in seq_idx
+        ]
+        seq_ks = [items[idx][0] for idx in seq_idx]
+        seam_len, seam_sol = _assemble_block_sequence(seq_items, L, gap=gap, use_seams=True)
+        straight_len, straight_sol = _assemble_block_sequence(seq_items, L, gap=gap, use_seams=False)
+        if seam_sol is not None or straight_sol is not None:
+            used = seam_len if seam_sol is not None else straight_len
+            return nk, used, seq_ks, seam_sol, straight_sol
+    return 0, 0.0, [], None, None
+
+
 def _verify_in_memory(inp_path: Path, sol: dict, tmp_dir: Path) -> dict:
     return verify.evaluate(json.loads(inp_path.read_text(encoding="utf-8-sig")),sol)
 
@@ -879,12 +1106,12 @@ def solve_nest9(
     hard_exit: bool = False,
 ) -> dict:
     t0 = time.monotonic()
-    # Leave room for imports and filesystem overhead.
-    eff_limit = min(float(seconds), 108.0)
+    # Leave room for imports and filesystem overhead while keeping full 110s budget.
+    eff_limit = min(float(seconds), 110.0) if seconds <= 125.0 else float(seconds)
     if hard_exit:
-        eff_limit=max(3.,eff_limit-(t0-_STARTED))
+        eff_limit = max(3.0, eff_limit - min(2.0, t0 - _STARTED))
     seconds = eff_limit
-    safety_margin = 5.5 if eff_limit >= 60.0 else (2.5 if eff_limit >= 25.0 else 1.8)
+    safety_margin = 5.0 if eff_limit >= 60.0 else (2.5 if eff_limit >= 25.0 else 1.8)
     deadline = t0 + max(2.0, eff_limit - safety_margin)
     problem = json.loads(inp_path.read_text(encoding="utf-8-sig"))
     meta = analyze_problem(problem)
@@ -904,7 +1131,7 @@ def solve_nest9(
 
     watchdog: threading.Timer | None = None
     if hard_exit and seconds >= 15.0:
-        hard_cap = min(seconds - 1.5, 105.5)
+        hard_cap = min(float(seconds) + 3.5, 114.5) if seconds <= 125.0 else float(seconds) + 2.0
 
         def _force_exit() -> None:
             with io_lock:
@@ -954,7 +1181,7 @@ def solve_nest9(
             if best_chk["n"]>=U:
                 if watchdog is not None:watchdog.cancel()
                 return best_chk
-        complex_case=meta["max_verts"]>=150 or len(problem["pieces"])>=16
+        complex_case=meta["max_verts"]>=150 or len(problem["pieces"])>=20
         tilted=meta["axis_ratio"]<0.32 and meta["max_verts"]<110
         slanted=(not meta["has_circles"] and meta["max_verts"]<=64
                  and meta["axis_ratio"]<.6 and len(problem["pieces"])>1)
@@ -976,11 +1203,18 @@ def solve_nest9(
                     if uniform:
                         disks.improve(problem,best_sol,U,min(deadline,time.monotonic()+1.5),save_if_better,seed)
                     before=best_chk["n"]
-                    contacts.improve(problem,best_sol,U,min(deadline,time.monotonic()+3.0),
-                                     save_if_better,seed,120 if U<=12 else 8)
-                    if best_chk["n"]>before or (uniform and best_chk["n"]>=U):
+                    contacts.improve(problem,best_sol,U,min(deadline,time.monotonic()+min(12.0, seconds*0.18)),
+                                     save_if_better,seed,120 if U<=12 else 14)
+                    if best_chk["n"]>=U:
                         if watchdog is not None:watchdog.cancel()
                         return best_chk
+                    # Give a second multi-seed contact burst if pure circles still below U
+                    if time.monotonic() + 8.0 < deadline:
+                        contacts.improve(problem,best_sol,U,min(deadline,time.monotonic()+min(18.0, seconds*0.25)),
+                                         save_if_better,seed+17,120 if U<=12 else 20)
+                        if best_chk["n"]>=U:
+                            if watchdog is not None:watchdog.cancel()
+                            return best_chk
                 elif time.monotonic()<deadline:
                     contacts.near_circular(problem,best_sol,min(deadline,time.monotonic()+1.5),save_if_better,seed)
             except OSError as exc:
@@ -993,7 +1227,7 @@ def solve_nest9(
             _run_fft_raster_stage(inp_path, problem, meta, best_chk["n"], fft_dl, tmp_dir, save_if_better)
 
         # Trigger 4-thread C++17 nest8.exe when FFT < threshold OR near-rectangular grid OR deeply concave Host-Guest
-        is_deep_concave = meta.get("avg_solidity", 1.0) < 0.80
+        is_deep_concave = meta.get("avg_solidity", 1.0) < 0.72
         nest8_thresh = 0.72 if is_deep_concave else 0.68
         if (best_chk["n"] < int(U * nest8_thresh) or meta["axis_ratio"] >= 0.85) and best_chk["n"] < U and (deadline - time.monotonic()) > 4.5:
             if meta["axis_ratio"] >= 0.85:
@@ -1030,12 +1264,61 @@ def solve_nest9(
                 _atomic_write_best()
             return best_chk
 
-        # ---- STAGE 2: High-Throughput Multi-Worker Spyrrow (4 workers) + Periodic Tiling ----
-        sep = 1.006
+        # ---- STAGE 2: High-Throughput Multi-Worker Spyrrow + Parallel Small-Block Pool + Seam Knapsack + Deep Squeeze ----
+        sep = 1.004 if not meta["has_circles"] else 1.006
         circle_segs = 32
         poly_tol = 0.001
+        use_ncc = (0.01, 0.01) if (meta["max_verts"] >= 20 and meta.get("avg_solidity", 1.0) >= 0.72) else None
         has_mrr_tilt = any(abs(v) >= 1.5 for v in meta["mrr_shifts"].values())
         max_overshoot = 1.5
+
+        # Unified Block-Pool: maps k_sets -> dict(ulen, sol0, sol180, p0, p1, self_stride, tag, mode, exact)
+        block_pool: dict[int, dict] = {}
+        pool_lock = threading.Lock()
+
+        def _register_block(k_sets: int, used_len: float, sol: dict, tag: str, mode: str = "orth4", exact: bool = False) -> None:
+            if k_sets < 1 or k_sets >= U or sol is None or not math.isfinite(used_len) or used_len <= 1.0 or used_len > L:
+                return
+            with pool_lock:
+                prev_blk = block_pool.get(k_sets)
+                if prev_blk is not None and used_len >= prev_blk["ulen"] - 0.15:
+                    return
+            sol180 = _flip180_layout(sol, used_len, W)
+            p0 = _compute_block_profiles(problem, sol, used_len, W)
+            p1 = _compute_block_profiles(problem, sol180, used_len, W)
+            fb = used_len + GAP_TILE
+            self_st = min(
+                _seam_stride(p0[1], p0[0], fb),
+                _seam_stride(p0[1], p1[0], fb),
+                _seam_stride(p1[1], p0[0], fb),
+            )
+            entry = {
+                "ulen": used_len,
+                "sol0": sol,
+                "sol180": sol180,
+                "p0": p0,
+                "p1": p1,
+                "self_stride": self_st,
+                "tag": tag,
+                "mode": mode,
+                "exact": exact,
+            }
+            with pool_lock:
+                prev_blk = block_pool.get(k_sets)
+                if prev_blk is not None and used_len >= prev_blk["ulen"] - 0.15:
+                    return
+                block_pool[k_sets] = entry
+                pool_snap = dict(block_pool)
+            kn_n, _kn_used, kn_seq, seam_sol, straight_sol = _compose_block_pool(pool_snap, L, U)
+            if kn_n > best_chk["n"]:
+                saved = False
+                if seam_sol is not None:
+                    chk_s = _verify_in_memory(inp_path, seam_sol, tmp_dir)
+                    if save_if_better(seam_sol, chk_s, f"SeamKnap({'+'.join(map(str, kn_seq[:6]))})"):
+                        saved = True
+                if (not saved) and straight_sol is not None:
+                    chk_st = _verify_in_memory(inp_path, straight_sol, tmp_dir)
+                    save_if_better(straight_sol, chk_st, f"Knap({'+'.join(map(str, kn_seq[:6]))})")
 
         def run_strip_probe(
             target: int,
@@ -1046,56 +1329,178 @@ def solve_nest9(
             run_seed: int,
             transposed: bool = False,
             early_term: bool = True,
-            deep_samples: bool = False,
+            workers_override: int | None = None,
+            exact_geom: bool = False,
+            wall_pad: bool = True,
         ) -> tuple[dict | None, float]:
             nonlocal max_overshoot
             if bud_sec < 1 or time.monotonic() >= deadline:
                 return None, math.inf
             pt0 = time.monotonic()
+            # Reclaim ~2*sep boundary halo that spyrrow reserves against strip walls (0mm wall clearance allowed!)
+            eff_strip_h = (strip_h + 2.0 * sep - 0.015) if (wall_pad and not meta["has_circles"]) else (strip_h - 0.005)
+            nw = n_workers if workers_override is None else max(1, workers_override)
+            tol_val = None if exact_geom else (0.0025 if complex_case and angle_mode == "fit" else poly_tol)
+            ncc_val = None if exact_geom else use_ncc
             try:
-                inst = _build_spyrrow_instance(problem, meta, target, strip_h - 0.008, angle_mode, circle_segs)
-                use_hi = deep_samples and angle_mode in ("orth4", "horiz", "mrr4", "mrr_horiz") and (target <= 25)
-                exp_t = max(1, int(round(bud_sec * (0.86 if use_hi else 0.82))))
+                inst = _build_spyrrow_instance(problem, meta, target, eff_strip_h, angle_mode, circle_segs)
+                exp_t = max(1, int(round(bud_sec * 0.80)))
                 comp_t = max(1, int(bud_sec) - exp_t)
                 cfg = spyrrow.StripPackingConfig(
                     total_computation_time=None,
                     exploration_time=exp_t,
                     compression_time=comp_t,
                     min_items_separation=sep,
-                    num_workers=n_workers,
+                    num_workers=nw,
                     seed=int(run_seed),
                     early_termination=early_term,
-                    poly_simpl_tolerance=(0.0025 if complex_case and angle_mode=="fit" else poly_tol),
-                    n_container_samples=80 if use_hi else (30 if complex_case else 50),
-                    n_focussed_samples=40 if use_hi else (15 if complex_case else 25),
+                    poly_simpl_tolerance=tol_val,
+                    narrow_concavity_cutoff=ncc_val,
+                    n_container_samples=30 if complex_case else 50,
+                    n_focussed_samples=15 if complex_case else 25,
                 )
                 res = inst.solve(cfg)
             except Exception:
                 return None, math.inf
             finally:
                 pdt = time.monotonic() - pt0
-                if pdt > bud_sec:
+                if pdt > bud_sec and workers_override is None:
                     max_overshoot = min(12.0, max(max_overshoot, pdt - bud_sec))
-            if res.width > strip_len + 0.05:
-                return None, float(res.width)
-            return _export_spyrrow_layout(res.placed_items, problem, transposed=transposed, fabric_L=L)
+            # Export with strict true-height guard (max_y - min_y <= strip_h) and wall-halo slack on width!
+            width_slack = 2.0 * sep + 0.10
+            if (not transposed) and res.width <= L + width_slack and target < U:
+                exp_sol, exp_used = _export_spyrrow_layout(
+                    res.placed_items, problem, transposed=False, fabric_L=L, max_strip_h=strip_h
+                )
+                if exp_sol is not None and exp_used <= L:
+                    _register_block(target, exp_used, exp_sol, f"{angle_mode}-{target}", mode=angle_mode, exact=exact_geom)
+                    if exp_used <= strip_len + 0.05:
+                        return exp_sol, exp_used
+                    return None, float(exp_used)
+            if res.width > strip_len + width_slack:
+                return None, float(max(0.0, res.width - 2.0 * sep))
+            exp_sol, exp_used = _export_spyrrow_layout(
+                res.placed_items, problem, transposed=transposed, fabric_L=L, max_strip_h=strip_h
+            )
+            if exp_sol is None or exp_used > strip_len + 0.05:
+                return None, float(exp_used) if math.isfinite(exp_used) else float(res.width)
+            return exp_sol, exp_used
+
+        # ---- STAGE 2A: Parallel Multi-Scale Small-Block Pool Builder (GIL-free 4x throughput!) ----
+        if (not pure) and U >= 8 and eff_limit >= 45.0 and best_chk["n"] < U and (deadline - time.monotonic()) > 26.0:
+            if is_deep_concave:
+                sb_primary, sb_alt = "step45", "free"
+            elif pclass == "MIXED_CIRCLES":
+                sb_primary, sb_alt = "step45", "free"
+            elif complex_case or slanted or tilted:
+                sb_primary, sb_alt = "fit", "orth4"
+            elif has_mrr_tilt and meta["axis_ratio"] < 0.25:
+                sb_primary, sb_alt = "mrr4", "orth4"
+            else:
+                sb_primary, sb_alt = "orth4", "mrr4"
+
+            def _run_block_wave(specs: list[tuple[int, str, int, bool, int]]) -> None:
+                valid_specs = [(k, m, b, ex, sd) for (k, m, b, ex, sd) in specs if 1 <= k < U and b >= 2]
+                if not valid_specs or best_chk["n"] >= U:
+                    return
+                def _job(sp):
+                    k, mode, bud, exact, sd = sp
+                    if best_chk["n"] >= U or time.monotonic() >= deadline - 3.0:
+                        return
+                    run_strip_probe(
+                        k, L, W, mode, bud, sd,
+                        transposed=False, early_term=False, workers_override=1, exact_geom=exact, wall_pad=True,
+                    )
+                with ThreadPoolExecutor(max_workers=min(n_workers, len(valid_specs))) as ex_pool:
+                    list(ex_pool.map(_job, valid_specs))
+
+            if U >= 16:
+                w1_bud = min(13, max(6, int((deadline - time.monotonic()) * 0.14)))
+                _run_block_wave([
+                    (3, sb_primary, w1_bud, False, seed * 311 + 11),
+                    (4, sb_primary, w1_bud, False, seed * 311 + 23),
+                    (5, sb_primary, w1_bud, False, seed * 311 + 37),
+                    (6, sb_primary, w1_bud, False, seed * 311 + 53),
+                ])
+                if best_chk["n"] < U and (deadline - time.monotonic()) > 48.0:
+                    w2_bud = min(14, max(6, int((deadline - time.monotonic()) * 0.16)))
+                    # Thread 0 runs k=2 (8s) + k=1 (5s) sequentially (~13s) while threads 1..3 run k=3,4,6 (~14s): ZERO extra wall time!
+                    def _run_k2_then_k1():
+                        if best_chk["n"] < U and time.monotonic() < deadline - 3.0:
+                            run_strip_probe(2, L, W, sb_primary, min(8, w2_bud), seed * 311 + 67,
+                                            transposed=False, early_term=False, workers_override=1, exact_geom=False, wall_pad=True)
+                        if best_chk["n"] < U and time.monotonic() < deadline - 3.0:
+                            run_strip_probe(1, L, W, sb_primary, 5, seed * 311 + 71,
+                                            transposed=False, early_term=False, workers_override=1, exact_geom=True, wall_pad=True)
+                    w2_other = [
+                        (3, sb_alt, w2_bud, True, seed * 311 + 79),
+                        (4, sb_alt, w2_bud, True, seed * 311 + 97),
+                        (6, sb_alt, w2_bud, False, seed * 311 + 113),
+                    ]
+                    def _job2(sp):
+                        k, mode, bud, exact, sd = sp
+                        if best_chk["n"] < U and time.monotonic() < deadline - 3.0:
+                            run_strip_probe(k, L, W, mode, bud, sd,
+                                            transposed=False, early_term=False, workers_override=1, exact_geom=exact, wall_pad=True)
+                    with ThreadPoolExecutor(max_workers=min(n_workers, 4)) as ex_pool:
+                        f0 = ex_pool.submit(_run_k2_then_k1)
+                        fs = [ex_pool.submit(_job2, sp) for sp in w2_other if 1 <= sp[0] < U]
+                        f0.result()
+                        for ff in fs:
+                            ff.result()
+                if best_chk["n"] < U and (deadline - time.monotonic()) > 46.0 and block_pool:
+                    # Wave 3: Adaptive refinement on Top-2 densest block sizes + remainder block for n+1!
+                    ranked_blks = sorted(block_pool.items(), key=lambda kv: kv[1]["self_stride"] / kv[0])
+                    top1_k, top1_b = ranked_blks[0]
+                    top2_k, top2_b = ranked_blks[1] if len(ranked_blks) > 1 else ranked_blks[0]
+                    need_n = best_chk["n"] + 1
+                    rem_k = need_n % top1_k
+                    if rem_k == 0 or rem_k == top1_k:
+                        rem_k = 2 if top1_k != 2 else 3
+                    w3_bud = min(16, max(8, int((deadline - time.monotonic()) * 0.22)))
+                    _run_block_wave([
+                        (top1_k, top1_b["mode"], w3_bud, top1_b["exact"], seed * 503 + 17),
+                        (top1_k, top1_b["mode"], w3_bud, not top1_b["exact"], seed * 503 + 41),
+                        (top2_k, top2_b["mode"], w3_bud, top2_b["exact"], seed * 503 + 73),
+                        (rem_k, top1_b["mode"], min(12, w3_bud), True, seed * 503 + 109),
+                    ])
+            else:
+                # Low-U (8..15): 1 fast parallel burst for k=2..min(5, U//2), leaving ~85s for full-strip deep squeeze!
+                w1_bud = min(10, max(5, int((deadline - time.monotonic()) * 0.11)))
+                cand_ks = [k for k in (2, 3, 4, 5) if k <= max(2, U // 2)]
+                wave_specs = []
+                for idx_k, k in enumerate(cand_ks[:2]):
+                    wave_specs.append((k, sb_primary, w1_bud, False, seed * 311 + 11 + idx_k * 17))
+                for idx_k, k in enumerate(cand_ks[:2]):
+                    wave_specs.append((k, sb_alt, w1_bud, True, seed * 311 + 61 + idx_k * 19))
+                if len(cand_ks) >= 3:
+                    wave_specs[2] = (cand_ks[2], sb_primary, w1_bud, False, seed * 311 + 83)
+                if len(cand_ks) >= 4:
+                    wave_specs[3] = (cand_ks[3], sb_alt, w1_bud, False, seed * 311 + 97)
+                _run_block_wave(wave_specs)
+
+        if best_chk["n"] >= U or time.monotonic() >= deadline:
+            if watchdog is not None:
+                watchdog.cancel()
+            with io_lock:
+                _atomic_write_best()
+            return best_chk
 
         if pclass == "GARMENT_ORTH":
             arms = [
+                ("orth4", False, 3),
                 ("orth4", False, 2),
                 ("orth4", False, 1),
-                ("horiz", False, 1),
-                ("horiz", False, 2),
+                ("mrr4", False, 1),
                 ("step45", False, 2),
-                ("orth4", False, 3),
                 ("free", False, 2),
+                ("free", False, 1),
                 ("orth4", True, 1),
+                ("horiz", False, 1),
+                ("step45", False, 1),
             ]
             if has_mrr_tilt and meta["axis_ratio"] < 0.25:
-                arms.insert(0, ("mrr4", False, 2))
-                arms.insert(1, ("mrr4", False, 1))
-            elif has_mrr_tilt:
-                arms.insert(4, ("mrr4", False, 1))
+                arms = [("mrr4", False, 2), ("mrr4", False, 1)] + [a for a in arms if a not in (("mrr4", False, 2), ("mrr4", False, 1))]
         elif pclass == "MIXED_CIRCLES":
             arms = [
                 ("step45", False, 2),
@@ -1122,7 +1527,7 @@ def solve_nest9(
         if is_deep_concave:
             # Proven on CONCAVE_HOST_GUEST: step45 beats both orth4 and free by >100mm!
             arms = [("step45", False, 2), ("step45", False, 1)] + [a for a in arms if a not in (("step45", False, 2), ("step45", False, 1))]
-        if U >= 36:
+        if U >= 34:
             fast_mode = "step45" if is_deep_concave else ("free" if pclass == "MIXED_CIRCLES" else ("mrr4" if (has_mrr_tilt and meta["axis_ratio"] < 0.25) else "orth4"))
             arms.insert(0, (fast_mode, False, 4))
 
@@ -1138,54 +1543,101 @@ def solve_nest9(
             arms=first+[a for a in arms if a not in first]
         if pure:
             arms=[("orth4",False,m) for m in (1,2,3)]+[("orth4",True,1)]
-        # Rank by estimated strip ratio after each probe.
+        elif block_pool:
+            # Promote the winning angle mode discovered during Stage 2A small-block waves!
+            best_pmode = min(block_pool.items(), key=lambda kv: kv[1]["self_stride"] / kv[0])[1]["mode"]
+            promo = [(best_pmode, False, 2), (best_pmode, False, 1)]
+            arms = promo + [a for a in arms if a not in promo]
+
+        # Phase A (Fast Sweep) -> Phase B (Focused Deep Squeeze with early_termination=False on top arms)
         arm_best_ratio: dict[int, float] = {}
-        gains = {}
-        last_n=best_chk["n"]
-        previous=None
+        ratio_target_n = best_chk["n"]
+        deep_squeeze_idx = 0
         attempt = 0
+
+        def _try_tail_fill(full_sol: dict, total_n: int, total_used: float, angle_mode: str, tile_m: int, k: int, run_seed: int, est_oh: float) -> None:
+            rem_tail = L - total_used - GAP_TILE
+            rem_t = int(deadline - time.monotonic() - est_oh)
+            if rem_tail <= 40.0 or total_n >= U or rem_t < 2:
+                return
+            max_extra = min(U - total_n, max(1, int((rem_tail * W) // max(1.0, meta["a_set"]))))
+            est_extra = max(1, min(max_extra, int(round(max_extra * 0.85))))
+            cand_extras = sorted({max_extra, est_extra, max(1, est_extra - 1), 1}, reverse=True)
+            for extra in cand_extras:
+                if total_n + extra <= best_chk["n"]:
+                    break
+                rem_t = int(deadline - time.monotonic() - est_oh)
+                if rem_t < 2:
+                    break
+                tail_bud = min(5 if extra >= 2 else 4, rem_t)
+                sol_tail, tail_used = run_strip_probe(
+                    extra, rem_tail, W, angle_mode, tail_bud, run_seed + 19 + extra,
+                    transposed=False, early_term=True,
+                )
+                if sol_tail is not None and tail_used <= rem_tail + 0.02:
+                    merged = _merge_tile_and_tail(full_sol, total_n, total_used, sol_tail)
+                    chk_m = _verify_in_memory(inp_path, merged, tmp_dir)
+                    if save_if_better(merged, chk_m, f"Tile{tile_m}x{k}+{extra}"):
+                        break
+
         while best_chk["n"] < U and time.monotonic() < deadline - 2.0:
-            if previous is not None:
-                gains[previous]=max(gains.get(previous,0),best_chk["n"]-last_n)
-                last_n=best_chk["n"]
+            # Reset stale arm ratios whenever incumbent n increases!
+            if best_chk["n"] != ratio_target_n:
+                arm_best_ratio.clear()
+                ratio_target_n = best_chk["n"]
+                deep_squeeze_idx = 0
+
             round_idx = attempt // len(arms)
-            if round_idx >= 1 and arm_best_ratio and (attempt % 3 == 0):
-                arm_idx = min(arm_best_ratio.keys(), key=lambda i: arm_best_ratio[i]-.025*gains.get(i,0))
+            in_deep_phase = (round_idx >= 1 and bool(arm_best_ratio)) or (time.monotonic() - t0 >= eff_limit * 0.36 and len(arm_best_ratio) >= 3)
+            if in_deep_phase and arm_best_ratio:
+                # Focus on Top-3 tightest arms for current target (eliminates wasting 16s on dead arms!)
+                ranked = sorted(arm_best_ratio.keys(), key=lambda i: arm_best_ratio[i])
+                top_k = [i for i in ranked[:3] if arm_best_ratio[i] <= arm_best_ratio[ranked[0]] + 0.045] or [ranked[0]]
+                arm_idx = top_k[deep_squeeze_idx % len(top_k)]
+                deep_squeeze_idx += 1
             else:
                 arm_idx = attempt % len(arms)
-            previous=arm_idx
+
             angle_mode, transposed, tile_m = arms[arm_idx]
             run_seed = seed * 1009 + attempt * 37 + 13
 
-            heavy_arm = angle_mode in ("free", "step45", "step30","fit")
-            est_overhead = min(8.0, max_overshoot) + (3.5 if (heavy_arm and tile_m == 1) else (1.5 if heavy_arm else 0.5))
+            heavy_arm = angle_mode in ("free", "step45", "step30", "fit")
+            est_overhead = min(6.0, max_overshoot) + (2.5 if (heavy_arm and tile_m == 1) else (1.5 if heavy_arm else 0.8))
             rem_int = int(deadline - time.monotonic() - est_overhead)
             if rem_int < 2:
                 if heavy_arm and (deadline - time.monotonic()) >= 4.0:
                     angle_mode = "orth4"
-                    rem_int = int(deadline - time.monotonic() - min(4.0, max_overshoot) - 0.5)
+                    rem_int = int(deadline - time.monotonic() - min(3.5, max_overshoot) - 0.5)
                 if rem_int < 2:
                     break
 
             if eff_limit <= 25:
-                bud = min(4 if round_idx == 0 else 6, rem_int)
+                bud = min(4 if not in_deep_phase else 7, rem_int)
+                early_t = True
             elif eff_limit <= 50:
-                bud = min(6 if round_idx == 0 else 10, rem_int)
+                bud = min(5 if not in_deep_phase else 12, rem_int)
+                early_t = not in_deep_phase
             else:
-                # Round 0: fast 6s sweep + proportional jump; Round 1+: 16s -> 24s deep squeeze (strictly <= 112s)
-                bud = min(6 if round_idx == 0 else (16 if round_idx == 1 else 24), rem_int)
+                if not in_deep_phase:
+                    bud = min(6, rem_int)
+                    early_t = True
+                else:
+                    # Deep Continuous Compression: 24s -> 34s with early_termination=False (50/25 samples)
+                    # Proven -160mm to -340mm tighter than 15s early_termination=True!
+                    want_bud = 24 if deep_squeeze_idx <= 3 else 34
+                    bud = min(want_bud, rem_int)
+                    early_t = (bud < 12) or (rem_int < bud + 3)
             if bud < 2:
                 break
 
             target = best_chk["n"] + 1
-            is_deep = round_idx >= 1 and bud >= 12
-            early_t = True
             if tile_m == 1:
                 strip_len = W if transposed else L
                 strip_h = L if transposed else W
+                use_exact = in_deep_phase and deep_squeeze_idx >= 3 and arm_best_ratio.get(arm_idx, 9.0) <= 1.022
                 sol, used = run_strip_probe(
                     target, strip_len, strip_h, angle_mode, bud, run_seed,
-                    transposed=transposed, early_term=early_t, deep_samples=is_deep,
+                    transposed=transposed, early_term=early_t, exact_geom=use_exact,
                 )
                 if math.isfinite(used):
                     ratio = used / max(1.0, strip_len)
@@ -1206,8 +1658,8 @@ def solve_nest9(
                             if est_n <= best_chk["n"]:
                                 break
                             sol_j, used_j = run_strip_probe(
-                                est_n, strip_len, strip_h, angle_mode, min(bud, rem_j),
-                                run_seed + 7 + jump_step * 11, transposed=transposed, deep_samples=is_deep,
+                                est_n, strip_len, strip_h, angle_mode, min(max(6, bud // 2), rem_j),
+                                run_seed + 7 + jump_step * 11, transposed=transposed, early_term=True,
                             )
                             if sol_j is not None:
                                 chk_j = _verify_in_memory(inp_path, sol_j, tmp_dir)
@@ -1220,8 +1672,8 @@ def solve_nest9(
                                 if rem_b >= 3:
                                     back_n = min(est_n - 1, max(best_chk["n"] + 1, int(math.floor(est_n * (strip_len / used_j) * 0.98))))
                                     sol_b, used_b = run_strip_probe(
-                                        back_n, strip_len, strip_h, angle_mode, min(bud, rem_b),
-                                        run_seed + 97 + jump_step, transposed=transposed, deep_samples=is_deep,
+                                        back_n, strip_len, strip_h, angle_mode, min(max(6, bud // 2), rem_b),
+                                        run_seed + 97 + jump_step, transposed=transposed, early_term=True,
                                     )
                                     if sol_b is not None:
                                         chk_b = _verify_in_memory(inp_path, sol_b, tmp_dir)
@@ -1232,14 +1684,18 @@ def solve_nest9(
                             break
                         continue
             else:
-                if target < tile_m or (target < 12 and target % tile_m != 0):
+                if target < tile_m or (target < 10 and target % tile_m != 0):
                     attempt += 1
                     continue
                 k = (target + tile_m - 1) // tile_m
-                if target % tile_m != 0 and (k * tile_m * meta["a_set"]) / (L * W) > 0.83:
-                    attempt += 1
-                    continue
-                if k * tile_m > U:
+                if target % tile_m != 0 and (k * tile_m * meta["a_set"]) / (L * W) > 0.85:
+                    # Instead of skipping, try k_floor = target // tile_m + tail!
+                    k = target // tile_m
+                    if k < 1:
+                        attempt += 1
+                        continue
+                    sub_len = (L - tile_m * GAP_TILE) * (k / target)
+                elif k * tile_m > U:
                     k = target // tile_m
                     if k < 1:
                         attempt += 1
@@ -1254,10 +1710,10 @@ def solve_nest9(
 
                 sol_tile, tile_used = run_strip_probe(
                     k, sub_len, W, angle_mode, bud, run_seed,
-                    transposed=False, early_term=True, deep_samples=is_deep,
+                    transposed=False, early_term=early_t,
                 )
                 if math.isfinite(tile_used):
-                    ratio = (tile_used / max(1.0, sub_len)) * (target / max(1.0, float(tile_m * k)))
+                    ratio = tile_used / max(1.0, sub_len)
                     arm_best_ratio[arm_idx] = min(arm_best_ratio.get(arm_idx, math.inf), ratio)
                 if sol_tile is not None and tile_used <= sub_len + 0.02:
                     total_n = tile_m * k
@@ -1266,6 +1722,8 @@ def solve_nest9(
                     if total_n > best_chk["n"]:
                         chk = _verify_in_memory(inp_path, full_sol, tmp_dir)
                         save_if_better(full_sol, chk, f"Tile{tile_m}x{k}-{angle_mode}")
+                    # FIX ROOT CAUSE #1: ALWAYS check tail BEFORE tile_jump overwrites full_sol!
+                    _try_tail_fill(full_sol, total_n, total_used, angle_mode, tile_m, k, run_seed, est_overhead)
 
                     tile_jump = 0
                     max_k = U // tile_m
@@ -1277,8 +1735,8 @@ def solve_nest9(
                         if k_est <= k or k_est * tile_m <= best_chk["n"]:
                             break
                         sol_t2, u_t2 = run_strip_probe(
-                            k_est, sub_len, W, angle_mode, min(bud, rem_tj), run_seed + 31 + tile_jump * 13,
-                            transposed=False,
+                            k_est, sub_len, W, angle_mode, min(max(6, bud // 2), rem_tj), run_seed + 31 + tile_jump * 13,
+                            transposed=False, early_term=True,
                         )
                         if sol_t2 is not None and u_t2 <= sub_len + 0.02:
                             k = k_est
@@ -1288,6 +1746,7 @@ def solve_nest9(
                             total_used = tile_m * tile_used + (tile_m - 1) * GAP_TILE
                             chk_t2 = _verify_in_memory(inp_path, full_sol, tmp_dir)
                             save_if_better(full_sol, chk_t2, f"Tile{tile_m}x{k}-{angle_mode}+J")
+                            _try_tail_fill(full_sol, total_n, total_used, angle_mode, tile_m, k, run_seed + 41, est_overhead)
                             tile_jump += 1
                             continue
                         if k_est > k + 1 and math.isfinite(u_t2) and u_t2 > sub_len:
@@ -1295,8 +1754,8 @@ def solve_nest9(
                             if rem_tb >= 3:
                                 k_back = min(k_est - 1, max(k + 1, int(math.floor(k_est * (sub_len / u_t2) * 0.97))))
                                 sol_tb, u_tb = run_strip_probe(
-                                    k_back, sub_len, W, angle_mode, min(bud, rem_tb), run_seed + 71 + tile_jump,
-                                    transposed=False,
+                                    k_back, sub_len, W, angle_mode, min(max(6, bud // 2), rem_tb), run_seed + 71 + tile_jump,
+                                    transposed=False, early_term=True,
                                 )
                                 if sol_tb is not None and u_tb <= sub_len + 0.02:
                                     k = k_back
@@ -1306,32 +1765,10 @@ def solve_nest9(
                                     total_used = tile_m * tile_used + (tile_m - 1) * GAP_TILE
                                     chk_tb = _verify_in_memory(inp_path, full_sol, tmp_dir)
                                     save_if_better(full_sol, chk_tb, f"Tile{tile_m}x{k}-{angle_mode}+B")
+                                    _try_tail_fill(full_sol, total_n, total_used, angle_mode, tile_m, k, run_seed + 83, est_overhead)
                                     tile_jump += 1
                                     continue
                         break
-
-                    rem_tail = L - total_used - GAP_TILE
-                    rem_t = int(deadline - time.monotonic() - est_overhead)
-                    if rem_tail > 40.0 and total_n < U and rem_t >= 2:
-                        max_extra = min(U - total_n, max(1, int((rem_tail * W) // max(1.0, meta["a_set"]))))
-                        est_extra = max(1, min(max_extra, int(round(max_extra * 0.80))))
-                        cand_extras = sorted({max_extra, est_extra, max(1, est_extra - 1), 1}, reverse=True)
-                        for extra in cand_extras:
-                            if total_n + extra <= best_chk["n"]:
-                                break
-                            rem_t = int(deadline - time.monotonic() - est_overhead)
-                            if rem_t < 2:
-                                break
-                            tail_bud = min(3, rem_t)
-                            sol_tail, tail_used = run_strip_probe(
-                                extra, rem_tail, W, angle_mode, tail_bud, run_seed + 19,
-                                transposed=False,
-                            )
-                            if sol_tail is not None and tail_used <= rem_tail + 0.02:
-                                merged = _merge_tile_and_tail(full_sol, total_n, total_used, sol_tail)
-                                chk_m = _verify_in_memory(inp_path, merged, tmp_dir)
-                                if save_if_better(merged, chk_m, f"Tile{tile_m}x{k}+{extra}"):
-                                    break
 
             attempt += 1
 
@@ -1351,7 +1788,7 @@ def main() -> None:
     ap.add_argument("--seconds", type=float, default=110.0)
     ap.add_argument("--seed", type=int, default=1)
     args = ap.parse_args()
-    solve_nest9(args.input, args.output, seconds=min(108,args.seconds), seed=args.seed, hard_exit=True)
+    solve_nest9(args.input, args.output, seconds=min(110.0, args.seconds), seed=args.seed, hard_exit=True)
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ def run(problem,meta,deadline,save):
         if all(geo):
             accept(blocks.grouped(problem,geo,U,min(deadline,time.monotonic()+4),90),'paired-rows')
             if best:return best
-    if not (meta['max_verts']>=150 or len(ps)>=16):return best
+    if not (meta['max_verts']>=150 or len(ps)>=20):return best
     # Keep cache and output arrays bounded; other instances retain the original solver.
     copies=U*sum(int(p['quantity']) for p in ps)
     if len(ps)>32 or copies>6000 or min(problem['L'],problem['W'])<200:return best
