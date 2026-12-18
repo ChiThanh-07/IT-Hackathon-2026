@@ -43,8 +43,8 @@ NEST8_BIN = HERE / ("nest8.exe" if os.name == "nt" else "nest8")
 TRAIN_DIR = ROOT / "TRAIN" / "train"
 TEST100_DIR = ROOT / "TRAIN" / "Test_100"
 STRESS_DIR = ROOT / "TRAIN" / "stress_tests"
-GEN_TEST_DIR = ROOT / "Gen_test"
-VINHTG_TEST_DIR = ROOT / "bench_vinhtg_test" / "train"
+GEN_TEST_DIR = ROOT / "NestBench-4100" / "Syn-Morph-1000"
+VINHTG_TEST_DIR = ROOT / "NestBench-4100" / "BoundStress-1000" / "train"
 
 FIELDNAMES = [
     "suite",
@@ -101,12 +101,12 @@ def collect_suite_files(suite: str) -> list[tuple[str, Path]]:
             items.append(("Test_100", Path(p)))
         for p in sorted(glob.glob(str(STRESS_DIR / "stress_*.json"))):
             items.append(("stress_tests", Path(p)))
-    if suite == "gen_test":
-        for p in sorted(glob.glob(str(GEN_TEST_DIR / "gen_*.json"))):
-            items.append(("Gen_test", Path(p)))
-    if suite == "vinhtg":
+    if suite in ("gen_test", "syn_morph"):
+        for p in sorted(glob.glob(str(GEN_TEST_DIR / "morph_*.json"))):
+            items.append(("Syn-Morph-1000", Path(p)))
+    if suite in ("vinhtg", "bound_stress"):
         for p in sorted(glob.glob(str(VINHTG_TEST_DIR / "*.json"))):
-            items.append(("bench_vinhtg_test", Path(p)))
+            items.append(("BoundStress-1000", Path(p)))
     return items
 
 

@@ -10,9 +10,10 @@ on:
         default: "train"
         options:
           - train
-          - vinhtg
-          - gen_test
-          - gen_circle
+          - syn_morph
+          - syn_adv
+          - syn_disk
+          - bound_stress
       seconds:
         description: "Giới hạn thời gian mỗi test (giây, khuyến nghị 110s để an toàn <= 120s)"
         type: string
@@ -51,9 +52,10 @@ jobs:
           sparse-checkout: |
             nest9
             TRAIN/train
-            bench_vinhtg_test/train
-            Gen_test
-            gen_circle_test
+            NestBench-4100/BoundStress-1000/train
+            NestBench-4100/Syn-Morph-1000
+            NestBench-4100/Syn-Adv-2000
+            NestBench-4100/Syn-Disk-100
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -100,9 +102,10 @@ jobs:
           sparse-checkout: |
             nest9
             TRAIN/train
-            bench_vinhtg_test/train
-            Gen_test
-            gen_circle_test
+            NestBench-4100/BoundStress-1000/train
+            NestBench-4100/Syn-Morph-1000
+            NestBench-4100/Syn-Adv-2000
+            NestBench-4100/Syn-Disk-100
             demo_ver_7/benchmark_results
       - uses: actions/setup-python@v5
         with:

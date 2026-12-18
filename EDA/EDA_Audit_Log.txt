@@ -1,0 +1,97 @@
+=== INDEPENDENT EDA AUDIT REPORT (N = 5100 raw JSON files) ===
+PASSED: 94 / 94 | FAILED: 0
+
+[PASS] Syn-Morph-1000.count                   | actual=1000 vs claimed=1000
+[PASS] Syn-Morph-1000.duplicates              | actual=0 vs claimed=0
+[PASS] Syn-Morph-1000.pieces<=40              | actual=1000 vs claimed=1000
+[PASS] Syn-Morph-1000.verts_3_256             | actual=1000 vs claimed=1000
+[PASS] Syn-Morph-1000.valid_geom_100pct       | valid=1000/1000
+[PASS] Syn-Morph-1000.int_radius              | actual=1740/1740 vs claimed=1740/1740
+[PASS] Syn-Morph-1000.shapes                  | actual={'mixed': 604, 'pure_poly': 396} vs claimed=(396,604,0)
+[PASS] Syn-Morph-1000.U_stats                 | actual=(5, 20.0, 22.3, 56) vs claimed=(5, 20.0, 22.3, 56)
+[PASS] Syn-Morph-1000.n_types_stats           | actual=(5, 9.0, 8.8, 13) vs claimed=(5, 9.0, 8.8, 13)
+[PASS] Syn-Morph-1000.n_pieces_stats          | actual=(5, 22.0, 23.9, 40) vs claimed=(5, 22.0, 23.9, 40)
+[PASS] Syn-Morph-1000.max_verts_max           | actual=228 vs claimed=228
+[PASS] Syn-Morph-1000.avg_sol_mean            | actual=0.724 vs claimed=0.724
+[PASS] Syn-Morph-1000.axis_mean               | actual=0.166 vs claimed=0.166
+[PASS] Syn-Morph-1000.deep_concave            | actual=477 vs claimed=477
+[PASS] Syn-Morph-1000.oblique                 | actual=801 vs claimed=801
+[PASS] Syn-Morph-1000.hi_vert                 | actual=181 vs claimed=181
+[PASS] Syn-Morph-1000.hi_u                    | actual=238 vs claimed=238
+[PASS] Syn-Adv-2000.count                     | actual=2000 vs claimed=2000
+[PASS] Syn-Adv-2000.duplicates                | actual=0 vs claimed=0
+[PASS] Syn-Adv-2000.pieces<=40                | actual=2000 vs claimed=2000
+[PASS] Syn-Adv-2000.verts_3_256               | actual=2000 vs claimed=2000
+[PASS] Syn-Adv-2000.valid_geom_100pct         | valid=2000/2000
+[PASS] Syn-Adv-2000.int_radius                | actual=3223/3223 vs claimed=3223/3223
+[PASS] Syn-Adv-2000.shapes                    | actual={'pure_poly': 909, 'mixed': 1091} vs claimed=(909,1091,0)
+[PASS] Syn-Adv-2000.U_stats                   | actual=(7, 26.0, 28.5, 62) vs claimed=(7, 26.0, 28.5, 62)
+[PASS] Syn-Adv-2000.n_types_stats             | actual=(3, 8.0, 9.3, 20) vs claimed=(3, 8.0, 9.3, 20)
+[PASS] Syn-Adv-2000.n_pieces_stats            | actual=(5, 19.0, 22.1, 40) vs claimed=(5, 19.0, 22.1, 40)
+[PASS] Syn-Adv-2000.max_verts_max             | actual=248 vs claimed=248
+[PASS] Syn-Adv-2000.avg_sol_mean              | actual=0.629 vs claimed=0.629
+[PASS] Syn-Adv-2000.axis_mean                 | actual=0.084 vs claimed=0.084
+[PASS] Syn-Adv-2000.deep_concave              | actual=1218 vs claimed=1218
+[PASS] Syn-Adv-2000.oblique                   | actual=1947 vs claimed=1947
+[PASS] Syn-Adv-2000.hi_vert                   | actual=500 vs claimed=500
+[PASS] Syn-Adv-2000.hi_u                      | actual=746 vs claimed=746
+[PASS] Syn-Disk-100.count                     | actual=100 vs claimed=100
+[PASS] Syn-Disk-100.duplicates                | actual=0 vs claimed=0
+[PASS] Syn-Disk-100.pieces<=40                | actual=100 vs claimed=100
+[PASS] Syn-Disk-100.verts_3_256               | actual=100 vs claimed=100
+[PASS] Syn-Disk-100.valid_geom_100pct         | valid=100/100
+[PASS] Syn-Disk-100.int_radius                | actual=719/719 vs claimed=719/719
+[PASS] Syn-Disk-100.shapes                    | actual={'pure_circle': 100} vs claimed=(0,0,100)
+[PASS] Syn-Disk-100.U_stats                   | actual=(5, 19.0, 23.45, 68) vs claimed=(5, 19.0, 23.45, 68)
+[PASS] Syn-Disk-100.n_types_stats             | actual=(3, 7.0, 7.2, 12) vs claimed=(3, 7.0, 7.2, 12)
+[PASS] Syn-Disk-100.n_pieces_stats            | actual=(6, 26.0, 26.3, 40) vs claimed=(6, 26.0, 26.3, 40)
+[PASS] Syn-Disk-100.max_verts_max             | actual=0 vs claimed=0
+[PASS] Syn-Disk-100.deep_concave              | actual=0 vs claimed=0
+[PASS] Syn-Disk-100.oblique                   | actual=0 vs claimed=0
+[PASS] Syn-Disk-100.hi_vert                   | actual=0 vs claimed=0
+[PASS] Syn-Disk-100.hi_u                      | actual=23 vs claimed=23
+[PASS] BoundStress-1000.count                 | actual=1000 vs claimed=1000
+[PASS] BoundStress-1000.duplicates            | actual=0 vs claimed=0
+[PASS] BoundStress-1000.pieces<=40            | actual=1000 vs claimed=1000
+[PASS] BoundStress-1000.verts_3_256           | actual=1000 vs claimed=1000
+[PASS] BoundStress-1000.valid_geom_100pct     | valid=1000/1000
+[PASS] BoundStress-1000.int_radius            | actual=1745/1745 vs claimed=1745/1745
+[PASS] BoundStress-1000.shapes                | actual={'mixed': 350, 'pure_poly': 450, 'pure_circle': 200} vs claimed=(450,350,200)
+[PASS] BoundStress-1000.U_stats               | actual=(2, 40.0, 47.2, 280) vs claimed=(2, 40.0, 47.2, 280)
+[PASS] BoundStress-1000.n_types_stats         | actual=(1, 2.0, 4.5, 30) vs claimed=(1, 2.0, 4.5, 30)
+[PASS] BoundStress-1000.n_pieces_stats        | actual=(1, 7.5, 12.7, 40) vs claimed=(1, 7.5, 12.7, 40)
+[PASS] BoundStress-1000.max_verts_max         | actual=256 vs claimed=256
+[PASS] BoundStress-1000.avg_sol_mean          | actual=0.752 vs claimed=0.752
+[PASS] BoundStress-1000.axis_mean             | actual=0.773 vs claimed=0.773
+[PASS] BoundStress-1000.deep_concave          | actual=201 vs claimed=201
+[PASS] BoundStress-1000.oblique               | actual=137 vs claimed=137
+[PASS] BoundStress-1000.hi_vert               | actual=150 vs claimed=150
+[PASS] BoundStress-1000.hi_u                  | actual=619 vs claimed=619
+[PASS] BTC-Base-1000.count                    | actual=1000 vs claimed=1000
+[PASS] BTC-Base-1000.duplicates               | actual=0 vs claimed=0
+[PASS] BTC-Base-1000.pieces<=40               | actual=1000 vs claimed=1000
+[PASS] BTC-Base-1000.verts_3_256              | actual=1000 vs claimed=1000
+[PASS] BTC-Base-1000.valid_geom_100pct        | valid=1000/1000
+[PASS] BTC-Base-1000.int_radius               | actual=0/0 vs claimed=0/0
+[PASS] BTC-Base-1000.shapes                   | actual={'pure_poly': 1000} vs claimed=(1000,0,0)
+[PASS] BTC-Base-1000.U_stats                  | actual=(6, 21.0, 22.5, 44) vs claimed=(6, 21.0, 22.5, 44)
+[PASS] BTC-Base-1000.n_types_stats            | actual=(6, 12.0, 11.6, 16) vs claimed=(6, 12.0, 11.6, 16)
+[PASS] BTC-Base-1000.n_pieces_stats           | actual=(9, 25.0, 25.0, 40) vs claimed=(9, 25.0, 25.0, 40)
+[PASS] BTC-Base-1000.max_verts_max            | actual=96 vs claimed=96
+[PASS] BTC-Base-1000.avg_sol_mean             | actual=0.884 vs claimed=0.884
+[PASS] BTC-Base-1000.axis_mean                | actual=0.607 vs claimed=0.607
+[PASS] BTC-Base-1000.deep_concave             | actual=0 vs claimed=0
+[PASS] BTC-Base-1000.oblique                  | actual=0 vs claimed=0
+[PASS] BTC-Base-1000.hi_vert                  | actual=0 vs claimed=0
+[PASS] BTC-Base-1000.hi_u                     | actual=221 vs claimed=221
+[PASS] GLOBAL.cross_dataset_duplicates        | cross_dups=0
+[PASS] NESTBENCH_4100.total_count             | actual=4100
+[PASS] NESTBENCH_4100.has_circle              | actual=2345 (57.2%)
+[PASS] NESTBENCH_4100.deep_concave            | actual=1896 (46.2%)
+[PASS] NESTBENCH_4100.oblique                 | actual=2885 (70.4%)
+[PASS] NESTBENCH_4100.hi_vert                 | actual=831 (20.3%)
+[PASS] NESTBENCH_4100.hi_u                    | actual=1626 (39.7%)
+[PASS] NESTBENCH_4100.int_radii               | actual=7427/7427
+[PASS] Syn-Morph-1000.manifest_sync           | manifest=1000 disk=1000 sym_diff=0
+[PASS] Syn-Adv-2000.manifest_sync             | manifest=2000 disk=2000 sym_diff=0
+[PASS] Syn-Disk-100.manifest_sync             | manifest=100 disk=100 sym_diff=0

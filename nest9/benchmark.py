@@ -19,9 +19,15 @@ N_SHARDS = 20
 
 SUITES = {
     'train': (ROOT / 'TRAIN' / 'train', 'set_*.json'),
-    'vinhtg': (ROOT / 'bench_vinhtg_test' / 'train', '*.json'),
-    'gen_test': (ROOT / 'Gen_test', 'gen_*.json'),
-    'gen_circle': (ROOT / 'gen_circle_test', 'circle_*.json'),
+    'btc_base': (ROOT / 'TRAIN' / 'train', 'set_*.json'),
+    'bound_stress': (ROOT / 'NestBench-4100' / 'BoundStress-1000' / 'train', '*.json'),
+    'syn_morph': (ROOT / 'NestBench-4100' / 'Syn-Morph-1000', 'morph_*.json'),
+    'syn_adv': (ROOT / 'NestBench-4100' / 'Syn-Adv-2000', 'adv_*.json'),
+    'syn_disk': (ROOT / 'NestBench-4100' / 'Syn-Disk-100', 'disk_*.json'),
+    # Backward-compatible aliases
+    'vinhtg': (ROOT / 'NestBench-4100' / 'BoundStress-1000' / 'train', '*.json'),
+    'gen_test': (ROOT / 'NestBench-4100' / 'Syn-Morph-1000', 'morph_*.json'),
+    'gen_circle': (ROOT / 'NestBench-4100' / 'Syn-Disk-100', 'disk_*.json'),
 }
 
 

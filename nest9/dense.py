@@ -17,7 +17,7 @@ def trial(data,H=1500,modes=4,weight=3,order=1,seconds=5.,steps=700):
     k=library().dense(len(p),L,W,U,H,*(a.ctypes.data for a in (q,n,pts,r,A)),abs(modes),weight,order,out.ctypes.data,seconds,steps)
     return out[:k]
 def path(name):
-    return Path('../bench_vinhtg_test/train')/('lt_'+('bien_nhieu_dinh' if name[0]=='b' else 'nhieu_loai')+'_'+name[1:].zfill(3)+'.json')
+    return Path('../NestBench-4100/BoundStress-1000/train')/('lt_'+('bien_nhieu_dinh' if name[0]=='b' else 'nhieu_loai')+'_'+name[1:].zfill(3)+'.json')
 if __name__=='__main__':
     import sys
     for case in sys.argv[1:]:
