@@ -15,6 +15,12 @@ import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_V8 = ROOT / 'demo_ver_7/benchmark_results/train_1000_benchmark.csv'
+BASELINE_V8_BY_SUITE = {
+    'train': ROOT / 'demo_ver_7/benchmark_results/train_1000_benchmark.csv',
+    'btc_base': ROOT / 'demo_ver_7/benchmark_results/train_1000_benchmark.csv',
+    'bound_stress': ROOT / 'demo_ver_7/benchmark_results/vinhtg_1000/vinhtg_1000_benchmark.csv',
+    'vinhtg': ROOT / 'demo_ver_7/benchmark_results/vinhtg_1000/vinhtg_1000_benchmark.csv',
+}
 N_SHARDS = 20
 
 SUITES = {
@@ -106,9 +112,9 @@ def shard(index, dest, suite='train', budget=110, seed=1):
             writer.writerow(row)
             f.flush()
             print(f'{i}/{total}', row, flush=True)
-            if i == 1 and not row['valid']:
+            if i == 1 and not row['valid'] and 'exit=0' not in row['error'] and 'No complete sets' not in row['error']:
                 print((folder/path.with_suffix('.log').name).read_text(errors='replace')[-3000:])
-                raise RuntimeError('First test failed. Check solver installation.')
+                raise RuntimeError('First test failed with solver crash. Check solver installation.')
 
 
 def read(path):
@@ -126,12 +132,16 @@ def merge(src, dest, suite='train'):
         rows.extend(group)
     rows.sort(key=lambda r: r['test'])
 
-    has_v8 = (suite == 'train' and BASELINE_V8.is_file())
+    base_csv = BASELINE_V8_BY_SUITE.get(suite)
+    has_v8 = bool(base_csv and base_csv.is_file())
     if has_v8:
-        baseline = {r['test']: int(r['n']) for r in read(BASELINE_V8)}
-        for r in rows:
-            r['v8_n'] = baseline[r['test']]
-            r['delta_n'] = int(r['n']) - r['v8_n']
+        baseline = {r['test']: int(r['n']) for r in read(base_csv)}
+        if all(r['test'] in baseline for r in rows):
+            for r in rows:
+                r['v8_n'] = baseline[r['test']]
+                r['delta_n'] = int(r['n']) - r['v8_n']
+        else:
+            has_v8 = False
 
     dest.mkdir(parents=True, exist_ok=True)
     out = dest / f'{suite}_{len(rows)}_benchmark.csv'
@@ -169,7 +179,25 @@ def merge(src, dest, suite='train'):
         wins, ties, losses = [sum((r['delta_n'] > 0) - (r['delta_n'] < 0) == v for r in rows) for v in (1, 0, -1)]
         overall.update(wins=wins, ties=ties, losses=losses, delta_n=sum(r['delta_n'] for r in rows))
 
-    stats = dict(commit=os.environ.get('GITHUB_SHA'), overall=overall, by_suite={suite: overall})
+    by_family = {}
+    if suite in ('bound_stress', 'vinhtg'):
+        fams = {}
+        for r in rows:
+            fam = '_'.join(r['test'].replace('.json', '').split('_')[:-1])
+            fams.setdefault(fam, []).append(r)
+        for fam, frows in sorted(fams.items()):
+            by_family[fam] = dict(
+                tests=len(frows),
+                valid=sum(x['valid'] == 'True' for x in frows),
+                sum_n=sum(int(x['n']) for x in frows),
+                avg_n=round(statistics.mean(float(x['n']) for x in frows), 3),
+                avg_util_pct=round(statistics.mean(float(x['util_pct']) for x in frows), 3),
+                avg_elapsed_s=round(statistics.mean(float(x['elapsed']) for x in frows), 2),
+            )
+            if has_v8:
+                by_family[fam]['delta_n'] = sum(int(x['delta_n']) for x in frows)
+
+    stats = dict(commit=os.environ.get('GITHUB_SHA'), overall=overall, by_suite={suite: overall}, by_family=by_family)
     out.with_suffix('.summary.json').write_text(json.dumps(stats, indent=2), encoding='utf8')
     lines = [
         f'## Nest9.6 · {total_tests} test ({suite})',
@@ -192,6 +220,17 @@ def merge(src, dest, suite='train'):
             f'| Tăng / hòa / giảm so với v8 lịch sử | {overall["wins"]} / {overall["ties"]} / {overall["losses"]} |',
             f'| Chênh lệch số bộ vs v8 | {overall["delta_n"]:+} |',
         ]
+    if by_family:
+        lines += [
+            '',
+            '### Chi tiết theo 10 nhóm kịch bản biên (`BoundStress-1000`)',
+            '',
+            '| Nhóm (`lt_*`) | Hợp lệ | Tổng bộ | Bộ TB | Che phủ TB | Giây TB |' + (' Δ bộ vs v8 |' if has_v8 else ''),
+            '|---|---:|---:|---:|---:|---:|' + ('---:|' if has_v8 else ''),
+        ]
+        for fam, fs in by_family.items():
+            extra = f' {fs["delta_n"]:+} |' if has_v8 else ''
+            lines.append(f'| `{fam}` | {fs["valid"]}/{fs["tests"]} | {fs["sum_n"]} | {fs["avg_n"]:.3f} | **{fs["avg_util_pct"]:.3f}%** | {fs["avg_elapsed_s"]:.2f}s |{extra}')
     lines += ['', 'Lượt lỗi hoặc quá 120s tính 0 bộ. Thời gian gồm khởi động và xuất nghiệm, chưa gồm chấm lại.']
     (dest / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf8')
     print(*lines, sep='\n')

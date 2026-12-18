@@ -1,0 +1,47 @@
+{
+  "commit": "df4a77d1303705fadcc8b93ebaa75de12f4a14db",
+  "overall": {
+    "suite": "train",
+    "tests": 1000,
+    "sum_n": 18670,
+    "avg_n": 18.67,
+    "contest_sum_n": 18670,
+    "contest_avg_n": 18.67,
+    "avg_util_pct": 80.5059,
+    "avg_wa": 1754468.70355,
+    "avg_elapsed_s": 102.95243,
+    "max_elapsed_s": 105.489,
+    "valid": 1000,
+    "within_110s": 1000,
+    "within_120s": 1000,
+    "at_least_79": 719,
+    "at_least_80": 599,
+    "wins": 378,
+    "ties": 620,
+    "losses": 2,
+    "delta_n": 398
+  },
+  "by_suite": {
+    "train": {
+      "suite": "train",
+      "tests": 1000,
+      "sum_n": 18670,
+      "avg_n": 18.67,
+      "contest_sum_n": 18670,
+      "contest_avg_n": 18.67,
+      "avg_util_pct": 80.5059,
+      "avg_wa": 1754468.70355,
+      "avg_elapsed_s": 102.95243,
+      "max_elapsed_s": 105.489,
+      "valid": 1000,
+      "within_110s": 1000,
+      "within_120s": 1000,
+      "at_least_79": 719,
+      "at_least_80": 599,
+      "wins": 378,
+      "ties": 620,
+      "losses": 2,
+      "delta_n": 398
+    }
+  }
+}
