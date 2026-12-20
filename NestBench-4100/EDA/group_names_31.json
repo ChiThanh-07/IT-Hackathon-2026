@@ -1,0 +1,254 @@
+{
+  "total_groups": 31,
+  "total_cases": 4100,
+  "groups": [
+    {
+      "id": 1,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_anti_trap",
+      "name_vi": "Bẫy hình học",
+      "count": 125,
+      "description": "Đa giác bẫy đối xứng và nén góc khó, gây kẹt khi chỉ xếp tuần tự."
+    },
+    {
+      "id": 2,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_concave_host_guest",
+      "name_vi": "Hốc và mảnh chèn",
+      "count": 125,
+      "description": "Khung lõm sâu dạng chủ–khách (chữ C, chữ U) cho phép lồng mảnh nhỏ vào hốc."
+    },
+    {
+      "id": 3,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_high_vertex_curved",
+      "name_vi": "Đường cong nhiều đỉnh",
+      "count": 125,
+      "description": "Đa giác mô phỏng biên cong uốn lượn có số đỉnh lớn (tối đa 228 đỉnh)."
+    },
+    {
+      "id": 4,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_long_thin_interlock",
+      "name_vi": "Thanh mảnh đan xen",
+      "count": 125,
+      "description": "Các thanh dài và mảnh có tỷ lệ khung cao, cần định hướng góc chính xác để đan cài."
+    },
+    {
+      "id": 5,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_micro_fragments",
+      "name_vi": "Mảnh vụn",
+      "count": 125,
+      "description": "Kết hợp mảnh nền lớn với nhiều mảnh vụn nhỏ, chênh lệch diện tích tới 743 lần."
+    },
+    {
+      "id": 6,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_multiscale_circles",
+      "name_vi": "Đĩa nhiều cỡ",
+      "count": 125,
+      "description": "Hỗn hợp đa giác và hình tròn nhiều bán kính khác nhau lấp khe trống."
+    },
+    {
+      "id": 7,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_oblique_non_ortho",
+      "name_vi": "Mảnh xiên",
+      "count": 125,
+      "description": "Chi tiết xoay nghiêng phi trực giao, không khớp lưới góc 0°/90°."
+    },
+    {
+      "id": 8,
+      "suite": "Syn-Morph-1000",
+      "folder": "morph_star_organic_hybrid",
+      "name_vi": "Sao và đường cong",
+      "count": 125,
+      "description": "Hình sao nhiều cánh và đa giác biên hữu cơ hỗn hợp có nhiều nhánh lõm."
+    },
+    {
+      "id": 9,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_high_density",
+      "name_vi": "Ngưỡng mật độ 82%",
+      "count": 250,
+      "description": "Ca mật độ cao sát trần diện tích (U ≤ 62), kiểm tra khả năng nén vượt ngưỡng mật độ."
+    },
+    {
+      "id": 10,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_high_vertex_curve",
+      "name_vi": "Biên xiên nhiều đỉnh",
+      "count": 250,
+      "description": "Đa giác biên cong/xiên nhiều đỉnh liên tục (tối đa 248 đỉnh), tạo áp lực tính giao cắt."
+    },
+    {
+      "id": 11,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_many_types",
+      "name_vi": "Nhiều loại (Adv)",
+      "count": 250,
+      "description": "Nhiều loại mảnh khác nhau trong một bộ (tối đa 20 loại), tăng mạnh độ phức tạp tổ hợp."
+    },
+    {
+      "id": 12,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_multiscale_circle_concave",
+      "name_vi": "Tròn và lõm nhiều cỡ",
+      "count": 250,
+      "description": "Hỗn hợp đa giác có hốc lõm sâu kết hợp nhiều hình tròn đa tỷ lệ bán kính."
+    },
+    {
+      "id": 13,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_non_ortho_angle",
+      "name_vi": "Góc khác 90°",
+      "count": 250,
+      "description": "Chi tiết xoay chéo phi trực giao (tỷ lệ song trục rất thấp), phá bẫy 4 góc vuông."
+    },
+    {
+      "id": 14,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_serrated_boundary",
+      "name_vi": "Biên răng cưa",
+      "count": 250,
+      "description": "Đường biên răng cưa mịn nhiều đỉnh, dễ sai lệch diện tích nếu đơn giản hóa đa giác."
+    },
+    {
+      "id": 15,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_sliver_swarm_360",
+      "name_vi": "Nhiều thanh mỏng",
+      "count": 250,
+      "description": "Số lượng lớn thanh dài mỏng xoay tự do 360° kết hợp mảnh nhỏ mật độ cao."
+    },
+    {
+      "id": 16,
+      "suite": "Syn-Adv-2000",
+      "folder": "adv_thin_cavity",
+      "name_vi": "Hốc lõm hẹp",
+      "count": 250,
+      "description": "Đa giác có hốc lõm sâu và hẹp (độ đặc giảm tới 0,261), kiểm tra năng lực lồng hốc."
+    },
+    {
+      "id": 17,
+      "suite": "Syn-Disk-100",
+      "folder": "disk_uniform_hex",
+      "name_vi": "Đĩa cùng cỡ",
+      "count": 20,
+      "description": "Thuần hình tròn kích thước đồng đều (R nguyên dương), tối ưu bằng cấu trúc tổ ong."
+    },
+    {
+      "id": 18,
+      "suite": "Syn-Disk-100",
+      "folder": "disk_bimodal_large_tiny",
+      "name_vi": "Mảnh lớn và nhỏ",
+      "count": 20,
+      "description": "Thuần hình tròn hai cỡ gồm hình tròn lớn kết hợp hình tròn nhỏ chèn khe trống."
+    },
+    {
+      "id": 19,
+      "suite": "Syn-Disk-100",
+      "folder": "disk_multiscale_apollonian",
+      "name_vi": "Đĩa kiểu Apollonian",
+      "count": 20,
+      "description": "Thuần hình tròn đa kích thước phân tầng liên tiếp (chênh diện tích tới 1.089 lần)."
+    },
+    {
+      "id": 20,
+      "suite": "Syn-Disk-100",
+      "folder": "disk_near_width_gap_1mm",
+      "name_vi": "Sát khổ tấm",
+      "count": 20,
+      "description": "Hình tròn cỡ lớn sát chiều rộng khổ vải 1.500 mm, đòi hỏi chính xác khe cắt 1 mm."
+    },
+    {
+      "id": 21,
+      "suite": "Syn-Disk-100",
+      "folder": "disk_micro_swarm",
+      "name_vi": "Nhiều chi tiết nhỏ",
+      "count": 20,
+      "description": "Hình tròn cỡ nhỏ số lượng lớn (tối đa 2.720 mảnh mỗi tấm theo trần diện tích)."
+    },
+    {
+      "id": 22,
+      "suite": "BoundStress-1000",
+      "folder": "lt_bien_nhieu_dinh",
+      "name_vi": "Biên nhiều đỉnh",
+      "count": 100,
+      "description": "Đa giác biên nhiều đỉnh chạm trần luật thi (v = 256 đỉnh), kiểm tra tốc độ và độ ổn định."
+    },
+    {
+      "id": 23,
+      "suite": "BoundStress-1000",
+      "folder": "lt_chenh_kich_thuoc",
+      "name_vi": "Chênh kích thước",
+      "count": 100,
+      "description": "Chênh lệch diện tích cực trị (tới 89.630 lần) kèm độ đặc trung bình rất thấp (tới 0,091)."
+    },
+    {
+      "id": 24,
+      "suite": "BoundStress-1000",
+      "folder": "lt_dinh_thang_hang",
+      "name_vi": "Đỉnh thẳng hàng",
+      "count": 100,
+      "description": "Đa giác chứa nhiều đỉnh thẳng hàng (v ≤ 256) và trần số bộ rất cao (U ≤ 250)."
+    },
+    {
+      "id": 25,
+      "suite": "BoundStress-1000",
+      "folder": "lt_luoi_tron",
+      "name_vi": "Lưới đĩa",
+      "count": 100,
+      "description": "Thuần hình tròn bố trí dạng lưới đều và hai cỡ hình tròn xếp khít."
+    },
+    {
+      "id": 26,
+      "suite": "BoundStress-1000",
+      "folder": "lt_nhieu_loai",
+      "name_vi": "Nhiều loại (Stress)",
+      "count": 100,
+      "description": "Số loại mảnh trong mỗi bộ đạt ngưỡng tối đa (m = 30 loại)."
+    },
+    {
+      "id": 27,
+      "suite": "BoundStress-1000",
+      "folder": "lt_rang_long",
+      "name_vi": "Răng lồng nhau",
+      "count": 100,
+      "description": "Các chi tiết có biên răng cưa đối khớp đòi hỏi ghép sát biên."
+    },
+    {
+      "id": 28,
+      "suite": "BoundStress-1000",
+      "folder": "lt_rap_trai_phai",
+      "name_vi": "Rập trái và phải",
+      "count": 100,
+      "description": "Các cặp rập đối xứng trái–phải kiểm định nghiêm ngặt ràng buộc cấm lật gương."
+    },
+    {
+      "id": 29,
+      "suite": "BoundStress-1000",
+      "folder": "lt_tron_khe_1mm",
+      "name_vi": "Đĩa, khe 1 mm",
+      "count": 100,
+      "description": "Hình tròn bán kính lớn (R ≤ 750 mm) sát khổ vải yêu cầu sai số khe cắt đúng 1 mm."
+    },
+    {
+      "id": 30,
+      "suite": "BoundStress-1000",
+      "folder": "lt_tron_trong_rap_L",
+      "name_vi": "Đĩa trong rập L",
+      "count": 100,
+      "description": "Hình tròn lồng trong khung chữ L (U ≤ 280, tối đa 7.240 mảnh theo trần diện tích)."
+    },
+    {
+      "id": 31,
+      "suite": "BoundStress-1000",
+      "folder": "lt_xoay_cheo",
+      "name_vi": "Xoay chéo",
+      "count": 100,
+      "description": "Đa giác xoay chéo liên tục ở các góc bất kỳ trong [0°; 360°)."
+    }
+  ]
+}
