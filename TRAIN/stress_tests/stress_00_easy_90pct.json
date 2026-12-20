@@ -1,1 +1,0 @@
-{"L":6000,"W":1500,"pieces":[{"id":"Panel_Main","quantity":2,"vertices":[[0,0],[295,0],[295,495],[0,495]]},{"id":"Trap_Side","quantity":2,"vertices":[[0,0],[295,0],[295,210],[0,150]]},{"id":"Pocket_Top","quantity":1,"vertices":[[0,0],[295,0],[295,120],[280,132],[15,132],[0,120]]},{"id":"Button_C18","quantity":1,"radius":18}]}

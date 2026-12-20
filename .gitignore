@@ -1,40 +1,33 @@
-# Binaries & build artifacts
+# Python & C++ build artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.so
+*.dll
+*.pyd
 *.exe
 *.o
 *.obj
-*.dll
-*.so
-*.out
+build/
+dist/
 
-# Python cache
-__pycache__/
-*.pyc
-
-# Office temp lock files
-~$*
-
-# Temporary solver inputs/outputs
-Demo_ver_5/t*.txt
-Demo_ver_5/*_out*.txt
-Demo_ver_5/ts*.txt
-Demo_ver_5/ts*.json
-Demo_ver_5/exp499*
-Demo_ver_4/_t_*
-*.tmp
-
-# Local-only folders & files excluded from GitHub
-Demo/
-demo_ver_6/
-Diem_nghen/
-Các_thuật_toán_heuristic_cho_bài_toánxếp_bộ_rập_bất_quy_tắc_trên_tấm_vải.pdf
-Thuật_toán_demo_version_2.pdf
-Tối ưu xếp hình bất quy tắc bằng học tăng cường - Claude.pdf
-Tối ưu xếp hình bất quy tắc bằng học tăng cường -tiếp tục.pdf
-set_000006.ban-cu.json
-XepRap-120giay.zip
-MDP.py
-mh
-Phân tích.docx
-So sánh.docx
-compare_arena/
-demo_ver_7/COMPARISON_REPORT_V8.md
+# Local demos, drafts, office & temporary files (kept on local machine only)
+demo_ver_*/
+demo_*/
+Hồ sơ/
+Tài liệu tham khảo/
+docs/
+handoff_khanh/
+results/
+shards/
+final_results/
+*.docx
+*.doc
+*.pdf
+*.zip
+*.lnk
+*.log
+.DS_Store
+Thumbs.db

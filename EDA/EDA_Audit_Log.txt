@@ -24,7 +24,7 @@ PASSED: 94 / 94 | FAILED: 0
 [PASS] Syn-Adv-2000.verts_3_256               | actual=2000 vs claimed=2000
 [PASS] Syn-Adv-2000.valid_geom_100pct         | valid=2000/2000
 [PASS] Syn-Adv-2000.int_radius                | actual=3223/3223 vs claimed=3223/3223
-[PASS] Syn-Adv-2000.shapes                    | actual={'pure_poly': 909, 'mixed': 1091} vs claimed=(909,1091,0)
+[PASS] Syn-Adv-2000.shapes                    | actual={'mixed': 1091, 'pure_poly': 909} vs claimed=(909,1091,0)
 [PASS] Syn-Adv-2000.U_stats                   | actual=(7, 26.0, 28.5, 62) vs claimed=(7, 26.0, 28.5, 62)
 [PASS] Syn-Adv-2000.n_types_stats             | actual=(3, 8.0, 9.3, 20) vs claimed=(3, 8.0, 9.3, 20)
 [PASS] Syn-Adv-2000.n_pieces_stats            | actual=(5, 19.0, 22.1, 40) vs claimed=(5, 19.0, 22.1, 40)

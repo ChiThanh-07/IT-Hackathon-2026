@@ -31,10 +31,10 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 DATASETS = [
     ("BTC-Base-1000", ROOT / "TRAIN" / "train", "set_*.json"),
-    ("Syn-Morph-1000", ROOT / "NestBench-4100" / "Syn-Morph-1000", "morph_*.json"),
-    ("Syn-Adv-2000", ROOT / "NestBench-4100" / "Syn-Adv-2000", "adv_*.json"),
-    ("Syn-Disk-100", ROOT / "NestBench-4100" / "Syn-Disk-100", "disk_*.json"),
-    ("BoundStress-1000", ROOT / "NestBench-4100" / "BoundStress-1000" / "train", "*.json"),
+    ("Syn-Morph-1000", ROOT / "NestBench-4100" / "Syn-Morph-1000", "*.json"),
+    ("Syn-Adv-2000", ROOT / "NestBench-4100" / "Syn-Adv-2000", "*.json"),
+    ("Syn-Disk-100", ROOT / "NestBench-4100" / "Syn-Disk-100", "*.json"),
+    ("BoundStress-1000", ROOT / "NestBench-4100" / "BoundStress-1000", "*.json"),
 ]
 
 BOUNDSTRESS_LABELS = {
@@ -45,8 +45,8 @@ BOUNDSTRESS_LABELS = {
     "lt_nhieu_loai": "Nhiều loại mảnh (≤30)",
     "lt_rang_long": "Răng cưa lồng khớp",
     "lt_rap_trai_phai": "Đối xứng trái–phải",
-    "lt_tron_khe_1mm": "Đĩa lớn khe 1 mm",
-    "lt_tron_trong_rap_L": "Đĩa trong khung chữ L",
+    "lt_tron_khe_1mm": "Hình tròn lớn khe 1 mm",
+    "lt_tron_trong_rap_L": "Hình tròn trong khung chữ L",
     "lt_xoay_cheo": "Xoay chéo liên tục",
 }
 
@@ -102,7 +102,7 @@ def main() -> None:
     cross_dups = 0
 
     for ds_name, folder, pat in DATASETS:
-        files = sorted(p for p in folder.glob(pat) if p.name.lower() != "manifest.json")
+        files = sorted(p for p in folder.rglob(pat) if p.name.lower() != "manifest.json")
         if not files:
             raise FileNotFoundError(f"No JSON tests found in {folder} ({pat})")
         for fp in files:
@@ -255,14 +255,46 @@ def main() -> None:
 
 
 def render_charts(rows_by_ds: dict, radii_by_ds: dict, stats: dict) -> None:
+    # Nature Publishing Group (NPG) + Okabe-Ito colorblind-safe publication palette
+    NPG_BLUE = "#3C5488"      # Oxford Blue (primary)
+    NPG_TEAL = "#00A087"      # Persian Green (secondary)
+    NPG_OCHRE = "#E69F00"     # Okabe-Ito Amber (accent)
+    NPG_SKY = "#4DBBD5"       # Nature Sky Blue
+    NPG_SLATE_LT = "#CBD5E1"  # Subtle range background bar
+    NPG_GRAY = "#9AA1AA"      # Neutral baseline (BTC-Base)
+    NPG_DARK = "#222222"      # Solid academic dark gray/black
+    NPG_RED = "#C84B31"       # Muted cinnabar for critical threshold / extreme
+
     plt.rcParams.update({
-        "font.family": "DejaVu Sans",
-        "axes.edgecolor": "#94A3B8",
-        "axes.linewidth": 0.9,
-        "grid.color": "#E2E8F0",
+        "font.family": "Arial",
+        "mathtext.fontset": "dejavusans",
+        "text.color": "#111111",
+        "axes.labelcolor": "#111111",
+        "xtick.color": "#111111",
+        "ytick.color": "#111111",
+        "axes.edgecolor": "#222222",
+        "axes.linewidth": 0.85,
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+        "xtick.major.size": 3.5,
+        "ytick.major.size": 3.5,
+        "grid.color": "#E5E7EB",
         "grid.linestyle": "--",
-        "grid.linewidth": 0.7,
+        "grid.linewidth": 0.6,
     })
+
+    def style_ax(ax, grid_axis=None):
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+        ax.spines["left"].set_color("#222222")
+        ax.spines["bottom"].set_color("#222222")
+        ax.set_axisbelow(True)
+        if grid_axis:
+            ax.grid(axis=grid_axis, alpha=0.55)
+        else:
+            ax.grid(False)
 
     def num_col(rows, col):
         return [float(r[col]) for r in rows if r[col] != ""]
@@ -271,8 +303,8 @@ def render_charts(rows_by_ds: dict, radii_by_ds: dict, stats: dict) -> None:
     btc_rows = rows_by_ds["BTC-Base-1000"]
     bs_rows = rows_by_ds["BoundStress-1000"]
 
-    # Figure 1: Overview & Challenge Heatmap
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.9))
+    # Figure 1: Geometry Composition (Stacked Bar) & 7-Feature Coverage Heatmap
+    fig, axes = plt.subplots(1, 2, figsize=(13.4, 4.75), gridspec_kw={"width_ratios": [1.0, 1.08]})
     k_ord = ["BTC-Base-1000", "Syn-Morph-1000", "Syn-Adv-2000", "Syn-Disk-100", "NestBench-Syn"]
     lbls_l = ["BTC-Base\n(1.000)", "Syn-Morph\n(1.000)", "Syn-Adv\n(2.000)", "Syn-Disk\n(100)", "NestBench-Syn\n(3.100)"]
     lbls_r = ["BTC-Base", "Syn-Morph", "Syn-Adv", "Syn-Disk", "Syn-All"]
@@ -281,18 +313,22 @@ def render_charts(rows_by_ds: dict, radii_by_ds: dict, stats: dict) -> None:
     mx = [100 * stats[k]["shapes"].get("mixed", 0) / stats[k]["n"] for k in k_ord]
     pc = [100 * stats[k]["shapes"].get("pure_circle", 0) / stats[k]["n"] for k in k_ord]
 
-    axes[0].bar(x, pp, width=0.56, label="Thuần đa giác", color="#1D4ED8")
-    axes[0].bar(x, mx, width=0.56, bottom=pp, label="Hỗn hợp (Đa giác + Tròn)", color="#059669")
-    axes[0].bar(x, pc, width=0.56, bottom=np.array(pp) + np.array(mx), label="Thuần hình tròn", color="#D97706")
+    axes[0].bar(x, pp, width=0.54, label="Thuần đa giác", color=NPG_BLUE, edgecolor="white", linewidth=0.8)
+    axes[0].bar(x, mx, width=0.54, bottom=pp, label="Hỗn hợp (Đa giác + Tròn)", color=NPG_TEAL, edgecolor="white", linewidth=0.8)
+    axes[0].bar(x, pc, width=0.54, bottom=np.array(pp) + np.array(mx), label="Thuần hình tròn", color=NPG_OCHRE, edgecolor="white", linewidth=0.8)
     for i in range(len(k_ord)):
-        if pp[i] >= 10: axes[0].text(i, pp[i] / 2, f"{pp[i]:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.4)
-        if mx[i] >= 10: axes[0].text(i, pp[i] + mx[i] / 2, f"{mx[i]:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.4)
-        if pc[i] >= 10: axes[0].text(i, pp[i] + mx[i] + pc[i] / 2, f"{pc[i]:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.4)
+        if pp[i] >= 10:
+            axes[0].text(i, pp[i] / 2, f"{pp[i]:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.4)
+        if mx[i] >= 10:
+            axes[0].text(i, pp[i] + mx[i] / 2, f"{mx[i]:.1f}%", ha="center", va="center", color="white", fontweight="bold", fontsize=8.4)
+        if pc[i] >= 10:
+            axes[0].text(i, pp[i] + mx[i] + pc[i] / 2, f"{pc[i]:.1f}%", ha="center", va="center", color="#111111", fontweight="bold", fontsize=8.4)
     axes[0].set_xticks(x); axes[0].set_xticklabels(lbls_l, fontsize=8.8)
-    axes[0].set_ylim(0, 120); axes[0].set_ylabel("Tỷ lệ bộ test (%)")
-    axes[0].set_title("Cơ cấu hình học (NestBench-Syn vs BTC-Base)", fontweight="bold", fontsize=10.3)
-    axes[0].legend(loc="upper center", ncol=3, fontsize=8.0, frameon=True)
-    axes[0].grid(axis="y", alpha=0.6); axes[0].set_axisbelow(True)
+    axes[0].set_ylim(0, 114); axes[0].set_yticks([0, 20, 40, 60, 80, 100])
+    axes[0].set_ylabel("Tỷ lệ bộ test (%)", fontsize=9.2)
+    axes[0].set_title("(a) Cơ cấu loại hình học", fontweight="bold", fontsize=10.2, loc="left", pad=10)
+    axes[0].legend(loc="upper center", bbox_to_anchor=(0.5, 1.01), ncol=3, fontsize=8.1, frameon=False, handlelength=1.2, columnspacing=1.0)
+    style_ax(axes[0], grid_axis=None)
 
     hm_rows = [
         ("Chứa hình tròn", lambda k: 100 * stats[k]["has_circle"] / stats[k]["n"]),
@@ -304,114 +340,143 @@ def render_charts(rows_by_ds: dict, radii_by_ds: dict, stats: dict) -> None:
         ("Mật độ cao (U > 30)", lambda k: 100 * stats[k]["hi_u"] / stats[k]["n"]),
     ]
     mat = np.array([[fn(k) for k in k_ord] for _, fn in hm_rows])
-    im = axes[1].imshow(mat, cmap="YlGnBu", aspect="auto", vmin=0, vmax=100)
+    im = axes[1].imshow(mat, cmap="PuBu", aspect="auto", vmin=0, vmax=100)
     axes[1].set_xticks(range(len(k_ord))); axes[1].set_xticklabels(lbls_r, fontsize=8.8)
-    axes[1].set_yticks(range(len(hm_rows))); axes[1].set_yticklabels([r[0] for r in hm_rows], fontsize=9.0)
-    axes[1].set_title("Độ phủ vùng thử thách (% số bộ test)", fontweight="bold", fontsize=10.3)
+    axes[1].set_yticks(range(len(hm_rows))); axes[1].set_yticklabels([r[0] for r in hm_rows], fontsize=8.9)
+    axes[1].set_title("(b) Mức độ bao phủ 7 nhóm đặc trưng (%)", fontweight="bold", fontsize=10.2, loc="left", pad=10)
+    # Crisp white cell separators
+    axes[1].set_xticks(np.arange(-0.5, len(k_ord), 1), minor=True)
+    axes[1].set_yticks(np.arange(-0.5, len(hm_rows), 1), minor=True)
+    axes[1].grid(which="minor", color="white", linestyle="-", linewidth=1.3)
+    axes[1].tick_params(which="minor", bottom=False, left=False)
+    for sp in axes[1].spines.values():
+        sp.set_color("#333333"); sp.set_linewidth(0.8)
     for r in range(mat.shape[0]):
         for c in range(mat.shape[1]):
             v = mat[r, c]
-            axes[1].text(c, r, f"{v:.1f}%", ha="center", va="center", color="white" if v > 55 else "#0F172A", fontweight="bold", fontsize=8.4)
-    plt.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04, label="% số test")
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig_1_overview.png", dpi=200, bbox_inches="tight", facecolor="white")
+            axes[1].text(c, r, f"{v:.1f}%", ha="center", va="center",
+                         color="white" if v > 56 else "#111111", fontweight="bold", fontsize=8.4)
+    cb = plt.colorbar(im, ax=axes[1], fraction=0.044, pad=0.035)
+    cb.set_label("% số bộ test", fontsize=8.8)
+    cb.outline.set_linewidth(0.7)
+    cb.ax.tick_params(labelsize=8.2, direction="out")
+    fig.tight_layout(w_pad=2.2)
+    fig.savefig(FIG_DIR / "fig_1_overview.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
     # Figure 2: 2x3 Core Feature Distributions
-    fig, axes = plt.subplots(2, 3, figsize=(13.8, 7.6))
+    fig, axes = plt.subplots(2, 3, figsize=(13.6, 7.2))
     panels = [
-        (axes[0, 0], [int(r["U"]) for r in syn_all], [int(r["U"]) for r in btc_rows], np.linspace(0, 70, 29), "Trần số bộ U", "Phân phối trần số bộ U"),
-        (axes[0, 1], [int(r["n_pieces"]) for r in syn_all], [int(r["n_pieces"]) for r in btc_rows], np.linspace(4, 42, 20), "Tổng số mảnh / bộ (≤ 40)", "Phân phối số mảnh / bộ"),
-        (axes[0, 2], [int(r["max_verts"]) for r in syn_all if r["shape_kind"] != "pure_circle"], [int(r["max_verts"]) for r in btc_rows], np.linspace(0, 260, 27), "Số đỉnh tối đa (max_verts)", "Phân phối số đỉnh đa giác"),
-        (axes[1, 0], num_col(syn_all, "avg_solidity"), num_col(btc_rows, "avg_solidity"), np.linspace(0.2, 1.02, 28), "Độ đặc TB (avg_solidity)", "Phân phối độ lõm (Solidity)"),
-        (axes[1, 1], num_col(syn_all, "axis_ratio"), num_col(btc_rows, "axis_ratio"), np.linspace(0.0, 1.0, 26), "Tỷ lệ song trục (axis_ratio)", "Phân phối độ xoay chéo"),
+        (axes[0, 0], [int(r["U"]) for r in syn_all], [int(r["U"]) for r in btc_rows], np.linspace(0, 70, 29), "Trần số bộ U", "(a) Phân phối trần số bộ U"),
+        (axes[0, 1], [int(r["n_pieces"]) for r in syn_all], [int(r["n_pieces"]) for r in btc_rows], np.linspace(4, 42, 20), "Tổng số mảnh mỗi bộ (≤ 40)", "(b) Phân phối số mảnh mỗi bộ"),
+        (axes[0, 2], [int(r["max_verts"]) for r in syn_all if r["shape_kind"] != "pure_circle"], [int(r["max_verts"]) for r in btc_rows], np.linspace(0, 260, 27), "Số đỉnh tối đa (max_verts)", "(c) Phân phối số đỉnh đa giác"),
+        (axes[1, 0], num_col(syn_all, "avg_solidity"), num_col(btc_rows, "avg_solidity"), np.linspace(0.2, 1.02, 28), "Độ đặc trung bình (avg_solidity)", "(d) Phân phối độ đặc (Solidity)"),
+        (axes[1, 1], num_col(syn_all, "axis_ratio"), num_col(btc_rows, "axis_ratio"), np.linspace(0.0, 1.0, 26), "Tỷ lệ cạnh song trục (axis_ratio)", "(e) Phân phối độ xoay chéo"),
     ]
-    for ax, gd, bd, bins, xl, tl in panels:
-        ax.hist(gd, bins=bins, density=True, alpha=0.65, color="#4338CA", edgecolor="#312E81", lw=0.5, label=f"NestBench-Syn (TB={np.mean(gd):.2f})")
-        ax.hist(bd, bins=bins, density=True, alpha=0.45, color="#94A3B8", edgecolor="#475569", lw=0.6, label=f"BTC-Base (TB={np.mean(bd):.2f})")
-        ax.axvline(np.median(gd), color="#DC2626", ls="--", lw=1.2, label=f"Trung vị Syn={np.median(gd):.2f}")
+    for idx_p, (ax, gd, bd, bins, xl, tl) in enumerate(panels):
+        ax.hist(gd, bins=bins, density=True, alpha=0.68, color=NPG_BLUE, edgecolor="#1F2937", lw=0.45,
+                label=f"NestBench-Syn (TB = {np.mean(gd):.2f})")
+        ax.hist(bd, bins=bins, density=True, alpha=0.52, color=NPG_GRAY, edgecolor="#475569", lw=0.45,
+                label=f"BTC-Base (TB = {np.mean(bd):.2f})")
+        ax.axvline(np.median(gd), color=NPG_RED, ls="--", lw=1.2, label=f"Trung vị Syn = {np.median(gd):.2f}")
         ax.set_xlabel(xl, fontsize=8.8); ax.set_ylabel("Mật độ", fontsize=8.8)
-        ax.set_title(tl, fontweight="bold", fontsize=9.8); ax.grid(True, alpha=0.5); ax.legend(fontsize=7.6)
+        ax.set_title(tl, fontweight="bold", fontsize=9.6, loc="left", pad=6)
+        ax.legend(loc="upper left" if idx_p == 1 else "best", fontsize=7.6, frameon=False)
+        style_ax(ax, grid_axis="y")
 
     ax = axes[1, 2]
-    ax.hist(radii_by_ds["Syn-Morph-1000"], bins=np.linspace(0, 380, 32), alpha=0.55, density=True, color="#059669", label="Syn-Morph (1.740 đĩa)")
-    ax.hist(radii_by_ds["Syn-Adv-2000"], bins=np.linspace(0, 380, 32), alpha=0.45, density=True, color="#4F46E5", label="Syn-Adv (3.223 đĩa)")
-    ax.hist(radii_by_ds["Syn-Disk-100"], bins=np.linspace(0, 380, 32), alpha=0.58, density=True, color="#D97706", label="Syn-Disk (719 đĩa)")
-    ax.set_xlabel("Bán kính tròn nguyên R (mm)", fontsize=8.8); ax.set_ylabel("Mật độ", fontsize=8.8)
-    ax.set_title("Bán kính đĩa tròn (5.682 đĩa, BTC = 0)", fontweight="bold", fontsize=9.8)
-    ax.grid(True, alpha=0.5); ax.legend(fontsize=7.6)
-    fig.suptitle("Phân phối 6 đặc trưng cốt lõi: NestBench-Syn (3.100) vs BTC-Base-1000", fontweight="bold", fontsize=11.5, y=1.01)
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig_2_distributions.png", dpi=200, bbox_inches="tight", facecolor="white")
+    ax.hist(radii_by_ds["Syn-Morph-1000"], bins=np.linspace(0, 380, 32), alpha=0.60, density=True,
+            color=NPG_TEAL, edgecolor="#1F2937", lw=0.35, label="Syn-Morph (1.740 hình tròn)")
+    ax.hist(radii_by_ds["Syn-Adv-2000"], bins=np.linspace(0, 380, 32), alpha=0.50, density=True,
+            color=NPG_BLUE, edgecolor="#1F2937", lw=0.35, label="Syn-Adv (3.223 hình tròn)")
+    ax.hist(radii_by_ds["Syn-Disk-100"], bins=np.linspace(0, 380, 32), alpha=0.60, density=True,
+            color=NPG_OCHRE, edgecolor="#1F2937", lw=0.35, label="Syn-Disk (719 hình tròn)")
+    ax.set_xlabel("Bán kính hình tròn nguyên R (mm)", fontsize=8.8); ax.set_ylabel("Mật độ", fontsize=8.8)
+    ax.set_title("(f) Bán kính hình tròn (5.682 hình tròn, BTC = 0)", fontweight="bold", fontsize=9.6, loc="left", pad=6)
+    ax.legend(fontsize=7.6, frameon=False)
+    style_ax(ax, grid_axis="y")
+
+    fig.tight_layout(h_pad=1.6, w_pad=1.5)
+    fig.savefig(FIG_DIR / "fig_2_distributions.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    # Figure 3: BoundStress-1000 10 Boundary Families
+    # Figure 3: BoundStress-1000 10 Boundary Families (Unified NPG publication bar chart)
     bs_fam_stats = stats["BoundStress_families"]
     fams = sorted(bs_fam_stats.keys())
     y = np.arange(len(fams))
-    fig, axes = plt.subplots(1, 4, figsize=(14.6, 4.9), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=(14.4, 4.85), sharey=True)
 
     u_med = [bs_fam_stats[f]["U_p50"] for f in fams]
     u_max = [bs_fam_stats[f]["U_max"] for f in fams]
-    axes[0].barh(y, u_max, color="#BAE6FD", label="Max U")
-    axes[0].barh(y, u_med, color="#0284C7", label="Trung vị U")
+    axes[0].barh(y, u_max, height=0.66, color=NPG_SLATE_LT, edgecolor="#64748B", lw=0.45, label="Max U")
+    axes[0].barh(y, u_med, height=0.66, color=NPG_BLUE, edgecolor="#1F2937", lw=0.45, label="Trung vị U")
     for i, (m, mx_) in enumerate(zip(u_med, u_max)):
-        axes[0].text(mx_ + 5, i, f"{m:.0f}/{mx_}", va="center", fontsize=8)
-    axes[0].set_xlim(0, 340); axes[0].set_xlabel("Số bộ U (P50 / Max)"); axes[0].set_title("Trần số bộ U", fontweight="bold", fontsize=9.8)
-    axes[0].legend(loc="lower right", fontsize=7.8); axes[0].grid(axis="x", alpha=0.5)
+        axes[0].text(mx_ + 5, i, f"{m:.0f}/{mx_}", va="center", fontsize=8.0, color="#111111")
+    axes[0].set_xlim(0, 345); axes[0].set_xlabel("Số bộ U (Trung vị / Max)", fontsize=8.8)
+    axes[0].set_title("(a) Trần số bộ U", fontweight="bold", fontsize=9.6, loc="left", pad=8)
+    axes[0].legend(loc="lower right", fontsize=7.8, frameon=False)
+    style_ax(axes[0], grid_axis=None)
 
     sol_m = [bs_fam_stats[f]["sol_mean"] for f in fams]
-    axes[1].barh(y, sol_m, color=["#DC2626" if v < 0.5 else "#0284C7" for v in sol_m])
+    axes[1].barh(y, sol_m, height=0.66, color=[NPG_RED if v < 0.5 else NPG_BLUE for v in sol_m],
+                 edgecolor="#1F2937", lw=0.45)
     for i, v in enumerate(sol_m):
-        axes[1].text(v + 0.02, i, f"{v:.3f}", va="center", fontsize=8)
-    axes[1].axvline(0.72, color="#DC2626", ls="--", lw=1.0)
-    axes[1].set_xlim(0, 1.18); axes[1].set_xlabel("avg_solidity TB"); axes[1].set_title("Độ đặc (Lõm < 0.72)", fontweight="bold", fontsize=9.8)
-    axes[1].grid(axis="x", alpha=0.5)
+        axes[1].text(v + 0.025, i, f"{v:.3f}", va="center", fontsize=8.0, color="#111111")
+    axes[1].axvline(0.72, color=NPG_RED, ls="--", lw=1.0)
+    axes[1].set_xlim(0, 1.22); axes[1].set_xlabel("Độ đặc trung bình (avg_solidity)", fontsize=8.8)
+    axes[1].set_title("(b) Độ đặc (ngưỡng lõm 0,72)", fontweight="bold", fontsize=9.6, loc="left", pad=8)
+    style_ax(axes[1], grid_axis=None)
 
     ax_m = [bs_fam_stats[f]["ax_mean"] for f in fams]
-    axes[2].barh(y, ax_m, color=["#D97706" if v < 0.6 else "#059669" for v in ax_m])
+    axes[2].barh(y, ax_m, height=0.66, color=[NPG_OCHRE if v < 0.6 else NPG_TEAL for v in ax_m],
+                 edgecolor="#1F2937", lw=0.45)
     for i, v in enumerate(ax_m):
-        axes[2].text(v + 0.02, i, f"{v:.2f}", va="center", fontsize=8)
-    axes[2].set_xlim(0, 1.18); axes[2].set_xlabel("axis_ratio TB"); axes[2].set_title("Cạnh song trục", fontweight="bold", fontsize=9.8)
-    axes[2].grid(axis="x", alpha=0.5)
+        axes[2].text(v + 0.025, i, f"{v:.2f}", va="center", fontsize=8.0, color="#111111")
+    axes[2].set_xlim(0, 1.20); axes[2].set_xlabel("Tỷ lệ song trục (axis_ratio)", fontsize=8.8)
+    axes[2].set_title("(c) Tỷ lệ cạnh song trục", fontweight="bold", fontsize=9.6, loc="left", pad=8)
+    style_ax(axes[2], grid_axis=None)
 
     ar_log = [math.log10(max(1.0, bs_fam_stats[f]["ar_p50"])) for f in fams]
-    axes[3].barh(y, ar_log, color="#6D28D9")
+    axes[3].barh(y, ar_log, height=0.66, color=[NPG_RED if v > 3.5 else NPG_BLUE for v in ar_log],
+                 edgecolor="#1F2937", lw=0.45)
     for i, f in enumerate(fams):
         v = bs_fam_stats[f]["ar_p50"]
-        axes[3].text(ar_log[i] + 0.08, i, f"{v:,.1f}×", va="center", fontsize=8)
-    axes[3].set_xlim(0, 5.4); axes[3].set_xlabel("log10(chênh diện tích P50)"); axes[3].set_title("Đa tỷ lệ kích thước", fontweight="bold", fontsize=9.8)
-    axes[3].grid(axis="x", alpha=0.5)
+        axes[3].text(ar_log[i] + 0.08, i, f"{v:,.1f}×", va="center", fontsize=8.0, color="#111111")
+    axes[3].set_xlim(0, 5.55); axes[3].set_xlabel("log10(chênh diện tích trung vị)", fontsize=8.8)
+    axes[3].set_title("(d) Đa tỷ lệ kích thước", fontweight="bold", fontsize=9.6, loc="left", pad=8)
+    style_ax(axes[3], grid_axis=None)
 
-    axes[0].set_yticks(y); axes[0].set_yticklabels([BOUNDSTRESS_LABELS.get(f, f) for f in fams], fontsize=8.8, fontweight="bold")
+    axes[0].set_yticks(y)
+    axes[0].set_yticklabels([BOUNDSTRESS_LABELS.get(f, f) for f in fams], fontsize=8.8)
     axes[0].invert_yaxis()
-    fig.suptitle("Đặc trưng định lượng 10 nhóm kịch bản biên của BoundStress-1000 (100 bộ/nhóm)", fontweight="bold", fontsize=11.5, y=1.01)
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig_3_boundstress_10fams.png", dpi=200, bbox_inches="tight", facecolor="white")
+    fig.tight_layout(w_pad=1.4)
+    fig.savefig(FIG_DIR / "fig_3_boundstress_10fams.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
-    # Figure 4: 2D Geometric Space & 3-Way Complementarity
-    fig, axes = plt.subplots(1, 2, figsize=(13.6, 4.9))
+    # Figure 4: 2D Instance Space & Grouped Bar Comparison
+    fig, axes = plt.subplots(1, 2, figsize=(13.4, 4.75))
     rng = np.random.default_rng(42)
     for rs, lbl, col, z, sz, alp in [
-        (rows_by_ds["Syn-Adv-2000"], "Syn-Adv-2000", "#4F46E5", 2, 13, 0.42),
-        (rows_by_ds["Syn-Morph-1000"], "Syn-Morph-1000", "#059669", 3, 14, 0.48),
-        (bs_rows, "BoundStress-1000", "#0284C7", 4, 16, 0.55),
-        (btc_rows, "BTC-Base-1000 (tập gốc)", "#334155", 5, 19, 0.78),
+        (rows_by_ds["Syn-Adv-2000"], "Syn-Adv-2000", NPG_BLUE, 2, 13, 0.45),
+        (rows_by_ds["Syn-Morph-1000"], "Syn-Morph-1000", NPG_TEAL, 3, 14, 0.50),
+        (bs_rows, "BoundStress-1000", NPG_SKY, 4, 15, 0.58),
+        (btc_rows, "BTC-Base-1000 (tập gốc)", NPG_DARK, 5, 18, 0.80),
     ]:
         sols = np.array(num_col(rs, "avg_solidity"))
         axs = np.array(num_col(rs, "axis_ratio"))
         idx = rng.choice(len(sols), size=min(450, len(sols)), replace=False)
         axes[0].scatter(axs[idx], sols[idx], s=sz, alpha=alp, color=col, label=lbl, zorder=z, edgecolors="none")
-    axes[0].axvline(0.30, color="#DC2626", ls="--", lw=1.1); axes[0].axhline(0.72, color="#DC2626", ls="--", lw=1.1)
-    axes[0].text(0.42, 0.57, "Vùng co cụm BTC-Base:\nax ∈ [0.35, 0.84]\nsol ∈ [0.76, 0.94]", fontsize=8.3, color="#1E293B",
-                 bbox=dict(boxstyle="round,pad=0.35", fc="#F1F5F9", ec="#94A3B8"))
-    axes[0].text(0.02, 0.14, "Vùng lõm sâu + xoay chéo\n(BTC = 0% | NestBench phủ kín)", fontsize=8.3, color="#991B1B", fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.35", fc="#FEE2E2", ec="#FCA5A5"))
-    axes[0].set_xlabel("Tỷ lệ cạnh song trục (axis_ratio)"); axes[0].set_ylabel("Độ đặc trung bình (avg_solidity)")
-    axes[0].set_title("Bản đồ phủ không gian hình học 2D (N = 5.100)", fontweight="bold", fontsize=10.3)
-    axes[0].set_xlim(-0.03, 1.03); axes[0].set_ylim(0.05, 1.04); axes[0].grid(True, alpha=0.5)
-    axes[0].legend(loc="lower right", fontsize=8.0, frameon=True)
+    axes[0].axvline(0.30, color=NPG_RED, ls="--", lw=1.0); axes[0].axhline(0.72, color=NPG_RED, ls="--", lw=1.0)
+    axes[0].text(0.41, 0.56, "Vùng co cụm BTC-Base:\nax $\\in$ [0,35; 0,84]\nsol $\\in$ [0,76; 0,94]", fontsize=8.2, color="#111111",
+                 bbox=dict(boxstyle="square,pad=0.35", fc="white", ec="#666666", lw=0.75))
+    axes[0].text(0.02, 0.13, "Vùng lõm sâu + xoay chéo\n(BTC = 0% | NestBench phủ kín)", fontsize=8.2, color="#111111",
+                 bbox=dict(boxstyle="square,pad=0.35", fc="white", ec=NPG_RED, lw=0.85))
+    axes[0].set_xlabel("Tỷ lệ cạnh song trục (axis_ratio)", fontsize=9.0)
+    axes[0].set_ylabel("Độ đặc trung bình (avg_solidity)", fontsize=9.0)
+    axes[0].set_title("(a) Bản đồ không gian hình học 2D (N = 5.100)", fontweight="bold", fontsize=10.0, loc="left", pad=8)
+    axes[0].set_xlim(-0.03, 1.03); axes[0].set_ylim(0.05, 1.04)
+    axes[0].legend(loc="lower right", fontsize=8.0, frameon=True, facecolor="white", edgecolor="#CBD5E1", framealpha=0.95)
+    style_ax(axes[0], grid_axis="both")
 
     metrics_cmp = [
         ("Chứa tròn", lambda k: 100 * stats[k]["has_circle"] / stats[k]["n"]),
@@ -421,23 +486,26 @@ def render_charts(rows_by_ds: dict, radii_by_ds: dict, stats: dict) -> None:
         ("Loại ≥16", lambda k: 100 * stats[k]["many_types"] / stats[k]["n"]),
         ("U > 30", lambda k: 100 * stats[k]["hi_u"] / stats[k]["n"]),
     ]
-    xm = np.arange(len(metrics_cmp)); w = 0.26
+    xm = np.arange(len(metrics_cmp)); w = 0.25
     v_btc = [fn("BTC-Base-1000") for _, fn in metrics_cmp]
     v_syn = [fn("NestBench-Syn") for _, fn in metrics_cmp]
     v_bnd = [fn("BoundStress-1000") for _, fn in metrics_cmp]
-    axes[1].bar(xm - w, v_btc, width=w, color="#64748B", label="BTC-Base-1000")
-    axes[1].bar(xm, v_syn, width=w, color="#4338CA", label="NestBench-Syn (3.100)")
-    axes[1].bar(xm + w, v_bnd, width=w, color="#0284C7", label="BoundStress-1000")
+    axes[1].bar(xm - w, v_btc, width=w, color=NPG_GRAY, edgecolor="#333333", lw=0.45, label="BTC-Base-1000")
+    axes[1].bar(xm, v_syn, width=w, color=NPG_BLUE, edgecolor="#1F2937", lw=0.45, label="NestBench-Syn (3.100)")
+    axes[1].bar(xm + w, v_bnd, width=w, color=NPG_TEAL, edgecolor="#1F2937", lw=0.45, label="BoundStress-1000")
     for i in range(len(metrics_cmp)):
-        axes[1].text(xm[i] - w, v_btc[i] + 1.5, f"{v_btc[i]:.0f}%", ha="center", fontsize=7.5, color="#334155")
-        axes[1].text(xm[i], v_syn[i] + 1.5, f"{v_syn[i]:.0f}%", ha="center", fontsize=7.5, color="#312E81", fontweight="bold")
-        axes[1].text(xm[i] + w, v_bnd[i] + 1.5, f"{v_bnd[i]:.0f}%", ha="center", fontsize=7.5, color="#0369A1", fontweight="bold")
+        axes[1].text(xm[i] - w, v_btc[i] + 1.4, f"{v_btc[i]:.0f}%", ha="center", va="bottom", fontsize=7.6, color="#111111")
+        axes[1].text(xm[i], v_syn[i] + 1.4, f"{v_syn[i]:.0f}%", ha="center", va="bottom", fontsize=7.6, color="#111111", fontweight="bold")
+        axes[1].text(xm[i] + w, v_bnd[i] + 1.4, f"{v_bnd[i]:.0f}%", ha="center", va="bottom", fontsize=7.6, color="#111111", fontweight="bold")
     axes[1].set_xticks(xm); axes[1].set_xticklabels([m[0] for m in metrics_cmp], fontsize=8.8)
-    axes[1].set_ylim(0, 105); axes[1].set_ylabel("Tỷ lệ bộ test (%)")
-    axes[1].set_title("Tính bổ trợ hai chiều: NestBench-Syn & BoundStress-1000", fontweight="bold", fontsize=10.3)
-    axes[1].grid(axis="y", alpha=0.5); axes[1].set_axisbelow(True); axes[1].legend(loc="upper right", fontsize=8.2)
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / "fig_4_complementarity.png", dpi=200, bbox_inches="tight", facecolor="white")
+    axes[1].set_ylim(0, 108); axes[1].set_yticks([0, 20, 40, 60, 80, 100])
+    axes[1].set_ylabel("Tỷ lệ bộ test (%)", fontsize=9.0)
+    axes[1].set_title("(b) So sánh độ phủ giữa hai bộ mở rộng và tập gốc", fontweight="bold", fontsize=10.0, loc="left", pad=8)
+    axes[1].legend(loc="upper right", fontsize=8.1, frameon=False)
+    style_ax(axes[1], grid_axis=None)
+
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(FIG_DIR / "fig_4_complementarity.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

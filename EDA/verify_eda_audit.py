@@ -23,10 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = Path(__file__).resolve().parent
 
 DATASETS = [
-    ("Syn-Morph-1000", ROOT / "NestBench-4100" / "Syn-Morph-1000", "morph_*.json"),
-    ("Syn-Adv-2000", ROOT / "NestBench-4100" / "Syn-Adv-2000", "adv_*.json"),
-    ("Syn-Disk-100", ROOT / "NestBench-4100" / "Syn-Disk-100", "disk_*.json"),
-    ("BoundStress-1000", ROOT / "NestBench-4100" / "BoundStress-1000" / "train", "*.json"),
+    ("Syn-Morph-1000", ROOT / "NestBench-4100" / "Syn-Morph-1000", "*.json"),
+    ("Syn-Adv-2000", ROOT / "NestBench-4100" / "Syn-Adv-2000", "*.json"),
+    ("Syn-Disk-100", ROOT / "NestBench-4100" / "Syn-Disk-100", "*.json"),
+    ("BoundStress-1000", ROOT / "NestBench-4100" / "BoundStress-1000", "*.json"),
     ("BTC-Base-1000", ROOT / "TRAIN" / "train", "set_*.json"),
 ]
 
@@ -82,7 +82,7 @@ def audit() -> int:
     total_scanned = 0
 
     for ds_name, folder, pat in DATASETS:
-        files = sorted(p for p in folder.glob(pat) if p.name.lower() != "manifest.json")
+        files = sorted(p for p in folder.rglob(pat) if p.name.lower() != "manifest.json")
         total_scanned += len(files)
         ds_hashes = set()
         ds_dup = le40 = v3_256 = valid_geom = int_r = tot_r = 0
@@ -243,7 +243,7 @@ def audit() -> int:
         if mp.is_file():
             mf = json.loads(mp.read_text(encoding="utf-8-sig"))
             mf_files = {x["file"] for x in mf.get("tests", [])}
-            disk_files = {p.name for p in folder.glob("*.json") if p.name.lower() != "manifest.json"}
+            disk_files = {p.relative_to(folder).as_posix() for p in folder.rglob("*.json") if p.name.lower() != "manifest.json"}
             diff_files = len(mf_files ^ disk_files)
             check(f"{ds_name}.manifest_sync", diff_files == 0,
                   f"manifest={len(mf_files)} disk={len(disk_files)} sym_diff={diff_files}")

@@ -14,32 +14,27 @@ import time
 import verify
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE_V8 = ROOT / 'demo_ver_7/benchmark_results/train_1000_benchmark.csv'
-BASELINE_V8_BY_SUITE = {
-    'train': ROOT / 'demo_ver_7/benchmark_results/train_1000_benchmark.csv',
-    'btc_base': ROOT / 'demo_ver_7/benchmark_results/train_1000_benchmark.csv',
-    'bound_stress': ROOT / 'demo_ver_7/benchmark_results/vinhtg_1000/vinhtg_1000_benchmark.csv',
-    'vinhtg': ROOT / 'demo_ver_7/benchmark_results/vinhtg_1000/vinhtg_1000_benchmark.csv',
-}
+BASELINE_V8 = None
+BASELINE_V8_BY_SUITE = {}
 N_SHARDS = 20
 
 SUITES = {
     'train': (ROOT / 'TRAIN' / 'train', 'set_*.json'),
     'btc_base': (ROOT / 'TRAIN' / 'train', 'set_*.json'),
-    'bound_stress': (ROOT / 'NestBench-4100' / 'BoundStress-1000' / 'train', '*.json'),
-    'syn_morph': (ROOT / 'NestBench-4100' / 'Syn-Morph-1000', 'morph_*.json'),
-    'syn_adv': (ROOT / 'NestBench-4100' / 'Syn-Adv-2000', 'adv_*.json'),
-    'syn_disk': (ROOT / 'NestBench-4100' / 'Syn-Disk-100', 'disk_*.json'),
-    # Backward-compatible aliases
-    'vinhtg': (ROOT / 'NestBench-4100' / 'BoundStress-1000' / 'train', '*.json'),
-    'gen_test': (ROOT / 'NestBench-4100' / 'Syn-Morph-1000', 'morph_*.json'),
-    'gen_circle': (ROOT / 'NestBench-4100' / 'Syn-Disk-100', 'disk_*.json'),
+    'bound_stress': (ROOT / 'NestBench-4100' / 'BoundStress-1000', '*.json'),
+    'syn_morph': (ROOT / 'NestBench-4100' / 'Syn-Morph-1000', '*.json'),
+    'syn_adv': (ROOT / 'NestBench-4100' / 'Syn-Adv-2000', '*.json'),
+    'syn_disk': (ROOT / 'NestBench-4100' / 'Syn-Disk-100', '*.json'),
+    'nestbench_all': (ROOT / 'NestBench-4100', '*.json'),
 }
 
 
 def inputs(suite='train'):
     folder, pattern = SUITES[suite]
-    files = sorted(p for p in folder.glob(pattern) if p.name.lower() != 'manifest.json')
+    files = sorted(
+        (p for p in folder.rglob(pattern) if p.name.lower() != 'manifest.json'),
+        key=lambda p: p.name,
+    )
     if suite == 'train':
         if [p.name for p in files] != [f'set_{i:06d}.json' for i in range(1000)]:
             raise ValueError('Expected exactly set_000000 through set_000999')

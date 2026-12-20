@@ -52,7 +52,7 @@ jobs:
           sparse-checkout: |
             nest9
             TRAIN/train
-            NestBench-4100/BoundStress-1000/train
+            NestBench-4100/BoundStress-1000
             NestBench-4100/Syn-Morph-1000
             NestBench-4100/Syn-Adv-2000
             NestBench-4100/Syn-Disk-100
@@ -102,11 +102,10 @@ jobs:
           sparse-checkout: |
             nest9
             TRAIN/train
-            NestBench-4100/BoundStress-1000/train
+            NestBench-4100/BoundStress-1000
             NestBench-4100/Syn-Morph-1000
             NestBench-4100/Syn-Adv-2000
             NestBench-4100/Syn-Disk-100
-            demo_ver_7/benchmark_results
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

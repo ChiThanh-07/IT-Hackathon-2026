@@ -1,5 +1,5 @@
-name: Nest9.6 - Benchmark 1000 BoundStress / VinhTg Tests (20 x 50 Parallel)
-run-name: Nest9.6 · BoundStress-1000 (VinhTg) · 20 runners · ${{ inputs.seconds || '110' }}s
+name: Nest9.6 - Benchmark 1000 BoundStress-1000 Tests (20 x 50 Parallel)
+run-name: Nest9.6 · BoundStress-1000 · 20 runners · ${{ inputs.seconds || '110' }}s
 
 on:
   workflow_dispatch:
@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             nest9
-            NestBench-4100/BoundStress-1000/train
+            NestBench-4100/BoundStress-1000
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -87,8 +87,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             nest9
-            NestBench-4100/BoundStress-1000/train
-            demo_ver_7/benchmark_results/vinhtg_1000
+            NestBench-4100/BoundStress-1000
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

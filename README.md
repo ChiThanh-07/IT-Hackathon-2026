@@ -1,59 +1,48 @@
-# IT Hackathon 2026 — Tối ưu hóa Xếp hình Bất quy tắc 2D (2D Irregular Nesting)
+# IT Hackathon 2026 — Hệ sinh thái Kiểm thử `NestBench-4100` & Bộ giải Xếp rập 2D (`nest9`)
 
-Kho lưu trữ hoàn chỉnh mã nguồn mô hình mới nhất (`demo_ver_7`), tập dữ liệu huấn luyện/kiểm thử (`TRAIN/`), tài liệu LaTeX/PDF (`docs/`), báo cáo nghiên cứu khoa học (`RESEARCH.md`) và giao diện Web Demo cho bài toán **tối ưu cắt vải bất quy tắc 2D** (tối đa hóa số bộ hoàn chỉnh $n$ và tối thiểu hóa phần vải thừa $WA$ trên tấm vải cố định $L \times W$ trong giới hạn $\le 120\text{ s}$).
-
----
-
-## 1. Cấu trúc Thư mục Dự án
-
-| Thư mục / Tệp | Nội dung chính |
-|---|---|
-| **[`demo_ver_7/`](demo_ver_7/)** | **Gói mô hình mới nhất độc lập hoàn toàn (`v8`: `solver_v8.py` + `nest8.cpp`)** — gồm bộ tối ưu đa ngành 4 luồng, lõi C++17 `nest8.cpp`, Web Demo (`server.py`, `demo.html`, `demo.js`, `engine.js`), Checker `verify.py`, `conv.py`, `benchmark_120s.py`, `requirements.txt` và tài liệu LaTeX `thuat_toan_v8.tex` |
-| **[`bench.py`](bench.py)** & **[`README_BENCH.md`](README_BENCH.md)** | Bộ công cụ & hướng dẫn chạy **Benchmark chuẩn thi (`<= 120s`, khóa trần cứng `<= 115s`)** dùng `demo_ver_7` (`--engine v8\|nest8`), tính **TB số bộ**, **TB thời gian chạy**, **TB % che phủ**, **TB WA** trên 1.000 test `TRAIN/train/` và 211 test tự sinh |
-| **[`TRAIN/`](TRAIN/)** | **Toàn bộ tập dữ liệu kiểm thử** gom về 1 thư mục duy nhất gồm:<br>• `TRAIN/train/` (`1.000` đề chuẩn)<br>• `TRAIN/Test_100/` (`200` đề mở rộng hình tròn, sao, đa giác 3–256 đỉnh)<br>• `TRAIN/stress_tests/` (`11` bài kiểm tra áp lực cực khó) |
-| **[`docs/`](docs/)** | Tài liệu LaTeX & PDF mới nhất: `bao_cao_thuat_toan_day_du.tex`, `IT_Hackathon_2026_Thuat_Toan.pdf`, `algorithm_overleaf.tex`, `algorithm_comparison.tex` |
-| **[`IMPROVEMENT_LOG.md`](IMPROVEMENT_LOG.md)** | Giải pháp cải thiện mô hình và giao diện demo qua từng vòng cải tiến |
-| **[`RESEARCH.md`](RESEARCH.md)** | Tổng hợp các lớp kỹ thuật kết hợp & 21 bài báo khoa học tham khảo đa lĩnh vực |
+Kho lưu trữ chính thức phục vụ nghiên cứu, kiểm định dữ liệu khám phá (**EDA**) và đánh giá hiệu năng thuật toán cho bài toán **Tối ưu hóa Xếp hình Bất quy tắc 2D** (*IT Hackathon 2026* — khổ vải chuẩn `6.000 × 1.500 mm`, khe cắt tối thiểu `1 mm`, giới hạn thực thi `<= 120s/ca`).
 
 ---
 
-## 2. Kiến trúc Mô hình Mới nhất (`demo_ver_7`)
+## 1. Cấu trúc Repository
 
-`demo_ver_7` là gói độc lập hoàn chỉnh kết hợp 5 trụ cột đa ngành, chạy hết công suất tới sát biên an toàn **`<= 115s`** (chỉ dừng sớm khi chạm đúng cận trên toán học `n == U`):
-1. **Geometric Feature Classifier + MRR Grain-Line Alignment:** phân loại đề `< 5 ms` (`GARMENT_ORTH`, `MIXED_CIRCLES`, `HIGH_POLY_CURVED`), xoay căn chỉnh cạnh dài nhất theo sớ vải `0°/180°` và bỏ qua nhánh MRR trùng lặp khi độ lệch `< 1,5°`.
-2. **2D FFT Raster No-Fit Polygon (`fftconvolve`):** tính tổng Minkowski rời rạc trên lưới thô & mịn (`base_step`, `fine_step`), tìm kiếm nhị phân `1..U` theo 4 hướng (`horiz`, `orth4`, `mrrH`, `transposed`).
-3. **C++17 `nest8.cpp` (4 luồng song song, tự biên dịch tự động):** 64-bit Bitboard Rasterizer + Online UCB1 Multi-Armed Bandit + Direct $O(1)$ Host–Guest Cavity Fill + ILSQN `continuousSep` + GLS; tự kích hoạt cho bài phức tạp/lõm (`< 68% U`) hoặc bài lưới gần chữ nhật (`axis_ratio >= 0,85`, đạt `20/20` bộ `97,34%` trên `stress_00` trong `2,3s`).
-4. **Periodic Strip Tiling (`m = 2, 3`) + Hybrid Tile-and-Tail:** giải khối con trên `L/m` nhanh gấp `m²` lần rồi lát lặp `m×` + lấp thêm bộ dư vào đuôi vải (tự bỏ qua khi `m*k` vượt trần mật độ `83%`).
-5. **High-Throughput Multi-Worker Strip Packing (`spyrrow`, `4` luồng, khe chặt `1.006 mm` / `1.010 mm` khi có hình tròn, `16-gon` nhanh cho tròn nhỏ & `32-gon` cho tròn lớn):** kiểm duyệt 100% bằng `demo_ver_7/verify.py` (`0` lỗi Checker).
-
----
-
-## 3. Kết quả Kiểm chứng Thực nghiệm (`demo_ver_7/verify.py`, `0` lỗi Checker)
-
-| Tập kiểm thử | Tổng bộ ($\sum n$) | % che phủ TB | Thời gian TB (Max) | Hợp lệ & `<= 120s` |
-|---|---:|---:|---:|---:|
-| **Toàn bộ 1.000 test `TRAIN/train/` (chuẩn thi `120s/set`, 20 máy GitHub Actions)** | **`18.272`** (**`18,272`** bộ/bài) | **`78,944%`** (trung vị `79,174%`, max **`87,932%`**) | **`105,15s`** (max **`108,04s`**) | **`1.000 / 1.000`** (`100%`) |
-| **`stress_00_easy_90pct.json` (`U = 20`)** | **`20 / 20`** | **`97,34%`** | **`1,43s`** | **`1 / 1`** |
-| **`set_000052.json` (`25s`)** | **`13 / 16`** | **`78,93%`** | **`11,01s`** (đạt `13`) | **`1 / 1`** |
-
-*(Xem bảng phân bố chi tiết & dữ liệu 1.000 dòng tại [`README_BENCH.md`](README_BENCH.md) và [`demo_ver_7/benchmark_results/train_1000_benchmark.csv`](demo_ver_7/benchmark_results/train_1000_benchmark.csv).)*
+| Thư mục / Tệp | Mô tả |
+| :--- | :--- |
+| **[`README_BENCH_NESTBENCH.md`](README_BENCH_NESTBENCH.md)** | **Tài liệu hướng dẫn chính thức về hệ sinh thái `NestBench-4100`**: cấu trúc phân tầng `4.100` ca, bảng đổi tên chuẩn hóa các nhóm `Syn-Adv-2000` & `10` nhóm `lt_*` của `BoundStress-1000`, kết quả EDA và hướng dẫn chạy benchmark. |
+| **[`README_BENCH_NEST9.md`](README_BENCH_NEST9.md)** | Kết quả benchmark chính thức của bộ giải **`nest9` (Nest9.6)** trên toàn bộ `1.000` ca gốc `BTC-Base-1000` (**`80,506%`** che phủ trung bình, **`18.670`** bộ, **`1.000/1.000`** hợp lệ & đúng hạn). |
+| **[`NestBench-4100/`](NestBench-4100/README.md)** | Hệ sinh thái `4.100` ca kiểm thử mở rộng tuân thủ `100%` luật thi và `0` bản trùng lặp `SHA-256`, chia thành `4` phân tập với đầy đủ thư mục con theo từng nhóm hình học. |
+| **[`TRAIN/train/`](TRAIN/train/)** | Tập huấn luyện gốc của Ban Tổ Chức **`BTC-Base-1000`** (`set_000000.json` → `set_000999.json`, `1.000` ca). |
+| **[`EDA/`](EDA/README.md)** | Pipeline phân tích khám phá (`run_eda.py`), kiểm định độc lập `94/94` chỉ tiêu (`verify_eda_audit.py`), bảng dữ liệu thô `5.100` ca (`eda_raw_5100.csv`) và bộ `6` biểu đồ chất lượng cao (`EDA/figures/`). |
+| **[`nest9/`](nest9/README.md)** | Mã nguồn bộ giải C++17 / Python (`solver.py`, `build.py`, `verify.py`, `benchmark.py`) và dữ liệu kết quả chạy chính thức `1.000` ca (`nest9/benchmark_results/`). |
+| **[`.github/workflows/`](.github/workflows/)** | Quy trình GitHub Actions chạy benchmark song song `20` máy ảo `ubuntu-latest` cho `BTC-Base-1000` và các phân tập `NestBench-4100`. |
 
 ---
 
-## 4. Hướng dẫn Chạy Nhanh (`demo_ver_7`)
+## 2. Tổng quan nhanh Hệ sinh thái Dữ liệu (`N = 5.100` ca)
+
+| Bộ dữ liệu | Đường dẫn | Số ca | Cấu trúc phân nhóm | Vai trò đánh giá |
+| :--- | :--- | :---: | :--- | :--- |
+| **`BTC-Base-1000`** | `TRAIN/train/` | `1.000` | `1` tập gốc (`set_000000`..`000999`) | Tập chuẩn của BTC (`100%` đa giác cơ bản, `0%` hình tròn / lõm sâu / xoay chéo) |
+| **`Syn-Morph-1000`** | `NestBench-4100/Syn-Morph-1000/` | `1.000` | `8` nhóm hình thái × `125` ca | Đa dạng biên cong, hốc lõm Host–Guest, xoay chéo, hỗn hợp đa giác–hình tròn (`60,4%`) |
+| **`Syn-Adv-2000`** | `NestBench-4100/Syn-Adv-2000/` | `2.000` | `8` nhóm đối kháng × `250` ca | Kiểm thử điểm yếu phổ biến: xoay góc phi trực giao, hốc hẹp, răng cưa, mật độ cao |
+| **`Syn-Disk-100`** | `NestBench-4100/Syn-Disk-100/` | `100` | `5` nhóm hình tròn × `20` ca | Thuần hình tròn bán kính nguyên `R ∈ [8; 375] mm` (xếp tổ ong, lấp khe, số lượng lớn) |
+| **`BoundStress-1000`** | `NestBench-4100/BoundStress-1000/` | `1.000` | `10` nhóm `lt_*` × `100` ca | Biên cực trị luật thi: `256` đỉnh, `30` loại mảnh, `U ≤ 280`, khe `1 mm`, cấm lật gương |
+
+---
+
+## 3. Khởi chạy nhanh
 
 ```bash
-# Cài thư viện Python
-pip install -r demo_ver_7/requirements.txt
+# 1. Kiểm định độc lập toàn bộ 5.100 ca (100% luật thi, 0 trùng SHA-256, 94/94 chỉ tiêu)
+python EDA/verify_eda_audit.py
 
-# Chạy Giao diện Web Demo (mặc định cổng 8768, tự biên dịch nest8 nếu chưa có)
-python demo_ver_7/server.py --port 8768
+# 2. Tái tạo toàn bộ bảng thống kê & biểu đồ EDA
+python EDA/run_eda.py
 
-# Giải 1 đề qua CLI chuẩn thi (<= 115s) và kiểm tra Checker
-python demo_ver_7/solver_v8.py TRAIN/train/set_000000.json result_v8.json --seconds 110
-python demo_ver_7/verify.py TRAIN/train/set_000000.json result_v8.json
-
-# Chạy Benchmark chuẩn thi trên 1.000 test TRAIN/train/ và 211 test tự sinh
-python bench.py --suite train --seconds 110 --workers 2
-python bench.py --suite generated --seconds 110 --workers 2
+# 3. Biên dịch lõi C++17 của bộ giải và chạy thử 1 ca
+python nest9/build.py
+python nest9/solver.py TRAIN/train/set_000295.json out_0295.json --seconds 110 --seed 1
+python nest9/verify.py TRAIN/train/set_000295.json out_0295.json
 ```
+
+Xem hướng dẫn chi tiết từng phân tập kiểm thử và cách chạy benchmark đa bộ tại **[`README_BENCH_NESTBENCH.md`](README_BENCH_NESTBENCH.md)**.
