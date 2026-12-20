@@ -1,11 +1,11 @@
-"""Independent EDA Verification & Audit Tool (EDA/verify_eda_audit.py).
+"""Independent EDA Verification & Audit Tool (NestBench-4100/EDA/verify_eda_audit.py).
 
 Re-reads ALL 5,100 raw JSON files directly from disk (NestBench-4100 + BTC-Base-1000),
 recomputes every geometric metric from scratch without relying on cached summaries,
-cross-checks all 94 claimed statistics, and exports EDA/EDA_Audit_Log.txt.
+cross-checks all 94 claimed statistics, and exports NestBench-4100/EDA/EDA_Audit_Log.txt.
 
 Usage:
-    python EDA/verify_eda_audit.py
+    python NestBench-4100/NestBench-4100/EDA/verify_eda_audit.py
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 from shapely.geometry import Polygon
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent
 
 DATASETS = [

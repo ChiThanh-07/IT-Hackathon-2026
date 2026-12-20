@@ -32,7 +32,11 @@ SUITES = {
 def inputs(suite='train'):
     folder, pattern = SUITES[suite]
     files = sorted(
-        (p for p in folder.rglob(pattern) if p.name.lower() != 'manifest.json'),
+        (
+            p for p in folder.rglob(pattern)
+            if p.name.lower() != 'manifest.json'
+            and 'EDA' not in p.relative_to(ROOT).parts
+        ),
         key=lambda p: p.name,
     )
     if suite == 'train':

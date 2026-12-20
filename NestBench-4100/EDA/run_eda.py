@@ -7,7 +7,7 @@ Steps executed end-to-end from raw JSON files on disk:
   4. Standardized 200-DPI chart rendering into EDA/figures/ + CSV/JSON summary export.
 
 Usage:
-    python EDA/run_eda.py
+    python NestBench-4100/EDA/run_eda.py
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from shapely.geometry import Polygon
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 EDA_DIR = Path(__file__).resolve().parent
 FIG_DIR = EDA_DIR / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)

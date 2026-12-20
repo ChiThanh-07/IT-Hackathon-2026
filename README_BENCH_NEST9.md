@@ -59,4 +59,4 @@ Tài liệu này tổng hợp kết quả benchmark chính thức trên trọn b
 
 ## 4. Hướng dẫn chạy Benchmark mở rộng trên `NestBench-4100`
 
-Xem chi tiết cấu trúc `4.100` ca kiểm thử và lệnh chạy từng phân tập (`syn_morph`, `syn_adv`, `syn_disk`, `bound_stress`) tại **[`README_BENCH_NESTBENCH.md`](README_BENCH_NESTBENCH.md)**.
+Xem chi tiết cấu trúc `4.100` ca kiểm thử và lệnh chạy từng phân tập (`syn_morph`, `syn_adv`, `syn_disk`, `bound_stress`) tại **[`NestBench-4100/README_BENCH_NESTBENCH.md`](NestBench-4100/README_BENCH_NESTBENCH.md)**.

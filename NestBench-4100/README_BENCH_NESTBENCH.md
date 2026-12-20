@@ -122,10 +122,10 @@ pip install matplotlib numpy shapely
 
 ```bash
 # Kiểm định toàn bộ 5.100 tệp JSON trực tiếp từ ổ cứng (kỳ vọng: 94/94 PASS)
-python EDA/verify_eda_audit.py
+python NestBench-4100/EDA/verify_eda_audit.py
 
 # Tái xuất CSV/JSON thống kê và 4 biểu đồ phân tích lõi trong EDA/figures/
-python EDA/run_eda.py
+python NestBench-4100/EDA/run_eda.py
 ```
 
 ### 4.3. Chạy Benchmark cục bộ với bộ giải `nest9`
@@ -147,7 +147,7 @@ python nest9/benchmark.py --shard 0 --suite syn_adv --seconds 110 --seed 1
 ### 4.4. Chạy Benchmark song song `20` máy ảo trên GitHub Actions
 
 Repository cấu hình sẵn 2 workflow chạy song song **20 runners `ubuntu-latest`**:
-1. **[`.github/workflows/nest9_train.yml`](.github/workflows/nest9_train.yml)** — Chọn một trong các bộ `train`, `syn_morph`, `syn_adv`, `syn_disk`, `bound_stress`, đặt `seconds = 110` và bấm **Run workflow**.
-2. **[`.github/workflows/nest9_boundstress_1000.yml`](.github/workflows/nest9_boundstress_1000.yml)** — Chạy trọn bộ `1.000` ca `BoundStress-1000`, tự động tổng hợp bảng phân rã theo **10 nhóm `lt_*`** vào Job Summary và lưu artifact kết quả CSV/JSON.
+1. **[`.github/workflows/nest9_train.yml`](../.github/workflows/nest9_train.yml)** — Chọn một trong các bộ `train`, `syn_morph`, `syn_adv`, `syn_disk`, `bound_stress`, đặt `seconds = 110` và bấm **Run workflow**.
+2. **[`.github/workflows/nest9_boundstress_1000.yml`](../.github/workflows/nest9_boundstress_1000.yml)** — Chạy trọn bộ `1.000` ca `BoundStress-1000`, tự động tổng hợp bảng phân rã theo **10 nhóm `lt_*`** vào Job Summary và lưu artifact kết quả CSV/JSON.
 
 > **Nguyên tắc báo cáo kết quả:** Do quy mô các phân tập khác nhau (từ `100` ca ở `Syn-Disk-100` tới `2.000` ca ở `Syn-Adv-2000`), mọi đánh giá hiệu năng cần báo cáo tách riêng từng phân tập và từng nhóm hình học thay vì chỉ gộp một con số trung bình duy nhất.
