@@ -10,8 +10,6 @@ import sys
 
 THIS_DIR = Path(__file__).resolve().parent
 REPO_ROOT = THIS_DIR.parent
-sys.path.insert(0, str(THIS_DIR))
-import bolt300  # noqa: E402
 
 N_SHARDS = 20
 
@@ -25,6 +23,8 @@ def get_btc_files(limit: int | None = None) -> list[Path]:
 
 
 def run_shard(shard: int, seconds: float, seed: int, workers: int, limit: int | None) -> None:
+    sys.path.insert(0, str(THIS_DIR))
+    import bolt300
     files = get_btc_files(limit)[shard::N_SHARDS]
     out_dir = Path("results")
     lay_dir = out_dir / f"layouts_shard_{shard:02d}"
