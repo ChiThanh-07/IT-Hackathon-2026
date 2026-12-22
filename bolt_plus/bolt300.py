@@ -288,8 +288,9 @@ def run_parallel_lns_push(
         wave += 1
         target_n = best_n + 1
         rem = deadline - time.monotonic()
-        # Fit 2 crisp waves into ~40s (each wave ~18-20s, leaving 2s safety margin!)
-        t_wave = min(22.0, max(8.0, rem - 2.5))
+        # In 300s mode (rem > 70s), give each Basin-Hopping LNS wave 45-48s of deep search;
+        # in short headroom (<=120s mode), use 18-24s waves.
+        t_wave = min(48.0, max(24.0, rem * 0.34)) if rem > 70.0 else min(24.0, max(8.0, rem - 2.5))
 
         tasks = []
         if target_n not in near_miss:

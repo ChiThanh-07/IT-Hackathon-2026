@@ -1,0 +1,107 @@
+name: BOLT-300 (5 min) - Benchmark 1000 BTC Tests (<=300s, 20 Parallel Runners)
+run-name: BOLT-300 (5m) · BTC-Base-1000 · 20 runners · ${{ inputs.seconds || '290' }}s
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Giới hạn thời gian mỗi ca (giây, mặc định 290s để an toàn <= 300s / 5 phút)"
+        type: string
+        default: "290"
+      seed:
+        description: "Seed ngẫu nhiên"
+        type: string
+        default: "42"
+      limit:
+        description: "Giới hạn tổng số ca (để trống = chạy đủ 1.000 ca BTC = 20 máy × 50 ca ~ 4 giờ)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bolt300-5min-btc1000
+  cancel-in-progress: false
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  bench:
+    name: Shard ${{ matrix.group }} / 20 · BOLT-300 (5m)
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        group: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bolt_plus
+            hybrid_v1
+            TRAIN/train
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies & prepare hybrid_v1 spyrrow runtime
+        run: |
+          python -m pip install -r hybrid_v1/requirements.lock.txt threadpoolctl==3.6.0
+          chmod +x hybrid_v1/frozen/solver/parity_i1/bin/sparrow_i1
+          mkdir -p hybrid_v1/frozen/patched
+          python -m pip install --no-deps --target hybrid_v1/frozen/patched hybrid_v1/frozen/spyrrow-0.10.0-cp312-cp312-manylinux_2_34_x86_64.whl
+      - name: Run BOLT-300 (5m) shard ${{ matrix.group }}
+        run: |
+          EXTRA=""
+          if [ -n "${{ inputs.limit }}" ]; then EXTRA="--limit ${{ inputs.limit }}"; fi
+          python bolt_plus/benchmark.py \
+            --shard ${{ matrix.group }} \
+            --seconds "${{ inputs.seconds || '290' }}" \
+            --seed "${{ inputs.seed || '42' }}" \
+            --workers 3 $EXTRA
+      - name: Upload shard CSV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bolt300-5min-shard-${{ matrix.group }}
+          path: results/shard_*.csv
+          if-no-files-found: error
+          retention-days: 30
+
+  summary:
+    name: Gộp 20 máy & Xuất bảng kết quả BOLT-300 (5m)
+    runs-on: ubuntu-latest
+    needs: bench
+    if: always() && !cancelled()
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            bolt_plus
+            hybrid_v1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bolt300-5min-shard-*
+          merge-multiple: true
+          path: shards
+      - run: python bolt_plus/benchmark.py --merge shards
+      - if: always() && hashFiles('final_results/summary.md') != ''
+        run: cat final_results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bolt300-5min-btc1000-final
+          path: final_results/
+          retention-days: 90
+          if-no-files-found: error
