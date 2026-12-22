@@ -385,10 +385,16 @@ def solve_bolt300(
     with tempfile.TemporaryDirectory(prefix="bolt120_", ignore_cleanup_errors=True) as tmp_str:
         tmp_root = Path(tmp_str)
 
-        # --- PHASE 1 (0 .. ~66% of budget, e.g. 0..76s): 3-Way Parallel Race ---
-        # Arm 1A (seed=42) + Arm 1B (seed=137) + Arm 1C (hv_tile on Linux running to deadline-3s)
-        p1_budget = hard_cap * 0.66
-        p1_deadline = t0 + p1_budget + 2.0
+        # --- PHASE 1: Full-Budget 3-Way Parallel Race (ZERO time cut from parity_i1!) ---
+        # - If budget <= 150s (<=120s contest mode): give ALL 3 arms (parity seed 42, parity seed 137, hv_tile)
+        #   the FULL budget (~111s), and run Basin-Hopping LNS opportunistically ONLY in free leftover time
+        #   whenever parity_i1 finishes early (rem >= 20s) -> ZERO regression vs hybrid_v1!
+        # - If budget > 150s (<=300s enterprise mode): Phase 1 = 115s, Phase 2 = full multi-wave Basin-Hopping LNS.
+        if hard_cap <= 150.0:
+            p1_budget = hard_cap - 3.5
+        else:
+            p1_budget = min(125.0, hard_cap * 0.45)
+        p1_deadline = t0 + p1_budget + 1.5
         out_p1a = tmp_root / "p1_seedA.json"
         out_p1b = tmp_root / "p1_seedB.json"
         tile_out = tmp_root / "p1_tile.json"
@@ -398,7 +404,7 @@ def solve_bolt300(
             tile_env = dict(os.environ, PYTHONPATH=str(FROZEN_DIR / "patched"))
             tile_proc = subprocess.Popen(
                 [sys.executable, "-B", str(FROZEN_DIR / "hv_tile.py"),
-                 str(input_path), str(tile_out), str(deadline - 3.5)],
+                 str(input_path), str(tile_out), str(deadline - 3.0)],
                 cwd=str(FROZEN_DIR), env=tile_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
 
@@ -407,18 +413,17 @@ def solve_bolt300(
         with ThreadPoolExecutor(max_workers=2) as ex:
             fa = ex.submit(
                 run_parity_i1_fast, input_path, out_p1a, tmp_root / "wd_p1a",
-                p1_budget, p1_deadline, seed, w_a, 0.08,
+                p1_budget, p1_deadline, seed, w_a, 0.06,
             )
             fb = ex.submit(
                 run_parity_i1_fast, input_path, out_p1b, tmp_root / "wd_p1b",
-                p1_budget, p1_deadline, seed + 95, w_b, 0.10,
+                p1_budget, p1_deadline, seed + 95, w_b, 0.08,
             )
-            da, na, ga = fa.result()
-            db, nb, gb = fb.result()
-            adopt(da, na, ga, "p1_parity_s1")
-            adopt(db, nb, gb, "p1_parity_s2")
+            for fut, tag in ((fa, "p1_parity_s1"), (fb, "p1_parity_s2")):
+                d_res, n_res, g_res = fut.result()
+                adopt(d_res, n_res, g_res, tag)
 
-        # Harvest intermediate hv_tile checkpoint if it already beat parity_i1!
+        # Harvest intermediate hv_tile checkpoint if it already beat parity_i1
         if tile_out.is_file():
             try:
                 tdoc = json.loads(tile_out.read_text(encoding="utf-8"))
@@ -428,9 +433,10 @@ def solve_bolt300(
             except Exception:
                 pass
 
-        # --- PHASE 2 (62% .. 98% of budget, e.g. 70..113s): 2-Arm Parallel Basin-Hopping + LNS ---
+        # --- PHASE 2: Basin-Hopping + LNS Push ---
+        # Runs in full remaining time (for <=300s mode, ~170s; for <=120s mode, whenever Phase 1 finishes early with >=18s left!)
         rem = deadline - time.monotonic()
-        if best_doc is not None and best_n < U and rem > 12.0:
+        if best_doc is not None and best_n < U and rem >= 18.0:
             dl, nl, gl, ltag = run_parallel_lns_push(
                 data, best_doc, best_n, U,
                 deadline - 2.0, tmp_root, seed, workers_per_arm=max(1, min(2, workers)),
