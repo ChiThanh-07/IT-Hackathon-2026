@@ -67,21 +67,23 @@ def merge_shards(shards_dir: Path, dest: Path) -> None:
     avg_util = statistics.mean(float(r["util_pct"]) for r in rows)
     med_util = statistics.median(float(r["util_pct"]) for r in rows)
     valid_cnt = sum(1 for r in rows if str(r["valid"]).lower() == "true")
+    w120_cnt = sum(1 for r in rows if str(r.get("within_120s", "true")).lower() == "true")
     avg_t = statistics.mean(float(r["elapsed"]) for r in rows)
     max_t = max(float(r["elapsed"]) for r in rows)
     ge85 = sum(1 for r in rows if float(r["util_pct"]) >= 85.0)
     ge83 = sum(1 for r in rows if float(r["util_pct"]) >= 83.0)
 
     md = "\n".join([
-        f"# Kết quả Benchmark BOLT-300 (`<= 300s/ca`) — `{len(rows)}` ca `BTC-Base-1000`",
+        f"# Kết quả Benchmark BOLT-120 (`<= 120s/ca`, song song đa seed + Basin-Hopping LNS) — `{len(rows)}` ca `BTC-Base-1000`",
         "",
-        "| Chỉ số | Kết quả **BOLT-300** | So với `BOLT hybrid_v1` (120s: `83,018%`, `19.236` bộ) |",
+        "| Chỉ số | Kết quả **BOLT-120** | So với `BOLT hybrid_v1` (120s: `83,018%`, `19.236` bộ) |",
         "| :--- | :---: | :---: |",
         f"| Hợp lệ (`checker` + `margin_audit`) | **`{valid_cnt} / {len(rows)}`** | — |",
+        f"| Đúng hạn luật thi (`<= 120s`) | **`{w120_cnt} / {len(rows)}`** | — |",
         f"| Tổng số bộ (`sum_n`) | **`{tot_n:,}`** / `{tot_u:,}` (`{100*tot_n/tot_u:.2f}%` trần `U`) | `{tot_n - 19236:+d}` bộ |",
         f"| Che phủ trung bình (`avg_util_pct`) | **`{avg_util:.3f}%`** (trung vị `{med_util:.3f}%`) | `{avg_util - 83.018:+.3f}%` |",
         f"| Số ca đạt `>= 85%` / `>= 83%` | **`{ge85}`** / **`{ge83}`** | — |",
-        f"| Thời gian chạy TB / Tối đa | `{avg_t:.1f}s` / `{max_t:.1f}s` | `<= 300s` |",
+        f"| Thời gian chạy TB / Tối đa | `{avg_t:.1f}s` / `{max_t:.1f}s` | `<= 120s` |",
     ]) + "\n"
     (dest / "summary.md").write_text(md, encoding="utf-8")
     print(md)
@@ -91,7 +93,7 @@ def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--shard", type=int, default=None)
     p.add_argument("--merge", type=Path, default=None)
-    p.add_argument("--seconds", type=float, default=290.0)
+    p.add_argument("--seconds", type=float, default=114.0)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--limit", type=int, default=None)

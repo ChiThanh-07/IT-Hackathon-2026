@@ -1,13 +1,13 @@
-name: BOLT-300 - Benchmark 1000 BTC Tests (<=300s, 20 Parallel Runners)
-run-name: BOLT-300 · BTC-Base-1000 · 20 runners · ${{ inputs.seconds || '290' }}s
+name: BOLT-120 - Benchmark 1000 BTC Tests (<=120s, 20 Parallel Runners)
+run-name: BOLT-120 · BTC-Base-1000 · 20 runners · ${{ inputs.seconds || '114' }}s
 
 on:
   workflow_dispatch:
     inputs:
       seconds:
-        description: "Giới hạn thời gian mỗi ca (giây, mặc định 290s để an toàn <= 300s)"
+        description: "Giới hạn thời gian mỗi ca (giây, mặc định 114s để khóa cứng <= 120s)"
         type: string
-        default: "290"
+        default: "114"
       seed:
         description: "Seed ngẫu nhiên"
         type: string
@@ -33,7 +33,7 @@ jobs:
   bench:
     name: Shard ${{ matrix.group }} / 20 · BOLT-300
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 150
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -62,7 +62,7 @@ jobs:
           if [ -n "${{ inputs.limit }}" ]; then EXTRA="--limit ${{ inputs.limit }}"; fi
           python bolt_plus/benchmark.py \
             --shard ${{ matrix.group }} \
-            --seconds "${{ inputs.seconds || '290' }}" \
+            --seconds "${{ inputs.seconds || '114' }}" \
             --seed "${{ inputs.seed || '42' }}" \
             --workers 3 $EXTRA
       - name: Upload shard CSV
