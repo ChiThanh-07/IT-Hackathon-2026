@@ -1,0 +1,201 @@
+--- a/src/optimizer/compress.rs
++++ b/src/optimizer/compress.rs
+@@ -38,6 +38,11 @@
+     // As long as the shrink step size is above the minimum, keep attempting to compress
+     while !term.kill() && let step = shrink_step_size(n_failed_attempts) && step >= config.shrink_range.1 {
+         let width = best_sol.strip_width();
++        let step=if sep.windows {
++            let goal=std::env::var("SPARROW_TARGET_WIDTH").ok().and_then(|v|v.parse::<f32>().ok()).unwrap_or(width_lower_bound);
++            if width<=goal {break;}
++            (step * if n_failed_attempts<2 {1.5} else {1.}).min((width-goal)/width)
++        }else{step};
+         let next_width = width * (1.0 - step);
+         if next_width < width_lower_bound || next_width >= width {
+             info!("[CMPR] stopping at strip width lower bound: {:.3}", width_lower_bound);
+--- a/src/optimizer/explore.rs
++++ b/src/optimizer/explore.rs
+@@ -56,6 +56,9 @@
+                 }
+             }
+             let step = std::env::var("SPARROW_SHRINK_STEP").ok().and_then(|s| s.parse::<f32>().ok()).unwrap_or(config.shrink_step);
++            let step=if sep.windows && target_width.is_some() {
++                step.min(((current_width-target_width.unwrap())/current_width*0.6).max(step*0.35))
++            } else {step};
+             let mut next_width = current_width * (1.0 - step);
+             if let Some(t) = target_width { next_width = next_width.max(t); }
+             if next_width < width_lower_bound || next_width >= current_width {
+--- a/src/optimizer/merge.rs
++++ b/src/optimizer/merge.rs
+@@ -0,0 +1,10 @@
++
++use super::separator::Separator;
++use jagua_rs::{entities::PItemKey,geometry::DTransformation};
++// Replay disjoint edits on one tracker so seam collisions are included.
++pub fn replay(s:&mut Separator, edits:Vec<Vec<(PItemKey,DTransformation)>>)->bool{
++    let bound=s.workers.iter().map(|w|w.ct.get_total_weighted_loss())
++        .fold(s.ct.get_total_weighted_loss(),|a,b|a.min(b));
++    for (k,t) in edits.into_iter().flatten(){s.move_item(k,t);}
++    s.ct.get_total_weighted_loss()<=bound
++}
+--- a/src/optimizer/mod.rs
++++ b/src/optimizer/mod.rs
+@@ -19,6 +19,8 @@
+ pub mod lbf;
+ pub mod separator;
+ mod worker;
++mod windows;
++mod merge;
+ pub mod explore;
+ pub mod compress;
+ 
+--- a/src/optimizer/separator.rs
++++ b/src/optimizer/separator.rs
+@@ -15,7 +15,7 @@
+ use rand::{Rng, RngExt, SeedableRng};
+ use rand::rngs::Xoshiro256PlusPlus;
+ use rayon::iter::IntoParallelRefMutIterator;
+-use rayon::iter::ParallelIterator;
++use rayon::iter::{ParallelIterator,IndexedParallelIterator};
+ use rayon::ThreadPool;
+ 
+ #[derive(Debug, Clone, Copy)]
+@@ -32,6 +32,8 @@
+     pub prob: SPProblem,
+     pub ct: CollisionTracker,
+     pub total_evals: usize,
++    pub window_round:usize,
++    pub windows:bool,
+     pub workers: Vec<SeparatorWorker>,
+     pub config: SeparatorConfig,
+     pub thread_pool: Option<ThreadPool>,
+@@ -60,7 +62,7 @@
+             prob,
+             rng,
+             ct,
+-            total_evals: 0,
++            total_evals: 0, window_round:0, windows:super::windows::enabled(),
+             workers,
+             config,
+             thread_pool: pool,
+@@ -159,6 +161,33 @@
+     fn move_items_multi(&mut self) -> SepStats {
+         let master_sol = self.prob.save();
+ 
++        let n=self.workers.len();
++        self.window_round+=1;
++        // Periodic full passes repair joints. Small collision sets benefit from independent restarts.
++        if self.windows && n>1 && self.window_round%3!=0 &&
++           self.prob.layout().placed_items().keys().filter(|k|self.ct.get_loss(*k)>0.).take(n).count()==n {
++            let shift=self.rng.random_range(-0.4f32..0.4);
++            let before=self.ct.clone();
++            let mut edits=vec![Vec::new();n];
++            let mut work=||->SepStats{
++                self.workers.par_iter_mut().zip(edits.par_iter_mut()).enumerate().map(|(i,(w,e))|{
++                    w.load(&master_sol,&self.ct);
++                    w.partition(i,n,shift,e)
++                }).sum()
++            };
++            let stats=match self.thread_pool.as_mut(){Some(p)=>p.install(&mut work),None=>work()};
++            if !super::merge::replay(self,edits) {
++                let best=self.workers.iter_mut().min_by_key(|w|OrderedFloat(w.ct.get_total_weighted_loss())).unwrap();
++                if best.ct.get_total_weighted_loss() < before.get_total_weighted_loss() {
++                    self.prob.restore(&best.prob.save());
++                    self.ct=best.ct.clone();
++                } else {
++                    self.prob.restore(&master_sol);
++                    self.ct=before;
++                }
++            }
++            return stats;
++        }
+         // Define the parallel execution closure
+         let mut separate_multi = || -> SepStats {
+             self.workers.par_iter_mut().map(|worker| {
+@@ -240,15 +269,31 @@
+ 
+         //shift all items right of the split position
+         let items_to_shift = self.prob.layout().placed_items().iter()
+-            .filter(|(_, pi)| pi.shape().centroid().0 > split_position)
+-            .map(|(k, pi)| (k, pi.d_transf()))
++            .filter(|(_, pi)| self.windows || pi.shape().centroid().0 > split_position)
++            .map(|(k, pi)| (k, pi.d_transf(),pi.shape().centroid().0))
+             .collect_vec();
+ 
++        let old_width=self.prob.strip_width();
++        let adaptive=self.windows && delta<0. && items_to_shift.len()>=32;
++        let count=if adaptive {self.workers.len().clamp(2,3)} else {1};
++        let phase=(split_position/old_width).clamp(0.15,0.85);
++        let seams=if adaptive {
++            let spans=self.prob.layout().placed_items().iter().map(|(_,pi)|{
++                let bb=pi.shape().bbox();
++                (bb.x_min,bb.x_max,bb.y_max-bb.y_min)
++            }).collect_vec();
++            super::windows::seams(&spans,old_width,-delta/count as f32,count,phase)
++        } else {vec![]};
+         self.prob.change_strip_width(new_width)
+             .inspect_err(|error| error!("[SEP] unexpected resize failure at width {new_width:.3}: {error:#}"))?;
+ 
+         // The tracker still describes the old container; rebuild it after all shifts.
+-        for (pik, dtransf) in items_to_shift {
++        for (pik, dtransf,x) in items_to_shift {
++            let delta=if count==1 {if x<=split_position {continue;} delta} else {
++                let cuts=seams.iter().filter(|&&edge|x>edge).count();
++                if cuts==0 {continue;}
++                delta*cuts as f32/count as f32
++            };
+             let existing_transf = dtransf.compose();
+             let new_transf = existing_transf.translate((delta, 0.0));
+             let placement = self.prob.remove_item(pik);
+--- a/src/optimizer/windows.rs
++++ b/src/optimizer/windows.rs
+@@ -0,0 +1,25 @@
++
++pub fn owner(x:f32,width:f32,count:usize,shift:f32)->usize {
++    ((x / width * count as f32 + shift).floor() as usize).min(count-1)
++}
++pub fn enabled()->bool {std::env::var_os("ULT_WINDOWS").is_some()}
++
++// Choose a seam away from large crossing contours. Each window gets one
++// cut. Keep the original phase as a candidate, including near the edges.
++pub fn seams(spans:&[(f32,f32,f32)],width:f32,delta:f32,n:usize,phase:f32)->Vec<f32>{
++    let pitch=width/n as f32;
++    (0..n).map(|i|{
++        let mut best=f32::INFINITY;
++        let mut cut=pitch*(i as f32+phase);
++        for offset in [0.0f32,-0.08,0.08,-0.18,0.18,-0.30,0.30]{
++            let x=pitch*(i as f32+(phase+offset).clamp(0.08,0.92));
++            let mut cost=offset.abs()*0.1;
++            for &(lo,hi,h) in spans {
++                let depth=(hi-x).min(x-lo)+delta;
++                if depth>0.0 {cost+=depth.min(2.0*delta+1.0)*h.sqrt();}
++            }
++            if cost<best {best=cost;cut=x;}
++        }
++        cut
++    }).collect()
++}
+--- a/src/optimizer/worker.rs
++++ b/src/optimizer/worker.rs
+@@ -31,10 +31,12 @@
+     }
+ 
+     /// Algorithm 5 from https://doi.org/10.48550/arXiv.2509.13329
+-    pub fn move_items(&mut self) -> SepStats {
++    pub fn move_items(&mut self) -> SepStats { self.partition(0,1,0.,&mut Vec::new()) }
++    pub fn partition(&mut self,id:usize,n:usize,shift:f32,changes:&mut Vec<(PItemKey,DTransformation)>)->SepStats {
+         // Collect all colliding items in a random order
+         let candidates = self.prob.layout().placed_items().keys()
+-            .filter(|pk| self.ct.get_loss(*pk) > 0.0)
++            .filter(|pk| self.ct.get_loss(*pk)>0.0 && (n==1 ||
++                super::windows::owner(self.prob.layout().placed_items()[*pk].shape().centroid().0,self.prob.strip_width(),n,shift)==id))
+             .collect_vec()
+             .tap_mut(|v| v.shuffle(&mut self.rng));
+ 
+@@ -57,6 +59,7 @@
+                 let (new_dt, _eval) = best_sample.expect("search_placement should always return a sample");
+ 
+                 // Move the item to the new position
++                if n>1 {changes.push((pk,new_dt.clone()));}
+                 self.move_item(pk, new_dt);
+                 total_moves += 1;
+                 total_evals += n_evals;

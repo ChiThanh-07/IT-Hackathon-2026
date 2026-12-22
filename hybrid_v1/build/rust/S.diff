@@ -1,0 +1,87 @@
+--- a/src/sample/search.rs
++++ b/src/sample/search.rs
+@@ -51,8 +51,18 @@
+ 
+     //Perform the container-wide sampling
+     if let Some(container_sampler) = container_sampler {
+-        for _ in 0..sample_config.n_container_samples {
+-            let dt = container_sampler.sample(rng);
++        let obstacles = l.placed_items().iter()
++            .filter(|(pk, _)| Some(*pk) != ref_pk)
++            .map(|(_, pi)| pi.shape().bbox())
++            .collect::<Vec<_>>();
++        for sample_idx in 0..sample_config.n_container_samples {
++            // Keep global exploration while allocating half of the existing
++            // budget to geometry-aware seeds before the same descent stages.
++            let dt = if sample_idx % 2 == 0 && !obstacles.is_empty() {
++                container_sampler.sample_contact(&obstacles, rng)
++            } else {
++                container_sampler.sample(rng)
++            };
+             let eval = evaluator.evaluate_sample(dt, Some(best_samples.upper_bound()));
+             best_samples.report(dt, eval);
+         }
+--- a/src/sample/uniform_sampler.rs
++++ b/src/sample/uniform_sampler.rs
+@@ -25,6 +25,7 @@
+     pub r: f32,
+     pub x_range: Range<f32>,
+     pub y_range: Range<f32>,
++    pub bbox: Rect,
+ }
+ 
+ impl UniformBBoxSampler {
+@@ -49,7 +50,7 @@
+                 let x_range = intersect_range(&cont_x_range, &sample_x_range)?;
+                 let y_range = intersect_range(&cont_y_range, &sample_y_range)?;
+ 
+-                Some(PoseEntry { reflected, r, x_range, y_range })
++                Some(PoseEntry { reflected, r, x_range, y_range, bbox: shape_bbox })
+             }).collect_vec();
+ 
+         match pose_entries.is_empty() {
+@@ -67,6 +68,44 @@
+         let y_sample = sample_axis(&entry.y_range, rng);
+ 
+         DTransformation::new(entry.r, (x_sample, y_sample)).with_reflection(entry.reflected)
++    }
++
++    /// Seed descent at contacts and at intersections of free-space boundaries.
++    /// Bounding boxes only propose poses; the normal polygon evaluator decides
++    /// their quality, including for non-convex shapes and container defects.
++    pub fn sample_contact(&self, obstacles: &[Rect], rng: &mut impl Rng) -> DTransformation {
++        let Some(anchor) = obstacles.choose(rng) else {
++            return self.sample(rng);
++        };
++        let entry = self.pose_entries.choose(rng).unwrap();
++        let b = &entry.bbox;
++        let mode = rng.random_range(0..8);
++        let (x, y) = if mode < 4 {
++            // Side contact with a corner aligned along the other axis. These
++            // seeds reach narrow channels which uniform draws rarely enter.
++            let side = rng.random_range(0..2);
++            match mode {
++                0 => (anchor.x_min - b.x_max,
++                      if side == 0 { anchor.y_min - b.y_min } else { anchor.y_max - b.y_max }),
++                1 => (anchor.x_max - b.x_min,
++                      if side == 0 { anchor.y_min - b.y_min } else { anchor.y_max - b.y_max }),
++                2 => (if side == 0 { anchor.x_min - b.x_min } else { anchor.x_max - b.x_max },
++                      anchor.y_min - b.y_max),
++                _ => (if side == 0 { anchor.x_min - b.x_min } else { anchor.x_max - b.x_max },
++                      anchor.y_max - b.y_min),
++            }
++        } else {
++            // Independently choose horizontal and vertical support obstacles:
++            // their boundary intersection describes a candidate void corner.
++            let other = obstacles.choose(rng).unwrap();
++            let x = if mode & 1 == 0 { anchor.x_min - b.x_max } else { anchor.x_max - b.x_min };
++            let y = if mode & 2 == 0 { other.y_min - b.y_max } else { other.y_max - b.y_min };
++            (x, y)
++        };
++        // Projection also creates item/container contacts near strip edges.
++        let x = x.clamp(entry.x_range.start, entry.x_range.end);
++        let y = y.clamp(entry.y_range.start, entry.y_range.end);
++        DTransformation::new(entry.r, (x, y)).with_reflection(entry.reflected)
+     }
+ }
+ 

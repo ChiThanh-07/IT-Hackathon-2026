@@ -1,0 +1,56 @@
+--- a/src/quantify/tracker.rs
++++ b/src/quantify/tracker.rs
+@@ -110,32 +110,36 @@
+     }
+ 
+ 
+-    /// Algorithm 8 from https://doi.org/10.48550/arXiv.2509.13329
++    /// Adapt guided-search weights using loss discounted by accumulated pressure.
+     pub fn update_weights(&mut self) {
+-        // Find the maximum loss across all entries
+-        let max_loss = self.pair_collisions.data.iter()
++        let tune = crate::e2e_tune::get();
++        // A heavily penalized contact should not monopolize all future updates.
++        // Raw geometric loss stays unchanged: these utilities only guide the
++        // relative growth of the weights used by every evaluator.
++        let max_utility = self.pair_collisions.data.iter()
+             .chain(self.container_collisions.iter())
+-            .map(|e| e.loss)
+-            .fold(0.0, |a, b| a.max(b));
+-
+-        // Go over all entries (pairs) and modify their weights.
++            .map(|e| e.loss / e.weight)
++            .fold(0.0_f32, f32::max)
++            .max(f32::MIN_POSITIVE);
++
+         for e in self.pair_collisions.data.iter_mut()
+             .chain(self.container_collisions.iter_mut()) {
+-            let multiplier = match e.loss == 0.0 {
+-                true => {
+-                    // No collision at the moment, slowly decay the weight back to 1.0
+-                    crate::e2e_tune::get().gls_decay
+-                },
+-                false => {
+-                    // Collision detected, increase the weight based on 'how bad' the collision is relative to the worst collision
+-                    crate::e2e_tune::get().gls_min_inc + (crate::e2e_tune::get().gls_max_inc - crate::e2e_tune::get().gls_min_inc) * (e.loss / max_loss)
+-                },
++            let multiplier = if e.loss == 0.0 {
++                tune.gls_decay
++            } else {
++                // Concave scaling increases pressure on shallow contacts that
++                // survive a descent, while utility discounting rotates attention
++                // away from contacts that have already received large weights.
++                let relative_utility = ((e.loss / e.weight) / max_utility)
++                    .clamp(0.0, 1.0)
++                    .sqrt();
++                tune.gls_min_inc
++                    + (tune.gls_max_inc - tune.gls_min_inc) * relative_utility
+             };
+             e.weight = (e.weight * multiplier).clamp(1.0, GLS_WEIGHT_MAX);
+             debug_assert!(e.weight.is_finite());
+         }
+     }
+-
+     pub fn get_pair_weight(&self, pk1: PItemKey, pk2: PItemKey) -> f32 {
+         let (idx1, idx2) = (self.pk_idx_map[pk1], self.pk_idx_map[pk2]);
+         self.pair_collisions[(idx1, idx2)].weight

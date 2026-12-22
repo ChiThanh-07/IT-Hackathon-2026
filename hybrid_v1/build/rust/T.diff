@@ -1,0 +1,107 @@
+--- a/src/optimizer/explore.rs
++++ b/src/optimizer/explore.rs
+@@ -21,7 +21,16 @@
+ 
+ /// Algorithm 12 from https://doi.org/10.48550/arXiv.2509.13329
+ pub fn exploration_phase(sep: &mut Separator, sol_listener: &mut impl SolutionListener, term: &impl Terminator, config: &ExplorationConfig) -> Vec<SPSolution> {
++    exploration_phase_with_handoff(sep, sol_listener, term, config, false)
++}
++
++/// Enable progress-based handoff only when a following compression phase exists.
++pub(super) fn exploration_phase_with_handoff(sep: &mut Separator, sol_listener: &mut impl SolutionListener, term: &impl Terminator, config: &ExplorationConfig, adaptive_handoff: bool) -> Vec<SPSolution> {
+     let start = Instant::now();
++    let min_exploration = config.time_limit.mul_f64(0.35);
++    let patience = config.time_limit.mul_f64(0.15).max(std::time::Duration::from_secs(1));
++    let mut last_progress = start;
++    let mut progress_loss = f32::INFINITY;
+     let initial_eval_count = sep.total_evals;
+     let width_lower_bound = super::strip_width_lower_bound(&sep.prob);
+     let target_width: Option<f32> = std::env::var("SPARROW_TARGET_WIDTH").ok().and_then(|s| s.parse::<f32>().ok());
+@@ -45,6 +54,7 @@
+             if current_width < best_width {
+                 info!("[EXPL] feasible solution found! (width: {:.3}, dens: {:.3}%)",current_width,sep.prob.density() * 100.0);
+                 best_width = current_width;
++                last_progress = Instant::now();
+                 feasible_sols.push(local_best.0.clone());
+                 sol_listener.report(ReportType::ExplFeas, &local_best.0);
+             }
+@@ -67,10 +77,24 @@
+                 break;
+             }
+             current_width = next_width;
++            progress_loss = f32::INFINITY;
+             infeas_sol_pool.clear();
+         } else {
++            // Compare losses only at the same width. Small noisy gains must
++            // accumulate to 1% before extending the exploration allocation.
++            if total_loss < progress_loss * 0.99 {
++                progress_loss = total_loss;
++                last_progress = Instant::now();
++            }
+             info!("[EXPL] unable to reach feasibility (width: {:.3}, dens: {:.3}%, min loss: {})", current_width, sep.prob.density() * 100.0, FMT().fmt2(total_loss));
+             sol_listener.report(ReportType::ExplInfeas, &local_best.0);
++
++            // Check only after a separation attempt completes, preserving the
++            // separator's opportunity to make progress within a long attempt.
++            if adaptive_handoff && start.elapsed() >= min_exploration && last_progress.elapsed() >= patience {
++                info!("[EXPL] progress stalled; handing remaining time to compression after {:.3}s", start.elapsed().as_secs_f64());
++                break;
++            }
+ 
+             // Separation was not successful add it to the pool of infeasible solutions
+             match infeas_sol_pool.binary_search_by(|(_, o)| o.partial_cmp(&total_loss).unwrap()) {
+--- a/src/optimizer/mod.rs
++++ b/src/optimizer/mod.rs
+@@ -1,7 +1,7 @@
+ use crate::config::*;
+ use crate::consts::LBF_SAMPLE_CONFIG;
+ use crate::optimizer::compress::compression_phase;
+-use crate::optimizer::explore::exploration_phase;
++use crate::optimizer::explore::exploration_phase_with_handoff;
+ use crate::optimizer::lbf::LBFBuilder;
+ use crate::optimizer::separator::Separator;
+ use crate::sample::uniform_sampler::allowed_poses;
+@@ -51,28 +51,40 @@
+         }
+     };
+ 
++    // One shared optimization budget: unused exploration time is available to
++    // compression, and exploration overruns are deducted from its allocation.
++    // Construction remains outside the phase budget, matching the existing CLI.
++    let phase_start = jagua_rs::Instant::now();
++    let total_budget = expl_config.time_limit.saturating_add(cmpr_config.time_limit);
+     // Begin by executing the exploration phase
+     sol_listener.report_phase(OptimizationPhase::Exploration);
+     terminator.new_timeout(expl_config.time_limit);
+     let mut expl_separator = Separator::new(start_prob, next_rng(), expl_config.separator_config);
+-    let solutions = exploration_phase(
++    let solutions = exploration_phase_with_handoff(
+         &mut expl_separator,
+         sol_listener,
+         terminator,
+         expl_config,
++        !cmpr_config.time_limit.is_zero(),
+     );
+     let final_explore_sol = solutions.into_iter().last().unwrap();
+ 
+     // Start the compression phase from the final solution from the exploration phase
+     sol_listener.report_phase(OptimizationPhase::Compression);
+-    terminator.new_timeout(cmpr_config.time_limit);
+     let mut cmpr_separator = Separator::new(expl_separator.prob, next_rng(), cmpr_config.separator_config);
++    let mut effective_cmpr_config = *cmpr_config;
++    // A zero compression budget explicitly requests exploration only.
++    if !cmpr_config.time_limit.is_zero() {
++        effective_cmpr_config.time_limit = total_budget.saturating_sub(phase_start.elapsed());
++    }
++    info!("[OPT] exploration elapsed {:.3}s; compression allocation {:.3}s", phase_start.elapsed().as_secs_f64(), effective_cmpr_config.time_limit.as_secs_f64());
++    terminator.new_timeout(effective_cmpr_config.time_limit);
+     let cmpr_sol = compression_phase(
+         &mut cmpr_separator,
+         &final_explore_sol,
+         sol_listener,
+         terminator,
+-        cmpr_config,
++        &effective_cmpr_config,
+     );
+ 
+     sol_listener.report(ReportType::Final, &cmpr_sol);
