@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Individual-18 — Demo 18 Bộ Rập Thực Tế 1-1 & Đối Chiếu Ảnh Gốc</title>
+<style>
+  :root {
+    --bg:#0f172a; --panel:#1e293b; --card:#0b1222; --border:#334155;
+    --text:#f1f5f9; --muted:#94a3b8; --accent:#38bdf8;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  header { padding:10px 18px; background:#020617; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  header h1 { font-size:15.5px; font-weight:700; display:flex; align-items:center; gap:10px; }
+  .pill { font-size:11px; padding:2px 8px; border-radius:999px; font-weight:700; }
+  .pill-B { background:rgba(239,68,68,.18); color:#fca5a5; border:1px solid rgba(239,68,68,.5); }
+  .pill-S { background:rgba(245,158,11,.18); color:#fcd34d; border:1px solid rgba(245,158,11,.5); }
+  .pill-Z { background:rgba(16,185,129,.18); color:#6ee7b7; border:1px solid rgba(16,185,129,.5); }
+  .layout { flex:1; display:grid; grid-template-columns:300px 1fr; overflow:hidden; }
+  aside { background:var(--panel); border-right:1px solid var(--border); overflow-y:auto; padding:8px; }
+  .item { padding:8px 10px; border-radius:7px; border:1px solid transparent; cursor:pointer; margin-bottom:5px; background:rgba(15,23,42,.55); }
+  .item:hover { border-color:#475569; }
+  .item.active { border-color:var(--accent); background:rgba(56,189,248,.16); }
+  .item-top { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; font-weight:600; }
+  .item-sub { font-size:11px; color:var(--muted); margin-top:3px; display:flex; justify-content:space-between; }
+  main { overflow-y:auto; padding:14px 18px; display:flex; flex-direction:column; gap:14px; }
+  .top-compare { display:grid; grid-template-columns:360px 1fr; gap:14px; align-items:start; }
+  .box { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .box h2 { font-size:13.5px; margin-bottom:8px; color:#e2e8f0; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .ov-img { width:100%; max-height:400px; object-fit:contain; background:#fff; border-radius:6px; border:1px solid var(--border); display:block; }
+  .meta { display:flex; flex-wrap:wrap; gap:10px; font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .meta b { color:var(--text); }
+  .rot-btns { display:flex; gap:6px; }
+  .rot-btns button { padding:4px 10px; border-radius:6px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; }
+  .rot-btns button.active { border-color:var(--accent); background:rgba(56,189,248,.22); }
+  .rot-desc { font-size:12px; color:#cbd5e1; margin-bottom:10px; line-height:1.45; }
+  .sheet-wrap { background:#020617; border:1px solid var(--border); border-radius:8px; padding:6px; }
+  .sheet-wrap svg { width:100%; height:auto; display:block; background:#f8fafc; border-radius:4px; }
+  .pieces-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:10px; }
+  .pcard { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:4px; }
+  .pcard svg { width:100%; height:130px; background:#f8fafc; border-radius:5px; }
+  .ptitle { font-size:11.5px; font-weight:700; color:#e2e8f0; word-break:break-all; }
+  .pmeta { font-size:11px; color:var(--muted); display:flex; justify-content:space-between; }
+</style>
+</head>
+<body>
+<header>
+  <h1>
+    <span>Individual-18 — Demo 18 Bộ Rập Thực Tế 1-1 (~99% CAD)</span>
+    <span class="pill pill-B">B: Cùng chiều</span>
+    <span class="pill pill-S">S: Theo bộ 0°/180°</span>
+    <span class="pill pill-Z">Z: Tự do</span>
+  </h1>
+  <a href="../demo.html" style="color:var(--accent);font-size:12.5px;text-decoration:none;font-weight:600">→ Xem bộ 100 ca nhảy cỡ</a>
+</header>
+
+<div class="layout">
+  <aside id="sidebar"></aside>
+  <main>
+    <div class="top-compare">
+      <div class="box">
+        <h2><span>Đối chiếu ảnh gốc + biên CAD</span><span style="font-size:11px;color:var(--muted)" id="imgName"></span></h2>
+        <img id="overlayImg" class="ov-img" alt="Overlay proof" />
+      </div>
+      <div class="box">
+        <h2 id="titleBar"></h2>
+        <div class="meta" id="metaRow"></div>
+        <div class="rot-desc" id="rotDesc"></div>
+        <h2 style="margin-top:6px">
+          <span>Mô phỏng bàn cắt 6000 × 1500 mm (mũi tên = canh sợi)</span>
+          <div class="rot-btns" id="rotBtns">
+            <button data-r="B">Thử B</button>
+            <button data-r="S">Thử S</button>
+            <button data-r="Z">Thử Z</button>
+          </div>
+        </h2>
+        <div class="sheet-wrap">
+          <svg id="sheetSvg" viewBox="0 0 6000 1500" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>
+        <span>Từng mảnh rập CAD trong bộ (đúng tỷ lệ thực tế mm)</span>
+        <span style="font-size:12px;color:var(--muted)" id="piecesInfo"></span>
+      </h2>
+      <div class="pieces-grid" id="piecesGrid"></div>
+    </div>
+  </main>
+</div>
+
+<script src="demo_18_data.js"></script>
+<script>
+const DATA = window.INDIV_18_DATA || [];
+const SET_COLORS = ['#2563eb', '#dc2626', '#059669'];
+const PIECE_COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0d9488'];
+const ROT_TEXT = {
+  B: '<b>Chế độ B (Cùng chiều toàn tấm):</b> Mọi bộ và mọi mảnh đều hướng <b>0° (→)</b>, cấm lật 180°.',
+  S: '<b>Chế độ S (Theo bộ 0° / 180°):</b> Mọi mảnh trong cùng 1 bộ cùng chiều, nhưng <b>Bộ 2 lật nguyên khối 180° (←)</b> so với Bộ 1.',
+  Z: '<b>Chế độ Z (Tự do):</b> Từng mảnh xoay tự do để tối ưu diện tích cắt.'
+};
+let sel = 0, simRot = null;
+
+function bbox(pts) {
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for (const [x,y] of pts) { if(x<x0)x0=x; if(y<y0)y0=y; if(x>x1)x1=x; if(y>y1)y1=y; }
+  return {x0,y0,x1,y1,w:x1-x0,h:y1-y0};
+}
+function rotPts(pts, deg) {
+  const rad=deg*Math.PI/180, c=Math.cos(rad), s=Math.sin(rad);
+  const r=pts.map(([x,y])=>[x*c-y*s, x*s+y*c]);
+  const b=bbox(r);
+  return {pts:r.map(([x,y])=>[x-b.x0, y-b.y0]), w:b.w, h:b.h};
+}
+
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  DATA.forEach((d, i) => {
+    const m = d.metadata;
+    const qty = d.pieces.reduce((s,p)=>s+p.quantity, 0);
+    const div = document.createElement('div');
+    div.className = 'item' + (i === sel ? ' active' : '');
+    div.innerHTML = `
+      <div class="item-top">
+        <span>#${String(m.image_index).padStart(2,'0')} ${m.garment_label}</span>
+        <span class="pill pill-${d.rotation_mode}">${d.rotation_mode}</span>
+      </div>
+      <div class="item-sub">
+        <span>${d.pieces.length} loại · ${qty} mảnh/bộ</span>
+        <span>U=${m.theoretical_U}</span>
+      </div>`;
+    div.onclick = () => { sel = i; simRot = d.rotation_mode; render(); };
+    sb.appendChild(div);
+  });
+}
+
+function renderSheet(d, activeRot) {
+  const svg = document.getElementById('sheetSvg');
+  const L = d.L, W = d.W;
+  let html = `<rect x="0" y="0" width="${L}" height="${W}" fill="#f8fafc" stroke="#334155" stroke-width="10"/>`;
+  for (let x=500;x<L;x+=500) html += `<line x1="${x}" y1="0" x2="${x}" y2="${W}" stroke="#e2e8f0" stroke-width="4"/>`;
+  for (let y=500;y<W;y+=500) html += `<line x1="0" y1="${y}" x2="${L}" y2="${y}" stroke="#e2e8f0" stroke-width="4"/>`;
+  const nSets = Math.min(3, Math.max(1, d.metadata.theoretical_U));
+  const gap = 18, freeAngles = [0, 90, 180, 270, 35, 145];
+  let curX = 20, curY = 20, colW = 0;
+
+  for (let s=0; s<nSets; s++) {
+    const col = SET_COLORS[s % SET_COLORS.length];
+    let idx = 0;
+    for (const p of d.pieces) {
+      for (let q=0; q<p.quantity; q++) {
+        let deg = activeRot === 'B' ? 0 : (activeRot === 'S' ? (s%2===1 ? 180 : 0) : freeAngles[(s*7+idx)%freeAngles.length]);
+        idx++;
+        let pw, ph, pts = null;
+        if (p.radius) { pw = ph = p.radius*2; }
+        else { const rt = rotPts(p.vertices, deg); pts = rt.pts; pw = rt.w; ph = rt.h; }
+        if (curY + ph + gap > W) { curX += colW + gap; curY = 20; colW = 0; }
+        if (curX + pw + 20 > L) continue;
+        const cx = curX + pw/2, cy = curY + ph/2, svgCy = W - cy;
+        if (p.radius) {
+          html += `<circle cx="${cx}" cy="${svgCy}" r="${p.radius}" fill="${col}" fill-opacity="0.32" stroke="${col}" stroke-width="7"/>`;
+        } else {
+          const pstr = pts.map(([x,y])=>`${(curX+x).toFixed(1)},${(W-(curY+y)).toFixed(1)}`).join(' ');
+          html += `<polygon points="${pstr}" fill="${col}" fill-opacity="0.30" stroke="${col}" stroke-width="6"/>`;
+        }
+        const alen = Math.max(30, Math.min(pw,ph)*0.28), rad = deg*Math.PI/180;
+        const dx = Math.cos(rad)*alen, dy = -Math.sin(rad)*alen;
+        html += `<line x1="${(cx-dx*0.5).toFixed(1)}" y1="${(svgCy-dy*0.5).toFixed(1)}" x2="${(cx+dx*0.5).toFixed(1)}" y2="${(svgCy+dy*0.5).toFixed(1)}" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>`;
+        html += `<circle cx="${(cx+dx*0.5).toFixed(1)}" cy="${(svgCy+dy*0.5).toFixed(1)}" r="10" fill="#0f172a"/>`;
+        curY += ph + gap; if (pw > colW) colW = pw;
+      }
+    }
+    curX += colW + 45; curY = 20; colW = 0;
+  }
+  svg.innerHTML = html;
+}
+
+function renderPieces(d) {
+  const grid = document.getElementById('piecesGrid');
+  grid.innerHTML = '';
+  let maxDim = 1;
+  d.pieces.forEach(p => {
+    if (p.radius) maxDim = Math.max(maxDim, p.radius*2);
+    else { const b = bbox(p.vertices); maxDim = Math.max(maxDim, b.w, b.h); }
+  });
+  const pad = maxDim*0.12, vb = maxDim + pad*2;
+  const qty = d.pieces.reduce((s,p)=>s+p.quantity, 0);
+  document.getElementById('piecesInfo').textContent = `${d.pieces.length} loại · ${qty} mảnh/bộ · tỷ lệ chung (max=${maxDim.toFixed(0)} mm)`;
+  d.pieces.forEach((p, i) => {
+    const col = PIECE_COLORS[i % PIECE_COLORS.length];
+    let shapeSvg='', dimTxt='', vTxt='';
+    if (p.radius) {
+      shapeSvg = `<circle cx="${vb/2}" cy="${vb/2}" r="${p.radius}" fill="${col}" fill-opacity="0.30" stroke="${col}" stroke-width="${vb*0.012}"/>`;
+      dimTxt = `Tròn R=${p.radius} mm`; vTxt = 'circle';
+    } else {
+      const b = bbox(p.vertices), ox=(vb-b.w)/2, oy=(vb-b.h)/2;
+      const pstr = p.vertices.map(([x,y])=>`${(ox+x).toFixed(1)},${(vb-(oy+y)).toFixed(1)}`).join(' ');
+      shapeSvg = `<polygon points="${pstr}" fill="${col}" fill-opacity="0.30" stroke="${col}" stroke-width="${vb*0.012}"/>`;
+      dimTxt = `${b.w.toFixed(0)} × ${b.h.toFixed(0)} mm`; vTxt = `${p.vertices.length} đỉnh`;
+    }
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    card.innerHTML = `<svg viewBox="0 0 ${vb} ${vb}">${shapeSvg}</svg><div class="ptitle">${p.id}</div><div class="pmeta"><span>SL: <b>×${p.quantity}</b></span><span>${vTxt}</span></div><div class="pmeta"><span>${dimTxt}</span></div>`;
+    grid.appendChild(card);
+  });
+}
+
+function render() {
+  renderSidebar();
+  const d = DATA[sel]; if (!d) return;
+  const m = d.metadata, activeRot = simRot || d.rotation_mode;
+  const qty = d.pieces.reduce((s,p)=>s+p.quantity, 0);
+  document.getElementById('overlayImg').src = d._overlay;
+  document.getElementById('imgName').textContent = m.source_image.slice(0,22)+'...';
+  document.getElementById('titleBar').innerHTML = `<span>#${String(m.image_index).padStart(2,'0')} ${m.garment_label} <span style="font-weight:400;color:var(--muted);font-size:12px">(${d._file})</span></span><span class="pill pill-${d.rotation_mode}">Gốc: ${d.rotation_mode}</span>`;
+  document.getElementById('metaRow').innerHTML = `<span>Size chuẩn: <b>M</b></span><span>Số loại: <b>${d.pieces.length}</b></span><span>Tổng mảnh/bộ: <b>${qty}</b></span><span>Trần lý thuyết: <b>U=${m.theoretical_U} bộ</b></span>`;
+  document.getElementById('rotDesc').innerHTML = ROT_TEXT[activeRot];
+  document.querySelectorAll('#rotBtns button').forEach(b => b.classList.toggle('active', b.dataset.r === activeRot));
+  renderSheet(d, activeRot);
+  renderPieces(d);
+}
+
+document.querySelectorAll('#rotBtns button').forEach(b => b.onclick = () => { simRot = b.dataset.r; render(); });
+if (DATA.length) { simRot = DATA[0].rotation_mode; render(); }
+</script>
+</body>
+</html>
