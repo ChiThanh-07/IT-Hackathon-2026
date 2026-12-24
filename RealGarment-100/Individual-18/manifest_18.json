@@ -1,5 +1,5 @@
 {
-  "total_images": 18,
+  "total_images": 28,
   "tests": [
     {
       "image_index": 1,
@@ -350,6 +350,214 @@
         54
       ],
       "theoretical_U": 36
+    },
+    {
+      "image_index": 19,
+      "file": "img_19_denim_jacket_full_M_rotB.json",
+      "overlay_proof": "overlays/overlay_19_denim_jacket_full.png",
+      "garment": "denim_jacket_full",
+      "label": "Áo Khoác Jean Đủ Chi Tiết",
+      "source_image": "03d5d3f5544b8f7ed3dc8658d273e593.jpg",
+      "rotation_mode": "B",
+      "num_types": 16,
+      "total_qty": 16,
+      "verts": [
+        26,
+        18,
+        18,
+        25,
+        6,
+        4,
+        15,
+        9,
+        7,
+        15,
+        15,
+        14,
+        12,
+        6,
+        4,
+        14
+      ],
+      "theoretical_U": 15
+    },
+    {
+      "image_index": 20,
+      "file": "img_20_wide_leg_pants_M_rotB.json",
+      "overlay_proof": "overlays/overlay_20_wide_leg_pants.png",
+      "garment": "wide_leg_pants",
+      "label": "Quần Ống Rộng Nữ",
+      "source_image": "3fe385e3b9d86348133881e2d9b02b21.jpg",
+      "rotation_mode": "B",
+      "num_types": 3,
+      "total_qty": 5,
+      "verts": [
+        18,
+        31,
+        40
+      ],
+      "theoretical_U": 9
+    },
+    {
+      "image_index": 21,
+      "file": "img_21_shirt_long_L_M_rotS.json",
+      "overlay_proof": "overlays/overlay_21_shirt_long_L.png",
+      "garment": "shirt_long_L",
+      "label": "Áo Sơ Mi Dài Tay Size L",
+      "source_image": "52c4e5de91e1b658e6bb27d77cb611b7.jpg",
+      "rotation_mode": "S",
+      "num_types": 7,
+      "total_qty": 14,
+      "verts": [
+        41,
+        41,
+        27,
+        27,
+        5,
+        4,
+        4
+      ],
+      "theoretical_U": 5
+    },
+    {
+      "image_index": 22,
+      "file": "img_22_cropped_denim_jacket_M_rotB.json",
+      "overlay_proof": "overlays/overlay_22_cropped_denim_jacket.png",
+      "garment": "cropped_denim_jacket",
+      "label": "Áo Khoác Jean Cropped",
+      "source_image": "7efb30fe1631733f74ee143b6f815f33.jpg",
+      "rotation_mode": "B",
+      "num_types": 8,
+      "total_qty": 13,
+      "verts": [
+        16,
+        17,
+        5,
+        5,
+        4,
+        4,
+        19,
+        4
+      ],
+      "theoretical_U": 11
+    },
+    {
+      "image_index": 23,
+      "file": "img_23_real_denim_table_M_rotS.json",
+      "overlay_proof": "overlays/overlay_23_real_denim_table.png",
+      "garment": "real_denim_table",
+      "label": "Rập Vải Quần Jean Thực Tế",
+      "source_image": "9b2a7ad907eea9f9f1461570c9b603c1.jpg",
+      "rotation_mode": "S",
+      "num_types": 9,
+      "total_qty": 14,
+      "verts": [
+        18,
+        15,
+        4,
+        5,
+        9,
+        4,
+        4,
+        4,
+        4
+      ],
+      "theoretical_U": 5
+    },
+    {
+      "image_index": 24,
+      "file": "img_24_mens_pants_classic_M_rotS.json",
+      "overlay_proof": "overlays/overlay_24_mens_pants_classic.png",
+      "garment": "mens_pants_classic",
+      "label": "Quần Tây / Jean Nam Classic",
+      "source_image": "b90b646b3efe93e79644a899e920f6b0.jpg",
+      "rotation_mode": "S",
+      "num_types": 9,
+      "total_qty": 15,
+      "verts": [
+        38,
+        45,
+        20,
+        14,
+        4,
+        12,
+        26,
+        30,
+        11
+      ],
+      "theoretical_U": 7
+    },
+    {
+      "image_index": 25,
+      "file": "img_25_mens_shirt_M_M_rotS.json",
+      "overlay_proof": "overlays/overlay_25_mens_shirt_M.png",
+      "garment": "mens_shirt_M",
+      "label": "Áo Sơ Mi Nam Size M",
+      "source_image": "c7e75c8e0eb9e0052f86e858b5dd2830.jpg",
+      "rotation_mode": "S",
+      "num_types": 6,
+      "total_qty": 11,
+      "verts": [
+        45,
+        43,
+        31,
+        6,
+        18,
+        17
+      ],
+      "theoretical_U": 7
+    },
+    {
+      "image_index": 26,
+      "file": "img_26_aurora_wide_jean_M_rotS.json",
+      "overlay_proof": "overlays/overlay_26_aurora_wide_jean.png",
+      "garment": "aurora_wide_jean",
+      "label": "Quần Jean Ống Rộng Aurora",
+      "source_image": "d51e11f3821ed34c378a6f55bc803579.jpg",
+      "rotation_mode": "S",
+      "num_types": 3,
+      "total_qty": 5,
+      "verts": [
+        18,
+        31,
+        33
+      ],
+      "theoretical_U": 10
+    },
+    {
+      "image_index": 27,
+      "file": "img_27_flare_jeans_M_rotS.json",
+      "overlay_proof": "overlays/overlay_27_flare_jeans.png",
+      "garment": "flare_jeans",
+      "label": "Quần Jean Ống Loe Nữ",
+      "source_image": "e7f66b8bf6908c9e081390fcc4c38fad.jpg",
+      "rotation_mode": "S",
+      "num_types": 2,
+      "total_qty": 3,
+      "verts": [
+        30,
+        57
+      ],
+      "theoretical_U": 13
+    },
+    {
+      "image_index": 28,
+      "file": "img_28_camisa_4sizes_M_rotS.json",
+      "overlay_proof": "overlays/overlay_28_camisa_4sizes.png",
+      "garment": "camisa_4sizes",
+      "label": "Áo Sơ Mi Nam Chuẩn 4 Size",
+      "source_image": "f196e0c685e2ec9a57dbba95107ee684.jpg",
+      "rotation_mode": "S",
+      "num_types": 5,
+      "total_qty": 9,
+      "verts": [
+        21,
+        25,
+        20,
+        23,
+        11
+      ],
+      "theoretical_U": 9
     }
   ]
 }
