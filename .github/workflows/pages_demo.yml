@@ -1,0 +1,42 @@
+name: Deploy RealGarment Web Demo to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "RealGarment-100/demo.html"
+      - "RealGarment-100/demo_data.js"
+      - "RealGarment-100/index.html"
+      - "RealGarment-100/Individual-18/**"
+      - ".github/workflows/pages_demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages-realgarment"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage lightweight static demo site
+        run: |
+          mkdir -p _site/Individual-18/overlays
+          cp RealGarment-100/index.html RealGarment-100/demo.html RealGarment-100/demo_data.js _site/
+          cp RealGarment-100/Individual-18/demo_18.html RealGarment-100/Individual-18/demo_18_data.js _site/Individual-18/
+          cp RealGarment-100/Individual-18/overlays/*.png _site/Individual-18/overlays/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+      - id: deployment
+        uses: actions/deploy-pages@v4
