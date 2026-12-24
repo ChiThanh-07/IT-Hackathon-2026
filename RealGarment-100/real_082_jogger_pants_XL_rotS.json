@@ -1,0 +1,162 @@
+{
+  "L": 6000,
+  "W": 1500,
+  "rotation_mode": "S",
+  "rotation_spec": {
+    "mode": "S",
+    "name_vi": "Theo bộ, các bộ ngược chiều nhau (0° / 180°)",
+    "within_set": "same_direction",
+    "between_sets": "0_or_180",
+    "allowed_angles_deg": [
+      0,
+      180
+    ],
+    "allow_set_flip_180": true
+  },
+  "metadata": {
+    "garment_id": "jogger_pants",
+    "garment_label": "Quần Jogger",
+    "category": "pants",
+    "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
+    "sizes": [
+      "XL"
+    ],
+    "size_grade_factors": {
+      "XL": {
+        "width": 1.12,
+        "length": 1.06
+      }
+    },
+    "theoretical_U": 6
+  },
+  "pieces": [
+    {
+      "id": "jogger_pants_XL_p0",
+      "quantity": 2,
+      "vertices": [
+        [
+          339.689,
+          1021.294
+        ],
+        [
+          368.128,
+          912.137
+        ],
+        [
+          445.545,
+          876.25
+        ],
+        [
+          328.629,
+          0.0
+        ],
+        [
+          83.737,
+          4.486
+        ],
+        [
+          0.0,
+          897.184
+        ],
+        [
+          3.16,
+          1022.79
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_XL_p1",
+      "quantity": 2,
+      "vertices": [
+        [
+          420.266,
+          1009.332
+        ],
+        [
+          327.049,
+          0.0
+        ],
+        [
+          102.697,
+          5.981
+        ],
+        [
+          0.0,
+          886.717
+        ],
+        [
+          75.837,
+          928.585
+        ],
+        [
+          101.117,
+          1013.818
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_XL_p2",
+      "quantity": 1,
+      "vertices": [
+        [
+          276.491,
+          0.0
+        ],
+        [
+          1.58,
+          0.0
+        ],
+        [
+          0.0,
+          299.061
+        ],
+        [
+          276.491,
+          302.052
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_XL_p3",
+      "quantity": 2,
+      "vertices": [
+        [
+          285.97,
+          79.251
+        ],
+        [
+          292.29,
+          74.765
+        ],
+        [
+          287.55,
+          4.486
+        ],
+        [
+          281.231,
+          0.0
+        ],
+        [
+          9.48,
+          0.0
+        ],
+        [
+          3.16,
+          4.486
+        ],
+        [
+          0.0,
+          61.308
+        ],
+        [
+          0.0,
+          74.765
+        ],
+        [
+          6.32,
+          79.251
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "L": 6000,
+  "W": 1500,
+  "rotation_mode": "S",
+  "rotation_spec": {
+    "mode": "S",
+    "name_vi": "Theo bộ, các bộ ngược chiều nhau (0° / 180°)",
+    "within_set": "same_direction",
+    "between_sets": "0_or_180",
+    "allowed_angles_deg": [
+      0,
+      180
+    ],
+    "allow_set_flip_180": true
+  },
+  "metadata": {
+    "garment_id": "jogger_pants",
+    "garment_label": "Quần Jogger",
+    "category": "pants",
+    "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
+    "sizes": [
+      "M"
+    ],
+    "size_grade_factors": {
+      "M": {
+        "width": 1.0,
+        "length": 1.0
+      }
+    },
+    "theoretical_U": 7
+  },
+  "pieces": [
+    {
+      "id": "jogger_pants_M_p0",
+      "quantity": 2,
+      "vertices": [
+        [
+          303.867,
+          965.307
+        ],
+        [
+          329.307,
+          862.133
+        ],
+        [
+          398.56,
+          828.213
+        ],
+        [
+          293.973,
+          0.0
+        ],
+        [
+          74.907,
+          4.24
+        ],
+        [
+          0.0,
+          848.0
+        ],
+        [
+          2.827,
+          966.72
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_M_p1",
+      "quantity": 2,
+      "vertices": [
+        [
+          375.947,
+          954.0
+        ],
+        [
+          292.56,
+          0.0
+        ],
+        [
+          91.867,
+          5.653
+        ],
+        [
+          0.0,
+          838.107
+        ],
+        [
+          67.84,
+          877.68
+        ],
+        [
+          90.453,
+          958.24
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_M_p2",
+      "quantity": 1,
+      "vertices": [
+        [
+          247.333,
+          0.0
+        ],
+        [
+          1.413,
+          0.0
+        ],
+        [
+          0.0,
+          282.667
+        ],
+        [
+          247.333,
+          285.493
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_M_p3",
+      "quantity": 2,
+      "vertices": [
+        [
+          255.813,
+          74.907
+        ],
+        [
+          261.467,
+          70.667
+        ],
+        [
+          257.227,
+          4.24
+        ],
+        [
+          251.573,
+          0.0
+        ],
+        [
+          8.48,
+          0.0
+        ],
+        [
+          2.827,
+          4.24
+        ],
+        [
+          0.0,
+          57.947
+        ],
+        [
+          0.0,
+          70.667
+        ],
+        [
+          5.653,
+          74.907
+        ]
+      ]
+    }
+  ]
+}

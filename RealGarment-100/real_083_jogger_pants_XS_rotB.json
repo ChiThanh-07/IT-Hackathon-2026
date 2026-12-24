@@ -1,0 +1,161 @@
+{
+  "L": 6000,
+  "W": 1500,
+  "rotation_mode": "B",
+  "rotation_spec": {
+    "mode": "B",
+    "name_vi": "Cùng chiều toàn tấm",
+    "within_set": "same_direction",
+    "between_sets": "same_direction",
+    "allowed_angles_deg": [
+      0
+    ],
+    "allow_set_flip_180": false
+  },
+  "metadata": {
+    "garment_id": "jogger_pants",
+    "garment_label": "Quần Jogger",
+    "category": "pants",
+    "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
+    "sizes": [
+      "XS"
+    ],
+    "size_grade_factors": {
+      "XS": {
+        "width": 0.88,
+        "length": 0.94
+      }
+    },
+    "theoretical_U": 9
+  },
+  "pieces": [
+    {
+      "id": "jogger_pants_XS_p0",
+      "quantity": 2,
+      "vertices": [
+        [
+          260.923,
+          885.402
+        ],
+        [
+          282.768,
+          790.769
+        ],
+        [
+          342.234,
+          759.657
+        ],
+        [
+          252.428,
+          0.0
+        ],
+        [
+          64.321,
+          3.889
+        ],
+        [
+          0.0,
+          777.805
+        ],
+        [
+          2.427,
+          886.698
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_XS_p1",
+      "quantity": 2,
+      "vertices": [
+        [
+          322.817,
+          875.031
+        ],
+        [
+          251.215,
+          0.0
+        ],
+        [
+          78.884,
+          5.185
+        ],
+        [
+          0.0,
+          768.731
+        ],
+        [
+          58.253,
+          805.029
+        ],
+        [
+          77.67,
+          878.92
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_XS_p2",
+      "quantity": 1,
+      "vertices": [
+        [
+          212.38,
+          0.0
+        ],
+        [
+          1.214,
+          0.0
+        ],
+        [
+          0.0,
+          259.268
+        ],
+        [
+          212.38,
+          261.861
+        ]
+      ]
+    },
+    {
+      "id": "jogger_pants_XS_p3",
+      "quantity": 2,
+      "vertices": [
+        [
+          219.661,
+          68.706
+        ],
+        [
+          224.515,
+          64.817
+        ],
+        [
+          220.875,
+          3.889
+        ],
+        [
+          216.02,
+          0.0
+        ],
+        [
+          7.282,
+          0.0
+        ],
+        [
+          2.427,
+          3.889
+        ],
+        [
+          0.0,
+          53.15
+        ],
+        [
+          0.0,
+          64.817
+        ],
+        [
+          4.854,
+          68.706
+        ]
+      ]
+    }
+  ]
+}

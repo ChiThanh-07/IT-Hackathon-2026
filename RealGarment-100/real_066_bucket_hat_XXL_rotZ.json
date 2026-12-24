@@ -1,0 +1,128 @@
+{
+  "L": 6000,
+  "W": 1500,
+  "rotation_mode": "Z",
+  "rotation_spec": {
+    "mode": "Z",
+    "name_vi": "Xoay tự do từng mảnh",
+    "within_set": "free",
+    "between_sets": "free",
+    "allowed_angles_deg": "free",
+    "allow_set_flip_180": true
+  },
+  "metadata": {
+    "garment_id": "bucket_hat",
+    "garment_label": "Mũ Bucket",
+    "category": "hat",
+    "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
+    "sizes": [
+      "XXL"
+    ],
+    "size_grade_factors": {
+      "XXL": {
+        "width": 1.18,
+        "length": 1.09
+      }
+    },
+    "theoretical_U": 22
+  },
+  "pieces": [
+    {
+      "id": "bucket_hat_XXL_crown",
+      "quantity": 1,
+      "radius": 199
+    },
+    {
+      "id": "bucket_hat_XXL_p1",
+      "quantity": 2,
+      "vertices": [
+        [
+          342.665,
+          71.764
+        ],
+        [
+          337.116,
+          42.289
+        ],
+        [
+          152.604,
+          7.689
+        ],
+        [
+          5.549,
+          0.0
+        ],
+        [
+          0.0,
+          212.728
+        ],
+        [
+          12.486,
+          219.136
+        ],
+        [
+          8.324,
+          228.106
+        ],
+        [
+          149.829,
+          233.232
+        ],
+        [
+          231.68,
+          243.484
+        ],
+        [
+          291.335,
+          258.862
+        ]
+      ]
+    },
+    {
+      "id": "bucket_hat_XXL_p2",
+      "quantity": 2,
+      "vertices": [
+        [
+          198.385,
+          229.388
+        ],
+        [
+          332.954,
+          228.106
+        ],
+        [
+          338.503,
+          10.252
+        ],
+        [
+          331.566,
+          0.0
+        ],
+        [
+          162.315,
+          11.533
+        ],
+        [
+          144.28,
+          14.096
+        ],
+        [
+          142.893,
+          23.067
+        ],
+        [
+          109.597,
+          19.222
+        ],
+        [
+          0.0,
+          42.289
+        ],
+        [
+          54.105,
+          256.299
+        ]
+      ]
+    }
+  ]
+}

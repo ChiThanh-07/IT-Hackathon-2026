@@ -1,0 +1,130 @@
+{
+  "L": 6000,
+  "W": 1500,
+  "rotation_mode": "B",
+  "rotation_spec": {
+    "mode": "B",
+    "name_vi": "Cùng chiều toàn tấm",
+    "within_set": "same_direction",
+    "between_sets": "same_direction",
+    "allowed_angles_deg": [
+      0
+    ],
+    "allow_set_flip_180": false
+  },
+  "metadata": {
+    "garment_id": "bucket_hat",
+    "garment_label": "Mũ Bucket",
+    "category": "hat",
+    "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
+    "sizes": [
+      "L"
+    ],
+    "size_grade_factors": {
+      "L": {
+        "width": 1.06,
+        "length": 1.03
+      }
+    },
+    "theoretical_U": 25
+  },
+  "pieces": [
+    {
+      "id": "bucket_hat_L_crown",
+      "quantity": 1,
+      "radius": 186
+    },
+    {
+      "id": "bucket_hat_L_p1",
+      "quantity": 2,
+      "vertices": [
+        [
+          311.011,
+          68.517
+        ],
+        [
+          305.975,
+          40.376
+        ],
+        [
+          138.507,
+          7.341
+        ],
+        [
+          5.037,
+          0.0
+        ],
+        [
+          0.0,
+          203.104
+        ],
+        [
+          11.332,
+          209.222
+        ],
+        [
+          7.555,
+          217.786
+        ],
+        [
+          135.989,
+          222.68
+        ],
+        [
+          210.279,
+          232.468
+        ],
+        [
+          264.422,
+          247.151
+        ]
+      ]
+    },
+    {
+      "id": "bucket_hat_L_p2",
+      "quantity": 2,
+      "vertices": [
+        [
+          180.059,
+          219.01
+        ],
+        [
+          302.197,
+          217.786
+        ],
+        [
+          307.234,
+          9.788
+        ],
+        [
+          300.938,
+          0.0
+        ],
+        [
+          147.321,
+          11.012
+        ],
+        [
+          130.952,
+          13.459
+        ],
+        [
+          129.693,
+          22.023
+        ],
+        [
+          99.473,
+          18.353
+        ],
+        [
+          0.0,
+          40.376
+        ],
+        [
+          49.107,
+          244.704
+        ]
+      ]
+    }
+  ]
+}
