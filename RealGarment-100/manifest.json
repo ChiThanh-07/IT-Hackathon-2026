@@ -1,5 +1,6 @@
 {
   "dataset": "RealGarment-100",
+  "individual_base_tests": 18,
   "total_tests": 100,
   "unique_sha256": 100,
   "rotation_mode_counts": {
@@ -40,6 +41,7 @@
   "tests": [
     {
       "file": "real_001_jeans_classic_XS_rotZ.json",
+      "image_index": 1,
       "garment": "jeans_classic",
       "category": "pants",
       "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
@@ -47,14 +49,15 @@
         "XS"
       ],
       "rotation_mode": "Z",
-      "num_types": 5,
-      "total_qty": 9,
-      "set_area_mm2": 761997.9,
-      "theoretical_U": 11,
-      "sha256": "2aa1215187baa146"
+      "num_types": 7,
+      "total_qty": 14,
+      "set_area_mm2": 892559.4,
+      "theoretical_U": 10,
+      "sha256": "2fd9dcc699fec42f"
     },
     {
       "file": "real_002_jeans_classic_M_rotZ.json",
+      "image_index": 1,
       "garment": "jeans_classic",
       "category": "pants",
       "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
@@ -62,14 +65,15 @@
         "M"
       ],
       "rotation_mode": "Z",
-      "num_types": 5,
-      "total_qty": 9,
-      "set_area_mm2": 976643.6,
-      "theoretical_U": 9,
-      "sha256": "dda5f8baa3f7c60d"
+      "num_types": 7,
+      "total_qty": 14,
+      "set_area_mm2": 1143982.2,
+      "theoretical_U": 7,
+      "sha256": "02802a1a487b0e5a"
     },
     {
       "file": "real_003_jeans_classic_XL_rotZ.json",
+      "image_index": 1,
       "garment": "jeans_classic",
       "category": "pants",
       "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
@@ -77,66 +81,66 @@
         "XL"
       ],
       "rotation_mode": "Z",
-      "num_types": 5,
-      "total_qty": 9,
-      "set_area_mm2": 1134211.8,
-      "theoretical_U": 7,
-      "sha256": "3e5ad1bef39210cf"
+      "num_types": 7,
+      "total_qty": 14,
+      "set_area_mm2": 1328550.2,
+      "theoretical_U": 6,
+      "sha256": "f1ae7a9c0efdcae2"
     },
     {
-      "file": "real_004_jeans_classic_S_M_L_rotS.json",
+      "file": "real_004_jeans_classic_S_M_rotS.json",
+      "image_index": 1,
       "garment": "jeans_classic",
       "category": "pants",
       "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
       "sizes": [
         "S",
+        "M"
+      ],
+      "rotation_mode": "S",
+      "num_types": 14,
+      "total_qty": 28,
+      "set_area_mm2": 2234361.1,
+      "theoretical_U": 4,
+      "sha256": "1ff8fbefc99db9ad"
+    },
+    {
+      "file": "real_005_jeans_classic_M_L_rotZ.json",
+      "image_index": 1,
+      "garment": "jeans_classic",
+      "category": "pants",
+      "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
+      "sizes": [
         "M",
         "L"
       ],
-      "rotation_mode": "S",
-      "num_types": 15,
-      "total_qty": 27,
-      "set_area_mm2": 2996881.5,
-      "theoretical_U": 3,
-      "sha256": "c1ad8e50251e9545"
-    },
-    {
-      "file": "real_005_jeans_classic_M_L_XL_rotZ.json",
-      "garment": "jeans_classic",
-      "category": "pants",
-      "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
-      "sizes": [
-        "M",
-        "L",
-        "XL"
-      ],
       "rotation_mode": "Z",
-      "num_types": 15,
-      "total_qty": 27,
-      "set_area_mm2": 3201780.3,
-      "theoretical_U": 2,
-      "sha256": "f82d66ec25a1f6fc"
+      "num_types": 14,
+      "total_qty": 28,
+      "set_area_mm2": 2392511.0,
+      "theoretical_U": 3,
+      "sha256": "044f7971cc62b21f"
     },
     {
-      "file": "real_006_jeans_classic_S_M_L_XL_rotB.json",
+      "file": "real_006_jeans_classic_S_M_rotB.json",
+      "image_index": 1,
       "garment": "jeans_classic",
       "category": "pants",
       "source_image": "1633e96ef81581e08e49835663d5049c.jpg",
       "sizes": [
         "S",
-        "M",
-        "L",
-        "XL"
+        "M"
       ],
       "rotation_mode": "B",
-      "num_types": 20,
-      "total_qty": 36,
-      "set_area_mm2": 4160228.7,
-      "theoretical_U": 2,
-      "sha256": "b678e894c18f16b5"
+      "num_types": 14,
+      "total_qty": 28,
+      "set_area_mm2": 2223034.2,
+      "theoretical_U": 4,
+      "sha256": "6e0e3147e54586f3"
     },
     {
       "file": "real_007_blazer_women_S_rotB.json",
+      "image_index": 2,
       "garment": "blazer_women",
       "category": "jacket",
       "source_image": "1798096218871_63046838229704615_2417661275294592245_0afe2a52c15b8c222d83ba03696bc1ff.jpg",
@@ -144,14 +148,15 @@
         "S"
       ],
       "rotation_mode": "B",
-      "num_types": 2,
-      "total_qty": 4,
-      "set_area_mm2": 588504.5,
-      "theoretical_U": 15,
-      "sha256": "75f0d18a8364f221"
+      "num_types": 3,
+      "total_qty": 6,
+      "set_area_mm2": 1126107.1,
+      "theoretical_U": 7,
+      "sha256": "f3c6fbc613677605"
     },
     {
       "file": "real_008_blazer_women_L_rotS.json",
+      "image_index": 2,
       "garment": "blazer_women",
       "category": "jacket",
       "source_image": "1798096218871_63046838229704615_2417661275294592245_0afe2a52c15b8c222d83ba03696bc1ff.jpg",
@@ -159,14 +164,15 @@
         "L"
       ],
       "rotation_mode": "S",
-      "num_types": 2,
-      "total_qty": 4,
-      "set_area_mm2": 698218.5,
-      "theoretical_U": 12,
-      "sha256": "4dbfe3e0f9037f82"
+      "num_types": 3,
+      "total_qty": 6,
+      "set_area_mm2": 1336044.5,
+      "theoretical_U": 6,
+      "sha256": "f176ba30d247588e"
     },
     {
       "file": "real_009_blazer_women_XXL_rotS.json",
+      "image_index": 2,
       "garment": "blazer_women",
       "category": "jacket",
       "source_image": "1798096218871_63046838229704615_2417661275294592245_0afe2a52c15b8c222d83ba03696bc1ff.jpg",
@@ -174,14 +180,15 @@
         "XXL"
       ],
       "rotation_mode": "S",
-      "num_types": 2,
-      "total_qty": 4,
-      "set_area_mm2": 819632.8,
-      "theoretical_U": 10,
-      "sha256": "82fae4624de39ef8"
+      "num_types": 3,
+      "total_qty": 6,
+      "set_area_mm2": 1568371.0,
+      "theoretical_U": 5,
+      "sha256": "f28859dc73edc45a"
     },
     {
       "file": "real_010_blazer_women_M_L_XL_rotB.json",
+      "image_index": 2,
       "garment": "blazer_women",
       "category": "jacket",
       "source_image": "1798096218871_63046838229704615_2417661275294592245_0afe2a52c15b8c222d83ba03696bc1ff.jpg",
@@ -191,14 +198,15 @@
         "XL"
       ],
       "rotation_mode": "B",
-      "num_types": 6,
-      "total_qty": 12,
-      "set_area_mm2": 1938923.4,
-      "theoretical_U": 4,
-      "sha256": "29ed651388dae3f7"
+      "num_types": 9,
+      "total_qty": 18,
+      "set_area_mm2": 3710137.1,
+      "theoretical_U": 2,
+      "sha256": "103094a6e2d7ffb6"
     },
     {
       "file": "real_011_blazer_women_S_M_L_XL_rotB.json",
+      "image_index": 2,
       "garment": "blazer_women",
       "category": "jacket",
       "source_image": "1798096218871_63046838229704615_2417661275294592245_0afe2a52c15b8c222d83ba03696bc1ff.jpg",
@@ -209,14 +217,15 @@
         "XL"
       ],
       "rotation_mode": "B",
-      "num_types": 8,
-      "total_qty": 16,
-      "set_area_mm2": 2689553.6,
-      "theoretical_U": 3,
-      "sha256": "2f7e16eaef5d6f5f"
+      "num_types": 12,
+      "total_qty": 24,
+      "set_area_mm2": 5146471.3,
+      "theoretical_U": 1,
+      "sha256": "02cba621cf02a9bc"
     },
     {
       "file": "real_012_blazer_women_S_M_rotZ.json",
+      "image_index": 2,
       "garment": "blazer_women",
       "category": "jacket",
       "source_image": "1798096218871_63046838229704615_2417661275294592245_0afe2a52c15b8c222d83ba03696bc1ff.jpg",
@@ -225,14 +234,15 @@
         "M"
       ],
       "rotation_mode": "Z",
-      "num_types": 4,
-      "total_qty": 8,
-      "set_area_mm2": 1191819.0,
-      "theoretical_U": 7,
-      "sha256": "4f89dd32da02e24e"
+      "num_types": 6,
+      "total_qty": 12,
+      "set_area_mm2": 2280552.3,
+      "theoretical_U": 3,
+      "sha256": "bbd40fb74af1f914"
     },
     {
       "file": "real_013_shirt_raglan_M_rotS.json",
+      "image_index": 3,
       "garment": "shirt_raglan",
       "category": "shirt",
       "source_image": "1798096245129_63046838229704615_2417661275294592245_0499e3ff44570c4742d190f37da3f43b.jpg",
@@ -242,12 +252,13 @@
       "rotation_mode": "S",
       "num_types": 7,
       "total_qty": 11,
-      "set_area_mm2": 1566187.4,
+      "set_area_mm2": 1522354.1,
       "theoretical_U": 5,
-      "sha256": "d8778bd998e31208"
+      "sha256": "a50ba6cd0e72bac3"
     },
     {
       "file": "real_014_shirt_raglan_XL_rotZ.json",
+      "image_index": 3,
       "garment": "shirt_raglan",
       "category": "shirt",
       "source_image": "1798096245129_63046838229704615_2417661275294592245_0499e3ff44570c4742d190f37da3f43b.jpg",
@@ -257,12 +268,13 @@
       "rotation_mode": "Z",
       "num_types": 7,
       "total_qty": 11,
-      "set_area_mm2": 1858277.3,
+      "set_area_mm2": 1806266.6,
       "theoretical_U": 4,
-      "sha256": "976c510a49ac887a"
+      "sha256": "e99d6ee138412d37"
     },
     {
       "file": "real_015_shirt_raglan_XS_rotS.json",
+      "image_index": 3,
       "garment": "shirt_raglan",
       "category": "shirt",
       "source_image": "1798096245129_63046838229704615_2417661275294592245_0499e3ff44570c4742d190f37da3f43b.jpg",
@@ -272,12 +284,13 @@
       "rotation_mode": "S",
       "num_types": 7,
       "total_qty": 11,
-      "set_area_mm2": 1210959.3,
+      "set_area_mm2": 1177066.5,
       "theoretical_U": 7,
-      "sha256": "09c510642dec9cd2"
+      "sha256": "f4c5e94d6d031f85"
     },
     {
       "file": "real_016_shirt_raglan_S_M_L_rotB.json",
+      "image_index": 3,
       "garment": "shirt_raglan",
       "category": "shirt",
       "source_image": "1798096245129_63046838229704615_2417661275294592245_0499e3ff44570c4742d190f37da3f43b.jpg",
@@ -289,12 +302,13 @@
       "rotation_mode": "B",
       "num_types": 21,
       "total_qty": 33,
-      "set_area_mm2": 4810776.7,
+      "set_area_mm2": 4676129.1,
       "theoretical_U": 1,
-      "sha256": "c0ac39853f193a2d"
+      "sha256": "dd634e9a8eee296c"
     },
     {
       "file": "real_017_shirt_raglan_S_M_rotS.json",
+      "image_index": 3,
       "garment": "shirt_raglan",
       "category": "shirt",
       "source_image": "1798096245129_63046838229704615_2417661275294592245_0499e3ff44570c4742d190f37da3f43b.jpg",
@@ -305,12 +319,13 @@
       "rotation_mode": "S",
       "num_types": 14,
       "total_qty": 22,
-      "set_area_mm2": 2988917.8,
+      "set_area_mm2": 2905262.3,
       "theoretical_U": 3,
-      "sha256": "c3abccd68ee7f44b"
+      "sha256": "29bed7f1f6eccc8b"
     },
     {
       "file": "real_018_shirt_raglan_M_L_rotZ.json",
+      "image_index": 3,
       "garment": "shirt_raglan",
       "category": "shirt",
       "source_image": "1798096245129_63046838229704615_2417661275294592245_0499e3ff44570c4742d190f37da3f43b.jpg",
@@ -321,12 +336,13 @@
       "rotation_mode": "Z",
       "num_types": 14,
       "total_qty": 22,
-      "set_area_mm2": 3149857.8,
+      "set_area_mm2": 3061698.8,
       "theoretical_U": 2,
-      "sha256": "9303ecc9aaa7dd8d"
+      "sha256": "b9f060f0b787c170"
     },
     {
       "file": "real_019_tshirt_basic_L_rotB.json",
+      "image_index": 4,
       "garment": "tshirt_basic",
       "category": "tshirt",
       "source_image": "1798096259273_63046838229704615_2417661275294592245_9c7483c1f2f8dc9136eaeef166516f87.jpg",
@@ -336,12 +352,13 @@
       "rotation_mode": "B",
       "num_types": 3,
       "total_qty": 4,
-      "set_area_mm2": 974241.7,
+      "set_area_mm2": 971939.7,
       "theoretical_U": 9,
-      "sha256": "e654f75333954b57"
+      "sha256": "48dffa819f53cea2"
     },
     {
       "file": "real_020_tshirt_basic_XXL_rotB.json",
+      "image_index": 4,
       "garment": "tshirt_basic",
       "category": "tshirt",
       "source_image": "1798096259273_63046838229704615_2417661275294592245_9c7483c1f2f8dc9136eaeef166516f87.jpg",
@@ -351,12 +368,13 @@
       "rotation_mode": "B",
       "num_types": 3,
       "total_qty": 4,
-      "set_area_mm2": 1094491.4,
+      "set_area_mm2": 1091904.5,
       "theoretical_U": 8,
-      "sha256": "96e5fe4d98129c29"
+      "sha256": "36fcca96950dcacc"
     },
     {
       "file": "real_021_tshirt_basic_S_rotS.json",
+      "image_index": 4,
       "garment": "tshirt_basic",
       "category": "tshirt",
       "source_image": "1798096259273_63046838229704615_2417661275294592245_9c7483c1f2f8dc9136eaeef166516f87.jpg",
@@ -366,12 +384,13 @@
       "rotation_mode": "S",
       "num_types": 3,
       "total_qty": 4,
-      "set_area_mm2": 795590.8,
+      "set_area_mm2": 793711.6,
       "theoretical_U": 11,
-      "sha256": "495aa75b0a3b644a"
+      "sha256": "94478509557d62bf"
     },
     {
       "file": "real_022_tshirt_basic_S_M_rotB.json",
+      "image_index": 4,
       "garment": "tshirt_basic",
       "category": "tshirt",
       "source_image": "1798096259273_63046838229704615_2417661275294592245_9c7483c1f2f8dc9136eaeef166516f87.jpg",
@@ -382,12 +401,13 @@
       "rotation_mode": "B",
       "num_types": 6,
       "total_qty": 8,
-      "set_area_mm2": 1644152.2,
+      "set_area_mm2": 1640266.8,
       "theoretical_U": 5,
-      "sha256": "cfe0bfdddc90d011"
+      "sha256": "3fa6c6e515834b6a"
     },
     {
       "file": "real_023_tshirt_basic_M_L_rotS.json",
+      "image_index": 4,
       "garment": "tshirt_basic",
       "category": "tshirt",
       "source_image": "1798096259273_63046838229704615_2417661275294592245_9c7483c1f2f8dc9136eaeef166516f87.jpg",
@@ -398,12 +418,13 @@
       "rotation_mode": "S",
       "num_types": 6,
       "total_qty": 8,
-      "set_area_mm2": 1771117.5,
+      "set_area_mm2": 1766932.5,
       "theoretical_U": 5,
-      "sha256": "0d5ab0eab6293179"
+      "sha256": "7e938ebc0c281e8a"
     },
     {
       "file": "real_024_tshirt_basic_L_XL_rotZ.json",
+      "image_index": 4,
       "garment": "tshirt_basic",
       "category": "tshirt",
       "source_image": "1798096259273_63046838229704615_2417661275294592245_9c7483c1f2f8dc9136eaeef166516f87.jpg",
@@ -414,12 +435,13 @@
       "rotation_mode": "Z",
       "num_types": 6,
       "total_qty": 8,
-      "set_area_mm2": 2002719.5,
+      "set_area_mm2": 1997987.1,
       "theoretical_U": 4,
-      "sha256": "cd41bc8342f43b51"
+      "sha256": "19c8ac859052c99b"
     },
     {
       "file": "real_025_tshirt_uniform_XL_rotB.json",
+      "image_index": 5,
       "garment": "tshirt_uniform",
       "category": "tshirt",
       "source_image": "1798096270144_63046838229704615_2417661275294592245_9c15643cdd27616693ac65ea02ad1ea8.jpg",
@@ -427,14 +449,15 @@
         "XL"
       ],
       "rotation_mode": "B",
-      "num_types": 2,
-      "total_qty": 3,
-      "set_area_mm2": 973197.6,
-      "theoretical_U": 9,
-      "sha256": "d7901878f98f5d69"
+      "num_types": 3,
+      "total_qty": 4,
+      "set_area_mm2": 824408.1,
+      "theoretical_U": 10,
+      "sha256": "c7689cbe94407b0c"
     },
     {
       "file": "real_026_tshirt_uniform_XS_rotZ.json",
+      "image_index": 5,
       "garment": "tshirt_uniform",
       "category": "tshirt",
       "source_image": "1798096270144_63046838229704615_2417661275294592245_9c15643cdd27616693ac65ea02ad1ea8.jpg",
@@ -442,14 +465,15 @@
         "XS"
       ],
       "rotation_mode": "Z",
-      "num_types": 2,
-      "total_qty": 3,
-      "set_area_mm2": 653335.7,
-      "theoretical_U": 13,
-      "sha256": "85066571ea5bef45"
+      "num_types": 3,
+      "total_qty": 4,
+      "set_area_mm2": 553448.8,
+      "theoretical_U": 16,
+      "sha256": "bbfbf7068469bc01"
     },
     {
       "file": "real_027_tshirt_uniform_M_rotB.json",
+      "image_index": 5,
       "garment": "tshirt_uniform",
       "category": "tshirt",
       "source_image": "1798096270144_63046838229704615_2417661275294592245_9c15643cdd27616693ac65ea02ad1ea8.jpg",
@@ -457,14 +481,15 @@
         "M"
       ],
       "rotation_mode": "B",
-      "num_types": 2,
-      "total_qty": 3,
-      "set_area_mm2": 825924.4,
-      "theoretical_U": 10,
-      "sha256": "fd59fb7ea2bc1e38"
+      "num_types": 3,
+      "total_qty": 4,
+      "set_area_mm2": 699651.8,
+      "theoretical_U": 12,
+      "sha256": "c46c026c7b33b4bc"
     },
     {
       "file": "real_028_tshirt_uniform_M_L_rotS.json",
+      "image_index": 5,
       "garment": "tshirt_uniform",
       "category": "tshirt",
       "source_image": "1798096270144_63046838229704615_2417661275294592245_9c15643cdd27616693ac65ea02ad1ea8.jpg",
@@ -473,14 +498,15 @@
         "L"
       ],
       "rotation_mode": "S",
-      "num_types": 4,
-      "total_qty": 6,
-      "set_area_mm2": 1693065.4,
-      "theoretical_U": 5,
-      "sha256": "d18c594967811ecf"
+      "num_types": 6,
+      "total_qty": 8,
+      "set_area_mm2": 1434217.4,
+      "theoretical_U": 6,
+      "sha256": "f40c386dc1ebd84c"
     },
     {
       "file": "real_029_tshirt_uniform_L_XL_rotB.json",
+      "image_index": 5,
       "garment": "tshirt_uniform",
       "category": "tshirt",
       "source_image": "1798096270144_63046838229704615_2417661275294592245_9c15643cdd27616693ac65ea02ad1ea8.jpg",
@@ -489,14 +515,15 @@
         "XL"
       ],
       "rotation_mode": "B",
-      "num_types": 4,
-      "total_qty": 6,
-      "set_area_mm2": 1781149.6,
+      "num_types": 6,
+      "total_qty": 8,
+      "set_area_mm2": 1508834.9,
       "theoretical_U": 5,
-      "sha256": "800b20e710016d60"
+      "sha256": "c4fe7a83cf40a518"
     },
     {
       "file": "real_030_tshirt_uniform_S_M_L_rotZ.json",
+      "image_index": 5,
       "garment": "tshirt_uniform",
       "category": "tshirt",
       "source_image": "1798096270144_63046838229704615_2417661275294592245_9c15643cdd27616693ac65ea02ad1ea8.jpg",
@@ -506,14 +533,15 @@
         "L"
       ],
       "rotation_mode": "Z",
-      "num_types": 6,
-      "total_qty": 9,
-      "set_area_mm2": 2453404.5,
-      "theoretical_U": 3,
-      "sha256": "68c82d15ed9acc04"
+      "num_types": 9,
+      "total_qty": 12,
+      "set_area_mm2": 2078311.1,
+      "theoretical_U": 4,
+      "sha256": "81bb4a5b56542f38"
     },
     {
       "file": "real_031_dress_midi_XXL_rotS.json",
+      "image_index": 6,
       "garment": "dress_midi",
       "category": "dress",
       "source_image": "1798096286605_63046838229704615_2417661275294592245_6fc416dd7dfb818391e8a0ebe0f14d75.jpg",
@@ -521,14 +549,15 @@
         "XXL"
       ],
       "rotation_mode": "S",
-      "num_types": 3,
-      "total_qty": 4,
-      "set_area_mm2": 658453.8,
-      "theoretical_U": 13,
-      "sha256": "2a079c6b7c0f1af6"
+      "num_types": 6,
+      "total_qty": 12,
+      "set_area_mm2": 1220480.2,
+      "theoretical_U": 7,
+      "sha256": "97dd1733da3e8489"
     },
     {
       "file": "real_032_dress_midi_S_rotB.json",
+      "image_index": 6,
       "garment": "dress_midi",
       "category": "dress",
       "source_image": "1798096286605_63046838229704615_2417661275294592245_6fc416dd7dfb818391e8a0ebe0f14d75.jpg",
@@ -536,14 +565,15 @@
         "S"
       ],
       "rotation_mode": "B",
-      "num_types": 3,
-      "total_qty": 4,
-      "set_area_mm2": 483820.9,
-      "theoretical_U": 18,
-      "sha256": "d1b10941fbb12043"
+      "num_types": 6,
+      "total_qty": 12,
+      "set_area_mm2": 896788.3,
+      "theoretical_U": 10,
+      "sha256": "ba454007e995491f"
     },
     {
       "file": "real_033_dress_midi_L_rotZ.json",
+      "image_index": 6,
       "garment": "dress_midi",
       "category": "dress",
       "source_image": "1798096286605_63046838229704615_2417661275294592245_6fc416dd7dfb818391e8a0ebe0f14d75.jpg",
@@ -551,14 +581,15 @@
         "L"
       ],
       "rotation_mode": "Z",
-      "num_types": 3,
-      "total_qty": 4,
-      "set_area_mm2": 578528.0,
-      "theoretical_U": 15,
-      "sha256": "ac557dd4a252b8ee"
+      "num_types": 6,
+      "total_qty": 12,
+      "set_area_mm2": 1072332.4,
+      "theoretical_U": 8,
+      "sha256": "799b70d2a297d68d"
     },
     {
       "file": "real_034_dress_midi_L_XL_rotS.json",
+      "image_index": 6,
       "garment": "dress_midi",
       "category": "dress",
       "source_image": "1798096286605_63046838229704615_2417661275294592245_6fc416dd7dfb818391e8a0ebe0f14d75.jpg",
@@ -567,14 +598,15 @@
         "XL"
       ],
       "rotation_mode": "S",
-      "num_types": 6,
-      "total_qty": 8,
-      "set_area_mm2": 1191589.7,
-      "theoretical_U": 7,
-      "sha256": "2b0818d05a4eed5d"
+      "num_types": 12,
+      "total_qty": 24,
+      "set_area_mm2": 2208678.1,
+      "theoretical_U": 4,
+      "sha256": "302222d92e0f0c32"
     },
     {
       "file": "real_035_dress_midi_S_M_L_rotZ.json",
+      "image_index": 6,
       "garment": "dress_midi",
       "category": "dress",
       "source_image": "1798096286605_63046838229704615_2417661275294592245_6fc416dd7dfb818391e8a0ebe0f14d75.jpg",
@@ -584,14 +616,15 @@
         "L"
       ],
       "rotation_mode": "Z",
-      "num_types": 9,
-      "total_qty": 12,
-      "set_area_mm2": 1579886.7,
-      "theoretical_U": 5,
-      "sha256": "ade5ba49d4828128"
+      "num_types": 18,
+      "total_qty": 36,
+      "set_area_mm2": 2928407.5,
+      "theoretical_U": 3,
+      "sha256": "04c1022d78665ed5"
     },
     {
       "file": "real_036_dress_midi_M_L_XL_rotZ.json",
+      "image_index": 6,
       "garment": "dress_midi",
       "category": "dress",
       "source_image": "1798096286605_63046838229704615_2417661275294592245_6fc416dd7dfb818391e8a0ebe0f14d75.jpg",
@@ -601,14 +634,15 @@
         "XL"
       ],
       "rotation_mode": "Z",
-      "num_types": 9,
-      "total_qty": 12,
-      "set_area_mm2": 1706914.3,
-      "theoretical_U": 5,
-      "sha256": "74c35482b5ef1796"
+      "num_types": 18,
+      "total_qty": 36,
+      "set_area_mm2": 3163856.6,
+      "theoretical_U": 2,
+      "sha256": "6ba9642d643fd4f4"
     },
     {
       "file": "real_037_jeans_men_a0_XS_rotZ.json",
+      "image_index": 7,
       "garment": "jeans_men_a0",
       "category": "pants",
       "source_image": "1798096316561_63046838229704615_2417661275294592245_1be811843050fa2b47cf5de4a0c9ea5b.jpg",
@@ -616,14 +650,15 @@
         "XS"
       ],
       "rotation_mode": "Z",
-      "num_types": 10,
-      "total_qty": 16,
-      "set_area_mm2": 1127305.8,
+      "num_types": 12,
+      "total_qty": 18,
+      "set_area_mm2": 1228531.5,
       "theoretical_U": 7,
-      "sha256": "6f588368bb2347ff"
+      "sha256": "6354d58f31738105"
     },
     {
       "file": "real_038_jeans_men_a0_M_rotS.json",
+      "image_index": 7,
       "garment": "jeans_men_a0",
       "category": "pants",
       "source_image": "1798096316561_63046838229704615_2417661275294592245_1be811843050fa2b47cf5de4a0c9ea5b.jpg",
@@ -631,14 +666,15 @@
         "M"
       ],
       "rotation_mode": "S",
-      "num_types": 10,
-      "total_qty": 16,
-      "set_area_mm2": 1385811.7,
-      "theoretical_U": 6,
-      "sha256": "e6182fbdd3bd7b1b"
+      "num_types": 12,
+      "total_qty": 18,
+      "set_area_mm2": 1510248.7,
+      "theoretical_U": 5,
+      "sha256": "0868fae7948d49d5"
     },
     {
       "file": "real_039_jeans_men_a0_XL_rotS.json",
+      "image_index": 7,
       "garment": "jeans_men_a0",
       "category": "pants",
       "source_image": "1798096316561_63046838229704615_2417661275294592245_1be811843050fa2b47cf5de4a0c9ea5b.jpg",
@@ -646,14 +682,15 @@
         "XL"
       ],
       "rotation_mode": "S",
-      "num_types": 10,
-      "total_qty": 16,
-      "set_area_mm2": 1579414.1,
+      "num_types": 12,
+      "total_qty": 18,
+      "set_area_mm2": 1721235.4,
       "theoretical_U": 5,
-      "sha256": "f219fdc0be0c847c"
+      "sha256": "90ca51dc183ee545"
     },
     {
       "file": "real_040_jeans_men_a0_S_M_rotS.json",
+      "image_index": 7,
       "garment": "jeans_men_a0",
       "category": "pants",
       "source_image": "1798096316561_63046838229704615_2417661275294592245_1be811843050fa2b47cf5de4a0c9ea5b.jpg",
@@ -662,14 +699,15 @@
         "M"
       ],
       "rotation_mode": "S",
-      "num_types": 20,
-      "total_qty": 32,
-      "set_area_mm2": 2677538.2,
+      "num_types": 24,
+      "total_qty": 36,
+      "set_area_mm2": 2917967.2,
       "theoretical_U": 3,
-      "sha256": "cb23be241ea6348e"
+      "sha256": "c4b745732854c4db"
     },
     {
       "file": "real_041_jeans_men_a0_M_L_rotS.json",
+      "image_index": 7,
       "garment": "jeans_men_a0",
       "category": "pants",
       "source_image": "1798096316561_63046838229704615_2417661275294592245_1be811843050fa2b47cf5de4a0c9ea5b.jpg",
@@ -678,14 +716,15 @@
         "L"
       ],
       "rotation_mode": "S",
-      "num_types": 20,
-      "total_qty": 32,
-      "set_area_mm2": 2916497.6,
-      "theoretical_U": 3,
-      "sha256": "5306c6e6665d0d5b"
+      "num_types": 24,
+      "total_qty": 36,
+      "set_area_mm2": 3178384.9,
+      "theoretical_U": 2,
+      "sha256": "3c4c6c0c687b3c91"
     },
     {
       "file": "real_042_jeans_men_a0_S_M_rotB.json",
+      "image_index": 7,
       "garment": "jeans_men_a0",
       "category": "pants",
       "source_image": "1798096316561_63046838229704615_2417661275294592245_1be811843050fa2b47cf5de4a0c9ea5b.jpg",
@@ -694,14 +733,15 @@
         "M"
       ],
       "rotation_mode": "B",
-      "num_types": 20,
-      "total_qty": 32,
-      "set_area_mm2": 2462061.8,
+      "num_types": 24,
+      "total_qty": 36,
+      "set_area_mm2": 2683144.1,
       "theoretical_U": 3,
-      "sha256": "af43f0455a09643d"
+      "sha256": "ab74e384ca4419f1"
     },
     {
       "file": "real_043_denim_jacket_S_rotZ.json",
+      "image_index": 8,
       "garment": "denim_jacket",
       "category": "jacket",
       "source_image": "1798096385003_63046838229704615_2417661275294592245_3977604c6b675c506e3696c679778764.jpg",
@@ -710,13 +750,14 @@
       ],
       "rotation_mode": "Z",
       "num_types": 12,
-      "total_qty": 20,
-      "set_area_mm2": 919470.5,
-      "theoretical_U": 9,
-      "sha256": "e0c06132fdbef20e"
+      "total_qty": 18,
+      "set_area_mm2": 567322.0,
+      "theoretical_U": 15,
+      "sha256": "ecb1305cfaf3b147"
     },
     {
       "file": "real_044_denim_jacket_L_rotS.json",
+      "image_index": 8,
       "garment": "denim_jacket",
       "category": "jacket",
       "source_image": "1798096385003_63046838229704615_2417661275294592245_3977604c6b675c506e3696c679778764.jpg",
@@ -725,13 +766,14 @@
       ],
       "rotation_mode": "S",
       "num_types": 12,
-      "total_qty": 20,
-      "set_area_mm2": 1128621.2,
-      "theoretical_U": 7,
-      "sha256": "5b70fa56863afe74"
+      "total_qty": 18,
+      "set_area_mm2": 696370.1,
+      "theoretical_U": 12,
+      "sha256": "688e4e0a64528d01"
     },
     {
       "file": "real_045_denim_jacket_XXL_rotS.json",
+      "image_index": 8,
       "garment": "denim_jacket",
       "category": "jacket",
       "source_image": "1798096385003_63046838229704615_2417661275294592245_3977604c6b675c506e3696c679778764.jpg",
@@ -740,13 +782,14 @@
       ],
       "rotation_mode": "S",
       "num_types": 12,
-      "total_qty": 20,
-      "set_area_mm2": 1301985.3,
-      "theoretical_U": 6,
-      "sha256": "c28abc4938e2f0f6"
+      "total_qty": 18,
+      "set_area_mm2": 803336.7,
+      "theoretical_U": 11,
+      "sha256": "c6649fbb29294fdc"
     },
     {
       "file": "real_046_denim_jacket_M_L_rotS.json",
+      "image_index": 8,
       "garment": "denim_jacket",
       "category": "jacket",
       "source_image": "1798096385003_63046838229704615_2417661275294592245_3977604c6b675c506e3696c679778764.jpg",
@@ -756,13 +799,14 @@
       ],
       "rotation_mode": "S",
       "num_types": 24,
-      "total_qty": 40,
-      "set_area_mm2": 2051659.7,
-      "theoretical_U": 4,
-      "sha256": "bc3ab8e76a58d9ba"
+      "total_qty": 36,
+      "set_area_mm2": 1265892.2,
+      "theoretical_U": 7,
+      "sha256": "6baddcf84087566c"
     },
     {
       "file": "real_047_denim_jacket_S_M_rotS.json",
+      "image_index": 8,
       "garment": "denim_jacket",
       "category": "jacket",
       "source_image": "1798096385003_63046838229704615_2417661275294592245_3977604c6b675c506e3696c679778764.jpg",
@@ -772,13 +816,14 @@
       ],
       "rotation_mode": "S",
       "num_types": 24,
-      "total_qty": 40,
-      "set_area_mm2": 1919748.3,
-      "theoretical_U": 4,
-      "sha256": "7c07b95f2fdc237e"
+      "total_qty": 36,
+      "set_area_mm2": 1184503.5,
+      "theoretical_U": 7,
+      "sha256": "1c830c70748b8a2d"
     },
     {
       "file": "real_048_denim_jacket_S_M_rotB.json",
+      "image_index": 8,
       "garment": "denim_jacket",
       "category": "jacket",
       "source_image": "1798096385003_63046838229704615_2417661275294592245_3977604c6b675c506e3696c679778764.jpg",
@@ -788,13 +833,14 @@
       ],
       "rotation_mode": "B",
       "num_types": 24,
-      "total_qty": 40,
-      "set_area_mm2": 1896980.8,
-      "theoretical_U": 4,
-      "sha256": "3ad33a174606c8d9"
+      "total_qty": 36,
+      "set_area_mm2": 1170454.3,
+      "theoretical_U": 7,
+      "sha256": "319d9a76254f0337"
     },
     {
       "file": "real_049_field_jacket_M_rotS.json",
+      "image_index": 9,
       "garment": "field_jacket",
       "category": "jacket",
       "source_image": "1798096397873_63046838229704615_2417661275294592245_08bbd367cf5f6cb6a29595a2ce5e47a3.jpg",
@@ -802,14 +848,15 @@
         "M"
       ],
       "rotation_mode": "S",
-      "num_types": 3,
-      "total_qty": 4,
-      "set_area_mm2": 822781.0,
-      "theoretical_U": 10,
-      "sha256": "8560dbd8da9203dd"
+      "num_types": 4,
+      "total_qty": 7,
+      "set_area_mm2": 1190360.8,
+      "theoretical_U": 7,
+      "sha256": "42d22ce12531ea37"
     },
     {
       "file": "real_050_field_jacket_XL_rotS.json",
+      "image_index": 9,
       "garment": "field_jacket",
       "category": "jacket",
       "source_image": "1798096397873_63046838229704615_2417661275294592245_08bbd367cf5f6cb6a29595a2ce5e47a3.jpg",
@@ -817,14 +864,15 @@
         "XL"
       ],
       "rotation_mode": "S",
-      "num_types": 3,
-      "total_qty": 4,
-      "set_area_mm2": 960339.5,
-      "theoretical_U": 9,
-      "sha256": "6e86281b568ed421"
+      "num_types": 4,
+      "total_qty": 7,
+      "set_area_mm2": 1389372.6,
+      "theoretical_U": 6,
+      "sha256": "dd6873d118184f7c"
     },
     {
       "file": "real_051_field_jacket_XS_rotB.json",
+      "image_index": 9,
       "garment": "field_jacket",
       "category": "jacket",
       "source_image": "1798096397873_63046838229704615_2417661275294592245_08bbd367cf5f6cb6a29595a2ce5e47a3.jpg",
@@ -832,14 +880,15 @@
         "XS"
       ],
       "rotation_mode": "B",
-      "num_types": 3,
-      "total_qty": 4,
-      "set_area_mm2": 640484.8,
-      "theoretical_U": 14,
-      "sha256": "6a8ebce8d00ca41a"
+      "num_types": 4,
+      "total_qty": 7,
+      "set_area_mm2": 926623.0,
+      "theoretical_U": 9,
+      "sha256": "86660e232dee90e2"
     },
     {
       "file": "real_052_field_jacket_S_M_L_XL_rotB.json",
+      "image_index": 9,
       "garment": "field_jacket",
       "category": "jacket",
       "source_image": "1798096397873_63046838229704615_2417661275294592245_08bbd367cf5f6cb6a29595a2ce5e47a3.jpg",
@@ -850,14 +899,15 @@
         "XL"
       ],
       "rotation_mode": "B",
-      "num_types": 12,
-      "total_qty": 16,
-      "set_area_mm2": 3508099.3,
-      "theoretical_U": 2,
-      "sha256": "7ace088130a28617"
+      "num_types": 16,
+      "total_qty": 28,
+      "set_area_mm2": 5075353.1,
+      "theoretical_U": 1,
+      "sha256": "44ec6e09f3ffd1f2"
     },
     {
       "file": "real_053_field_jacket_S_M_rotZ.json",
+      "image_index": 9,
       "garment": "field_jacket",
       "category": "jacket",
       "source_image": "1798096397873_63046838229704615_2417661275294592245_08bbd367cf5f6cb6a29595a2ce5e47a3.jpg",
@@ -866,14 +916,15 @@
         "M"
       ],
       "rotation_mode": "Z",
-      "num_types": 6,
-      "total_qty": 8,
-      "set_area_mm2": 1519270.9,
-      "theoretical_U": 5,
-      "sha256": "7f8a3020b8e1ba3d"
+      "num_types": 8,
+      "total_qty": 14,
+      "set_area_mm2": 2198009.7,
+      "theoretical_U": 4,
+      "sha256": "8ae92b5f41d57698"
     },
     {
       "file": "real_054_field_jacket_M_L_rotB.json",
+      "image_index": 9,
       "garment": "field_jacket",
       "category": "jacket",
       "source_image": "1798096397873_63046838229704615_2417661275294592245_08bbd367cf5f6cb6a29595a2ce5e47a3.jpg",
@@ -882,14 +933,15 @@
         "L"
       ],
       "rotation_mode": "B",
-      "num_types": 6,
-      "total_qty": 8,
-      "set_area_mm2": 1593127.7,
-      "theoretical_U": 5,
-      "sha256": "716a5204280ff8bd"
+      "num_types": 8,
+      "total_qty": 14,
+      "set_area_mm2": 2304861.7,
+      "theoretical_U": 3,
+      "sha256": "8cba32e656fd47cb"
     },
     {
       "file": "real_055_shirt_short_sleeve_L_rotS.json",
+      "image_index": 10,
       "garment": "shirt_short_sleeve",
       "category": "shirt",
       "source_image": "49e6c3476b73888ee499f72229e40b26.jpg",
@@ -897,14 +949,15 @@
         "L"
       ],
       "rotation_mode": "S",
-      "num_types": 4,
-      "total_qty": 6,
-      "set_area_mm2": 728055.9,
+      "num_types": 5,
+      "total_qty": 7,
+      "set_area_mm2": 712310.5,
       "theoretical_U": 12,
-      "sha256": "22c0a14c3346eb04"
+      "sha256": "55f7acc5ec17dc30"
     },
     {
       "file": "real_056_shirt_short_sleeve_XXL_rotB.json",
+      "image_index": 10,
       "garment": "shirt_short_sleeve",
       "category": "shirt",
       "source_image": "49e6c3476b73888ee499f72229e40b26.jpg",
@@ -912,14 +965,15 @@
         "XXL"
       ],
       "rotation_mode": "B",
-      "num_types": 4,
-      "total_qty": 6,
-      "set_area_mm2": 855253.0,
+      "num_types": 5,
+      "total_qty": 7,
+      "set_area_mm2": 836758.2,
       "theoretical_U": 10,
-      "sha256": "a3e26ca7d3e65c73"
+      "sha256": "bac2984a8dee8cf5"
     },
     {
       "file": "real_057_shirt_short_sleeve_S_rotB.json",
+      "image_index": 10,
       "garment": "shirt_short_sleeve",
       "category": "shirt",
       "source_image": "49e6c3476b73888ee499f72229e40b26.jpg",
@@ -927,14 +981,15 @@
         "S"
       ],
       "rotation_mode": "B",
-      "num_types": 4,
-      "total_qty": 6,
-      "set_area_mm2": 634092.8,
+      "num_types": 5,
+      "total_qty": 7,
+      "set_area_mm2": 620379.8,
       "theoretical_U": 14,
-      "sha256": "0dac1a6fa864d3fe"
+      "sha256": "22217e6088be7e2a"
     },
     {
       "file": "real_058_shirt_short_sleeve_S_M_rotZ.json",
+      "image_index": 10,
       "garment": "shirt_short_sleeve",
       "category": "shirt",
       "source_image": "49e6c3476b73888ee499f72229e40b26.jpg",
@@ -943,14 +998,15 @@
         "M"
       ],
       "rotation_mode": "Z",
-      "num_types": 8,
-      "total_qty": 12,
-      "set_area_mm2": 1349414.9,
+      "num_types": 10,
+      "total_qty": 14,
+      "set_area_mm2": 1320233.7,
       "theoretical_U": 6,
-      "sha256": "6c770b7b3e6c6796"
+      "sha256": "85529c8caa128889"
     },
     {
       "file": "real_059_shirt_short_sleeve_M_L_rotB.json",
+      "image_index": 10,
       "garment": "shirt_short_sleeve",
       "category": "shirt",
       "source_image": "49e6c3476b73888ee499f72229e40b26.jpg",
@@ -959,14 +1015,15 @@
         "L"
       ],
       "rotation_mode": "B",
-      "num_types": 8,
-      "total_qty": 12,
-      "set_area_mm2": 1394327.7,
+      "num_types": 10,
+      "total_qty": 14,
+      "set_area_mm2": 1364176.7,
       "theoretical_U": 6,
-      "sha256": "f56c31295470fac4"
+      "sha256": "c307237b1de78d70"
     },
     {
       "file": "real_060_shirt_short_sleeve_L_XL_rotB.json",
+      "image_index": 10,
       "garment": "shirt_short_sleeve",
       "category": "shirt",
       "source_image": "49e6c3476b73888ee499f72229e40b26.jpg",
@@ -975,14 +1032,15 @@
         "XL"
       ],
       "rotation_mode": "B",
-      "num_types": 8,
-      "total_qty": 12,
-      "set_area_mm2": 1636647.3,
+      "num_types": 10,
+      "total_qty": 14,
+      "set_area_mm2": 1601255.1,
       "theoretical_U": 5,
-      "sha256": "e6003cf3bc330df0"
+      "sha256": "92cfb6544f3a856d"
     },
     {
       "file": "real_061_cargo_pants_XL_rotZ.json",
+      "image_index": 11,
       "garment": "cargo_pants",
       "category": "pants",
       "source_image": "56047f4b4ec1864fa09946d81aa8b1d2.jpg",
@@ -992,12 +1050,13 @@
       "rotation_mode": "Z",
       "num_types": 5,
       "total_qty": 9,
-      "set_area_mm2": 2144712.8,
+      "set_area_mm2": 2199153.8,
       "theoretical_U": 4,
-      "sha256": "68d88af3d2e3c8a3"
+      "sha256": "8bf5905018a1a057"
     },
     {
       "file": "real_062_cargo_pants_XS_rotS.json",
+      "image_index": 11,
       "garment": "cargo_pants",
       "category": "pants",
       "source_image": "56047f4b4ec1864fa09946d81aa8b1d2.jpg",
@@ -1007,12 +1066,13 @@
       "rotation_mode": "S",
       "num_types": 5,
       "total_qty": 9,
-      "set_area_mm2": 1462129.5,
+      "set_area_mm2": 1499241.7,
       "theoretical_U": 6,
-      "sha256": "cc2bc4cb29daae69"
+      "sha256": "6e28e5bad1fb9513"
     },
     {
       "file": "real_063_cargo_pants_M_rotZ.json",
+      "image_index": 11,
       "garment": "cargo_pants",
       "category": "pants",
       "source_image": "56047f4b4ec1864fa09946d81aa8b1d2.jpg",
@@ -1022,12 +1082,13 @@
       "rotation_mode": "Z",
       "num_types": 5,
       "total_qty": 9,
-      "set_area_mm2": 1838899.4,
+      "set_area_mm2": 1885576.3,
       "theoretical_U": 4,
-      "sha256": "02ab0b4fbb39ad94"
+      "sha256": "f9426c630a311cce"
     },
     {
       "file": "real_064_cargo_pants_M_L_rotB.json",
+      "image_index": 11,
       "garment": "cargo_pants",
       "category": "pants",
       "source_image": "56047f4b4ec1864fa09946d81aa8b1d2.jpg",
@@ -1038,12 +1099,13 @@
       "rotation_mode": "B",
       "num_types": 10,
       "total_qty": 18,
-      "set_area_mm2": 3697389.1,
+      "set_area_mm2": 3791240.1,
       "theoretical_U": 2,
-      "sha256": "bae12431be193dbd"
+      "sha256": "71b69d819ca62db4"
     },
     {
       "file": "real_065_cargo_pants_L_XL_rotB.json",
+      "image_index": 11,
       "garment": "cargo_pants",
       "category": "pants",
       "source_image": "56047f4b4ec1864fa09946d81aa8b1d2.jpg",
@@ -1054,12 +1116,13 @@
       "rotation_mode": "B",
       "num_types": 10,
       "total_qty": 18,
-      "set_area_mm2": 4396217.6,
-      "theoretical_U": 2,
-      "sha256": "e2a7e0c0ee829464"
+      "set_area_mm2": 4507810.3,
+      "theoretical_U": 1,
+      "sha256": "b87ea0161e94c39b"
     },
     {
       "file": "real_066_bucket_hat_XXL_rotZ.json",
+      "image_index": 12,
       "garment": "bucket_hat",
       "category": "hat",
       "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
@@ -1069,12 +1132,13 @@
       "rotation_mode": "Z",
       "num_types": 3,
       "total_qty": 5,
-      "set_area_mm2": 406093.3,
-      "theoretical_U": 22,
-      "sha256": "a9543e8988b2589d"
+      "set_area_mm2": 263043.5,
+      "theoretical_U": 34,
+      "sha256": "7482dd623b901e2d"
     },
     {
       "file": "real_067_bucket_hat_S_rotZ.json",
+      "image_index": 12,
       "garment": "bucket_hat",
       "category": "hat",
       "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
@@ -1084,12 +1148,13 @@
       "rotation_mode": "Z",
       "num_types": 3,
       "total_qty": 5,
-      "set_area_mm2": 280742.3,
-      "theoretical_U": 32,
-      "sha256": "aa63b4772f8457cd"
+      "set_area_mm2": 183816.9,
+      "theoretical_U": 48,
+      "sha256": "c8e0c244dd1f5972"
     },
     {
       "file": "real_068_bucket_hat_L_rotB.json",
+      "image_index": 12,
       "garment": "bucket_hat",
       "category": "hat",
       "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
@@ -1099,12 +1164,13 @@
       "rotation_mode": "B",
       "num_types": 3,
       "total_qty": 5,
-      "set_area_mm2": 352782.0,
-      "theoretical_U": 25,
-      "sha256": "81d15350f2ae4b97"
+      "set_area_mm2": 227879.2,
+      "theoretical_U": 39,
+      "sha256": "0f1063b5a00571d6"
     },
     {
       "file": "real_069_bucket_hat_L_XL_rotZ.json",
+      "image_index": 12,
       "garment": "bucket_hat",
       "category": "hat",
       "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
@@ -1115,12 +1181,13 @@
       "rotation_mode": "Z",
       "num_types": 6,
       "total_qty": 10,
-      "set_area_mm2": 737167.9,
-      "theoretical_U": 12,
-      "sha256": "87d022f17821fa9c"
+      "set_area_mm2": 482662.6,
+      "theoretical_U": 18,
+      "sha256": "8d66f2f3cfe1acda"
     },
     {
       "file": "real_070_bucket_hat_S_M_L_rotS.json",
+      "image_index": 12,
       "garment": "bucket_hat",
       "category": "hat",
       "source_image": "5b90a7b8a3f2214f8dc14e4d1bfdf731.jpg",
@@ -1132,12 +1199,13 @@
       "rotation_mode": "S",
       "num_types": 9,
       "total_qty": 15,
-      "set_area_mm2": 994125.0,
-      "theoretical_U": 9,
-      "sha256": "f86d08eef7d58b53"
+      "set_area_mm2": 643525.8,
+      "theoretical_U": 13,
+      "sha256": "4de223d6db69c6d9"
     },
     {
       "file": "real_071_trousers_dress_XS_rotZ.json",
+      "image_index": 13,
       "garment": "trousers_dress",
       "category": "pants",
       "source_image": "69af0e28d2c7c0833452d938d72bd1e2.jpg",
@@ -1147,12 +1215,13 @@
       "rotation_mode": "Z",
       "num_types": 2,
       "total_qty": 4,
-      "set_area_mm2": 495849.7,
-      "theoretical_U": 18,
-      "sha256": "fa0486ccca9ac02e"
+      "set_area_mm2": 713429.2,
+      "theoretical_U": 12,
+      "sha256": "86919dbe8d977aa7"
     },
     {
       "file": "real_072_trousers_dress_M_rotB.json",
+      "image_index": 13,
       "garment": "trousers_dress",
       "category": "pants",
       "source_image": "69af0e28d2c7c0833452d938d72bd1e2.jpg",
@@ -1162,12 +1231,13 @@
       "rotation_mode": "B",
       "num_types": 2,
       "total_qty": 4,
-      "set_area_mm2": 606302.8,
-      "theoretical_U": 14,
-      "sha256": "e80088e592b80c93"
+      "set_area_mm2": 872346.8,
+      "theoretical_U": 10,
+      "sha256": "8711713bf422943e"
     },
     {
       "file": "real_073_trousers_dress_XL_rotS.json",
+      "image_index": 13,
       "garment": "trousers_dress",
       "category": "pants",
       "source_image": "69af0e28d2c7c0833452d938d72bd1e2.jpg",
@@ -1177,12 +1247,13 @@
       "rotation_mode": "S",
       "num_types": 2,
       "total_qty": 4,
-      "set_area_mm2": 714117.7,
-      "theoretical_U": 12,
-      "sha256": "978fc7b792421e5d"
+      "set_area_mm2": 1027471.2,
+      "theoretical_U": 8,
+      "sha256": "6be3f8dd4666ce61"
     },
     {
       "file": "real_074_trousers_dress_S_M_L_rotS.json",
+      "image_index": 13,
       "garment": "trousers_dress",
       "category": "pants",
       "source_image": "69af0e28d2c7c0833452d938d72bd1e2.jpg",
@@ -1194,12 +1265,13 @@
       "rotation_mode": "S",
       "num_types": 6,
       "total_qty": 12,
-      "set_area_mm2": 1831081.6,
-      "theoretical_U": 4,
-      "sha256": "991dfb556d46de4d"
+      "set_area_mm2": 2634558.2,
+      "theoretical_U": 3,
+      "sha256": "27b7a93057e071c1"
     },
     {
       "file": "real_075_trousers_dress_M_L_XL_rotB.json",
+      "image_index": 13,
       "garment": "trousers_dress",
       "category": "pants",
       "source_image": "69af0e28d2c7c0833452d938d72bd1e2.jpg",
@@ -1211,12 +1283,13 @@
       "rotation_mode": "B",
       "num_types": 6,
       "total_qty": 12,
-      "set_area_mm2": 1972365.6,
-      "theoretical_U": 4,
-      "sha256": "1136ed992b33f2a8"
+      "set_area_mm2": 2837835.1,
+      "theoretical_U": 3,
+      "sha256": "1380b6ab1f2bcb68"
     },
     {
       "file": "real_076_casual_shorts_S_rotZ.json",
+      "image_index": 14,
       "garment": "casual_shorts",
       "category": "shorts",
       "source_image": "833adee9e8e23aa8b8bc396202c71dc3.jpg",
@@ -1226,12 +1299,13 @@
       "rotation_mode": "Z",
       "num_types": 4,
       "total_qty": 6,
-      "set_area_mm2": 502393.4,
+      "set_area_mm2": 505362.6,
       "theoretical_U": 17,
-      "sha256": "48fce7d961d2df83"
+      "sha256": "7ae0d648d5f7c9fd"
     },
     {
       "file": "real_077_casual_shorts_L_rotZ.json",
+      "image_index": 14,
       "garment": "casual_shorts",
       "category": "shorts",
       "source_image": "833adee9e8e23aa8b8bc396202c71dc3.jpg",
@@ -1241,12 +1315,13 @@
       "rotation_mode": "Z",
       "num_types": 4,
       "total_qty": 6,
-      "set_area_mm2": 586051.6,
+      "set_area_mm2": 589515.4,
       "theoretical_U": 15,
-      "sha256": "3c71ea41e872bcae"
+      "sha256": "747096db5ee770fa"
     },
     {
       "file": "real_078_casual_shorts_XXL_rotZ.json",
+      "image_index": 14,
       "garment": "casual_shorts",
       "category": "shorts",
       "source_image": "833adee9e8e23aa8b8bc396202c71dc3.jpg",
@@ -1256,12 +1331,13 @@
       "rotation_mode": "Z",
       "num_types": 4,
       "total_qty": 6,
-      "set_area_mm2": 684677.8,
+      "set_area_mm2": 688723.4,
       "theoretical_U": 13,
-      "sha256": "a88f73898a1cdd8f"
+      "sha256": "7c06f5ffcfa4bdd2"
     },
     {
       "file": "real_079_casual_shorts_M_L_XL_rotZ.json",
+      "image_index": 14,
       "garment": "casual_shorts",
       "category": "shorts",
       "source_image": "833adee9e8e23aa8b8bc396202c71dc3.jpg",
@@ -1273,12 +1349,13 @@
       "rotation_mode": "Z",
       "num_types": 12,
       "total_qty": 18,
-      "set_area_mm2": 1701058.4,
+      "set_area_mm2": 1711110.1,
       "theoretical_U": 5,
-      "sha256": "f42d8217e654a9a3"
+      "sha256": "d5c9ebf4a8d4415d"
     },
     {
       "file": "real_080_casual_shorts_S_M_L_XL_rotS.json",
+      "image_index": 14,
       "garment": "casual_shorts",
       "category": "shorts",
       "source_image": "833adee9e8e23aa8b8bc396202c71dc3.jpg",
@@ -1291,12 +1368,13 @@
       "rotation_mode": "S",
       "num_types": 16,
       "total_qty": 24,
-      "set_area_mm2": 2203041.2,
+      "set_area_mm2": 2216060.2,
       "theoretical_U": 4,
-      "sha256": "5fedbbb156ce45ce"
+      "sha256": "5a318c3eeb21a8cf"
     },
     {
       "file": "real_081_jogger_pants_M_rotS.json",
+      "image_index": 15,
       "garment": "jogger_pants",
       "category": "pants",
       "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
@@ -1306,12 +1384,13 @@
       "rotation_mode": "S",
       "num_types": 4,
       "total_qty": 8,
-      "set_area_mm2": 1311953.6,
-      "theoretical_U": 6,
-      "sha256": "f78209165db901b9"
+      "set_area_mm2": 1145832.3,
+      "theoretical_U": 7,
+      "sha256": "0f4bbe8656039531"
     },
     {
       "file": "real_082_jogger_pants_XL_rotS.json",
+      "image_index": 15,
       "garment": "jogger_pants",
       "category": "pants",
       "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
@@ -1321,12 +1400,13 @@
       "rotation_mode": "S",
       "num_types": 4,
       "total_qty": 8,
-      "set_area_mm2": 1551678.9,
-      "theoretical_U": 5,
-      "sha256": "1156876dee0d436b"
+      "set_area_mm2": 1355204.6,
+      "theoretical_U": 6,
+      "sha256": "d899197fc2c41e77"
     },
     {
       "file": "real_083_jogger_pants_XS_rotB.json",
+      "image_index": 15,
       "garment": "jogger_pants",
       "category": "pants",
       "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
@@ -1336,12 +1416,13 @@
       "rotation_mode": "B",
       "num_types": 4,
       "total_qty": 8,
-      "set_area_mm2": 1033293.5,
-      "theoretical_U": 8,
-      "sha256": "d63540cd5f195e7a"
+      "set_area_mm2": 902455.9,
+      "theoretical_U": 9,
+      "sha256": "c4f942b1c764773e"
     },
     {
       "file": "real_084_jogger_pants_S_M_L_XL_rotB.json",
+      "image_index": 15,
       "garment": "jogger_pants",
       "category": "pants",
       "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
@@ -1354,12 +1435,13 @@
       "rotation_mode": "B",
       "num_types": 16,
       "total_qty": 32,
-      "set_area_mm2": 5250911.1,
+      "set_area_mm2": 4586037.2,
       "theoretical_U": 1,
-      "sha256": "2f329df7ff51661c"
+      "sha256": "1e4425c1815d3afb"
     },
     {
       "file": "real_085_jogger_pants_S_M_rotB.json",
+      "image_index": 15,
       "garment": "jogger_pants",
       "category": "pants",
       "source_image": "9ae3f3c3e40a621220826ca31778d3ba.jpg",
@@ -1370,12 +1452,13 @@
       "rotation_mode": "B",
       "num_types": 8,
       "total_qty": 16,
-      "set_area_mm2": 2511181.4,
-      "theoretical_U": 3,
-      "sha256": "b7543c5438039a15"
+      "set_area_mm2": 2193213.5,
+      "theoretical_U": 4,
+      "sha256": "03623e8eda84111a"
     },
     {
       "file": "real_086_dress_shirt_ls_L_rotZ.json",
+      "image_index": 16,
       "garment": "dress_shirt_ls",
       "category": "shirt",
       "source_image": "aadbec3961e219d611f33580070edd5d.jpg",
@@ -1383,14 +1466,15 @@
         "L"
       ],
       "rotation_mode": "Z",
-      "num_types": 12,
-      "total_qty": 17,
-      "set_area_mm2": 2256312.1,
-      "theoretical_U": 3,
-      "sha256": "6c2fab57fdf109ec"
+      "num_types": 14,
+      "total_qty": 14,
+      "set_area_mm2": 1407607.8,
+      "theoretical_U": 6,
+      "sha256": "1deee70d38d3b3c4"
     },
     {
       "file": "real_087_dress_shirt_ls_XXL_rotZ.json",
+      "image_index": 16,
       "garment": "dress_shirt_ls",
       "category": "shirt",
       "source_image": "aadbec3961e219d611f33580070edd5d.jpg",
@@ -1398,14 +1482,15 @@
         "XXL"
       ],
       "rotation_mode": "Z",
-      "num_types": 12,
-      "total_qty": 17,
-      "set_area_mm2": 2568895.8,
-      "theoretical_U": 3,
-      "sha256": "04bc648432e6cccb"
+      "num_types": 14,
+      "total_qty": 14,
+      "set_area_mm2": 1602613.6,
+      "theoretical_U": 5,
+      "sha256": "19c8c790d49b243e"
     },
     {
       "file": "real_088_dress_shirt_ls_S_rotB.json",
+      "image_index": 16,
       "garment": "dress_shirt_ls",
       "category": "shirt",
       "source_image": "aadbec3961e219d611f33580070edd5d.jpg",
@@ -1413,14 +1498,15 @@
         "S"
       ],
       "rotation_mode": "B",
-      "num_types": 12,
-      "total_qty": 17,
-      "set_area_mm2": 1790646.3,
-      "theoretical_U": 5,
-      "sha256": "2bb710d04698d330"
+      "num_types": 14,
+      "total_qty": 14,
+      "set_area_mm2": 1117100.3,
+      "theoretical_U": 8,
+      "sha256": "f95f972efd45bd65"
     },
     {
       "file": "real_089_dress_shirt_ls_S_M_rotB.json",
+      "image_index": 16,
       "garment": "dress_shirt_ls",
       "category": "shirt",
       "source_image": "aadbec3961e219d611f33580070edd5d.jpg",
@@ -1429,14 +1515,15 @@
         "M"
       ],
       "rotation_mode": "B",
-      "num_types": 24,
-      "total_qty": 34,
-      "set_area_mm2": 3868794.6,
-      "theoretical_U": 2,
-      "sha256": "0e923535e0e402a8"
+      "num_types": 28,
+      "total_qty": 28,
+      "set_area_mm2": 2413561.5,
+      "theoretical_U": 3,
+      "sha256": "5b27976413d2808c"
     },
     {
       "file": "real_090_dress_shirt_ls_M_L_rotZ.json",
+      "image_index": 16,
       "garment": "dress_shirt_ls",
       "category": "shirt",
       "source_image": "aadbec3961e219d611f33580070edd5d.jpg",
@@ -1445,14 +1532,15 @@
         "L"
       ],
       "rotation_mode": "Z",
-      "num_types": 24,
-      "total_qty": 34,
-      "set_area_mm2": 4330657.4,
-      "theoretical_U": 2,
-      "sha256": "8f405be178a54a7d"
+      "num_types": 28,
+      "total_qty": 28,
+      "set_area_mm2": 2701694.2,
+      "theoretical_U": 3,
+      "sha256": "0fc727a1570705b6"
     },
     {
       "file": "real_091_jeans_women_XL_rotZ.json",
+      "image_index": 17,
       "garment": "jeans_women",
       "category": "pants",
       "source_image": "dcbb7e597a5439a30fb38e1bcf53c3c9.jpg",
@@ -1462,12 +1550,13 @@
       "rotation_mode": "Z",
       "num_types": 2,
       "total_qty": 4,
-      "set_area_mm2": 1112152.9,
+      "set_area_mm2": 1096923.3,
       "theoretical_U": 8,
-      "sha256": "09850af3dd430fb5"
+      "sha256": "2da60ef976ae6eb3"
     },
     {
       "file": "real_092_jeans_women_XS_rotS.json",
+      "image_index": 17,
       "garment": "jeans_women",
       "category": "pants",
       "source_image": "dcbb7e597a5439a30fb38e1bcf53c3c9.jpg",
@@ -1477,12 +1566,13 @@
       "rotation_mode": "S",
       "num_types": 2,
       "total_qty": 4,
-      "set_area_mm2": 784859.1,
+      "set_area_mm2": 774111.4,
       "theoretical_U": 11,
-      "sha256": "118d10e7b3c15a20"
+      "sha256": "7a95722e4cbccc50"
     },
     {
       "file": "real_093_jeans_women_M_rotB.json",
+      "image_index": 17,
       "garment": "jeans_women",
       "category": "pants",
       "source_image": "dcbb7e597a5439a30fb38e1bcf53c3c9.jpg",
@@ -1492,12 +1582,13 @@
       "rotation_mode": "B",
       "num_types": 2,
       "total_qty": 4,
-      "set_area_mm2": 869429.0,
+      "set_area_mm2": 857524.2,
       "theoretical_U": 10,
-      "sha256": "557608124dd0b7c3"
+      "sha256": "34f80043f35ed380"
     },
     {
       "file": "real_094_jeans_women_M_L_rotS.json",
+      "image_index": 17,
       "garment": "jeans_women",
       "category": "pants",
       "source_image": "dcbb7e597a5439a30fb38e1bcf53c3c9.jpg",
@@ -1508,12 +1599,13 @@
       "rotation_mode": "S",
       "num_types": 4,
       "total_qty": 8,
-      "set_area_mm2": 1924999.9,
+      "set_area_mm2": 1898640.0,
       "theoretical_U": 4,
-      "sha256": "dff21713e7c13ecc"
+      "sha256": "8145d6f1f5c4684d"
     },
     {
       "file": "real_095_jeans_women_L_XL_rotS.json",
+      "image_index": 17,
       "garment": "jeans_women",
       "category": "pants",
       "source_image": "dcbb7e597a5439a30fb38e1bcf53c3c9.jpg",
@@ -1524,12 +1616,13 @@
       "rotation_mode": "S",
       "num_types": 4,
       "total_qty": 8,
-      "set_area_mm2": 2152204.7,
+      "set_area_mm2": 2122734.2,
       "theoretical_U": 4,
-      "sha256": "eedf26d1bf3e1f11"
+      "sha256": "58626d59f50ba3f2"
     },
     {
       "file": "real_096_vest_chaleco_XXL_rotZ.json",
+      "image_index": 18,
       "garment": "vest_chaleco",
       "category": "vest",
       "source_image": "f9e78e436eb362f89275275a9674743e.jpg",
@@ -1539,12 +1632,13 @@
       "rotation_mode": "Z",
       "num_types": 2,
       "total_qty": 3,
-      "set_area_mm2": 429902.1,
-      "theoretical_U": 20,
-      "sha256": "452dfc7abd6e942d"
+      "set_area_mm2": 334239.3,
+      "theoretical_U": 26,
+      "sha256": "87619eeccbc0602b"
     },
     {
       "file": "real_097_vest_chaleco_S_rotS.json",
+      "image_index": 18,
       "garment": "vest_chaleco",
       "category": "vest",
       "source_image": "f9e78e436eb362f89275275a9674743e.jpg",
@@ -1554,12 +1648,13 @@
       "rotation_mode": "S",
       "num_types": 2,
       "total_qty": 3,
-      "set_area_mm2": 280978.8,
-      "theoretical_U": 32,
-      "sha256": "5ce37a1aef31b956"
+      "set_area_mm2": 218454.7,
+      "theoretical_U": 41,
+      "sha256": "e07ff347c0aa3fcb"
     },
     {
       "file": "real_098_vest_chaleco_L_rotZ.json",
+      "image_index": 18,
       "garment": "vest_chaleco",
       "category": "vest",
       "source_image": "f9e78e436eb362f89275275a9674743e.jpg",
@@ -1569,12 +1664,13 @@
       "rotation_mode": "Z",
       "num_types": 2,
       "total_qty": 3,
-      "set_area_mm2": 355963.2,
-      "theoretical_U": 25,
-      "sha256": "c1f13c58241b6b7e"
+      "set_area_mm2": 276753.5,
+      "theoretical_U": 32,
+      "sha256": "5c7adf7653b2e076"
     },
     {
       "file": "real_099_vest_chaleco_L_XL_rotS.json",
+      "image_index": 18,
       "garment": "vest_chaleco",
       "category": "vest",
       "source_image": "f9e78e436eb362f89275275a9674743e.jpg",
@@ -1585,12 +1681,13 @@
       "rotation_mode": "S",
       "num_types": 4,
       "total_qty": 6,
-      "set_area_mm2": 752652.3,
-      "theoretical_U": 11,
-      "sha256": "67999e9598377153"
+      "set_area_mm2": 585170.1,
+      "theoretical_U": 15,
+      "sha256": "1a72365942268e48"
     },
     {
       "file": "real_100_vest_chaleco_S_M_L_rotB.json",
+      "image_index": 18,
       "garment": "vest_chaleco",
       "category": "vest",
       "source_image": "f9e78e436eb362f89275275a9674743e.jpg",
@@ -1602,9 +1699,9 @@
       "rotation_mode": "B",
       "num_types": 6,
       "total_qty": 9,
-      "set_area_mm2": 932971.3,
-      "theoretical_U": 9,
-      "sha256": "95ed6c8cde575c93"
+      "set_area_mm2": 725364.6,
+      "theoretical_U": 12,
+      "sha256": "1fdb816b3360f796"
     }
   ]
 }
