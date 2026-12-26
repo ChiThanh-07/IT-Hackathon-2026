@@ -549,15 +549,15 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # complete sweet-spot 1/2-marker exact covers + Plan #1 challengers
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
-    lns_reserve = min(14.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.12)
+    lns_reserve = min(12.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.14)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
         parallel_slots = 2 if pool.engine.workers >= 4 else 1
-        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 10)
+        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 8)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(6 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
+        target_scouts = min(8 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -758,7 +758,15 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             has_skyline_tail = any(c not in pool.spyrrow_ratios for c in p0)
             if len(p0) >= 3 or has_weak_tail or has_skyline_tail:
                 tail_repair_done = True
-                rep_cands = hybrid.tail_repair_ratios(p0, pool, cap, limit=4)
+                rep_cands = list(hybrid.tail_repair_ratios(p0, pool, cap, limit=4))
+                # Also test 2x-doubled short strips (L < 4.8m, layers >= 10) to cut
+                # end-cap waste in half when 2*r fits within cap & piece sweet spot.
+                for cm, spr in sorted(p0.items(), key=lambda kv: pool.cost[kv[0]] * sum(kv[1]), reverse=True):
+                    if sum(spr) >= 10 and pool.cost[cm] < 4800.0:
+                        dbl = tuple(2 * x for x in cm)
+                        if pool.allowed(dbl) and sum(dbl) * mean_pieces <= 220 and dbl not in rep_cands:
+                            rep_cands.insert(0, dbl)
+                            break
                 unseen_rep = [
                     rc for rc in rep_cands
                     if rc not in pool.spyrrow_ratios and rc not in spyr_attempted and pool.allowed(rc)
@@ -860,7 +868,11 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                     cand not in pool.spyrrow_ratios and cand not in spyr_attempted
                     and (share_c >= 0.015 or waste_c >= 800.0)
                 ) else (2.5 if (cand not in pool.spyrrow_ratios and cand not in spyr_attempted) else 1.0)
-                scores[cand] = unspyr_boost * waste_c / (1.0 + 0.45 * stale_visits[cand])
+                # Ensure secondary markers (>=10% fabric) get fair visits to reach
+                # full-core ultra_squeeze instead of starving behind Marker 1.
+                visits_c = pool.engine.visits.get(cand, 0)
+                fair_boost = 1.85 if (share_c >= 0.10 and visits_c <= 2) else 1.0
+                scores[cand] = unspyr_boost * fair_boost * waste_c / (1.0 + 0.75 * stale_visits[cand])
             if not scores:
                 break
             r = max(scores, key=scores.get)

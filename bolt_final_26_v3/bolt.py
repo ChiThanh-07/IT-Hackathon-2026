@@ -400,13 +400,13 @@ class BoltEngine:
         if kind == "cold" or budget < 3:
             return spyrrow.StripPackingConfig(**base, total_computation_time=max(1, budget))
         if kind == "ultra_squeeze":
-            explore = min(budget - 2, max(1, round(0.12 * budget)))
+            explore = min(budget - 2, max(1, round(0.14 * budget)))
             return spyrrow.StripPackingConfig(
                 **base,
                 total_computation_time=None,
                 exploration_time=explore,
                 compression_time=max(2, budget - explore),
-                compression_failure_decay_ratio=0.92,
+                compression_failure_decay_ratio=0.91,
             )
         if kind == "squeeze":
             explore = min(budget - 2, max(1, round(0.15 * budget)))
@@ -512,14 +512,14 @@ class BoltEngine:
             if n_islands >= 2:
                 iseed1 = (seed + 7919) & 0xffffffff
                 sp0 = ("set_seed", 0)
-                if visit == 2:
-                    # Visit 2: Basin-Hopping Shake (fast) from 2nd elite (or best).
-                    jobs.append(_warm_job(overall_best[0], "shake", "fast", win_second, iseed1))
-                elif visit == 3 and ss_kits and sp0 not in self.tried_splits[ratio]:
-                    # Visit 3: probe antiparallel set_seed[0] (cold precise) without hurting Visits 1-2.
+                if visit == 2 and ss_kits and sp0 not in self.tried_splits[ratio]:
+                    # Visit 2: probe antiparallel set_seed[0] (cold precise) early so
+                    # Visit >= 3 can immediately switch to 1x4 full-core ultra_squeeze.
                     self.tried_splits[ratio].add(sp0)
                     jobs.append(_cold_job(sp0, "precise", iseed1))
-                elif visit % 4 == 0:
+                elif visit == 2:
+                    jobs.append(_warm_job(overall_best[0], "shake", "fast", win_second, iseed1))
+                elif visit % 5 == 0:
                     jobs.append(_cold_job(0, "fast", iseed1))
                 elif other_best is not None and (
                     _is_set_seed(overall_best[0])
@@ -628,12 +628,12 @@ class BoltEngine:
             self.visits[ratio] = visit
 
         # 3-Stage Hybrid Schedule (free/set/fixed):
-        # - Visits 1-3 (or short budgets): 2x2 multi-island basin hunt + set_seed probe.
-        # - Visit >= 4 on long windows (budget >= 20s) when an elite exists:
-        #   switch to 1x4 FULL-CORE ultra-deep warm-squeeze (60/30, 12/88, decay=0.92)
-        #   on the single best global elite (except visit % 5 == 0 does 2x2 basin escape).
+        # - Visits 1-2 (or short budgets): 2x2 multi-island basin hunt + Visit-2 set_seed probe.
+        # - Visit >= 3 on long windows (budget >= 18s) when an elite exists:
+        #   switch to 1x4 FULL-CORE ultra-deep warm-squeeze (60/30, 14/86, decay=0.91)
+        #   on the single best global elite (visit % 5 == 0 runs 2x2 basin escape).
         has_elite = False
-        if visit >= 4 and budget >= 20 and eff_workers >= 4 and (visit % 5 != 0):
+        if visit >= 3 and budget >= 18 and eff_workers >= 4 and (visit % 5 != 0):
             with self._lock:
                 if self.mode == "free":
                     fb, sb = self._best_free_families(ratio, len(self._get_set_seed_kits(ratio)))
