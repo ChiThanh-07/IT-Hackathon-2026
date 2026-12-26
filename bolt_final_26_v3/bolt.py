@@ -640,12 +640,14 @@ class BoltEngine:
             self.visits[ratio] = visit
 
         # 3-Stage Hybrid Schedule (free/set/fixed):
-        # - Visit 1: fast scout. Visit 2: 2x2 dual fresh cold global basin hunt (best of 3 seeds!).
-        # - Visit >= 3 on continuous deep-polish windows (budget >= 38s) OR Visit >= 4 (budget >= 18s):
+        # - Visit 1: Phase B scout (6s).
+        # - Visit 2: 2x2 dual fresh cold global basin hunt (best of 3 free seeds!).
+        # - Visit 3: 2x2 warm-squeeze best-of-3 + antiparallel set_seed[0] probe.
+        # - Visit >= 4 on continuous deep-polish windows (budget >= 35s) or long windows (>=18s):
         #   switch to 1x4 FULL-CORE uninterrupted ultra_squeeze (50/25, 22/78, decay=0.92)
         #   so spyrrow retains its internal GLS weight matrix across the whole stretch.
         has_elite = False
-        if ((visit >= 3 and budget >= 38) or (visit >= 4 and budget >= 18 and (visit % 6 != 0))) and eff_workers >= 4:
+        if visit >= 4 and budget >= 18 and eff_workers >= 4 and (visit % 7 != 0):
             with self._lock:
                 if self.mode == "free":
                     fb, sb = self._best_free_families(ratio, len(self._get_set_seed_kits(ratio)))

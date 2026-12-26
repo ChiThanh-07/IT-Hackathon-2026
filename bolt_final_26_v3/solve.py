@@ -550,14 +550,14 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
     lns_reserve = min(14.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.14)
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.13)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
         parallel_slots = 2 if pool.engine.workers >= 4 else 1
-        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 8)
+        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 6)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(8 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
+        target_scouts = min(10 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -882,21 +882,19 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         iteration += 1
         sub_seed = (seed + 1009 * (iteration + 16)) % 2000000000
 
-        # Meatier compression windows scaled to budget & marker fabric share.
-        # Stage 1 (visits <= 2): 20-30s basin-hunt rounds (3 independent seeds per marker).
-        # Stage 2 (visits >= 3 on 300s runs once Plan #1 markers finished basin hunt):
-        # give ONE continuous uninterrupted 45-105s 1x4 full-core ultra_squeeze window
+        # Stage 1 (visits <= 3): 16-22s basin-hunt + set_seed rounds (4 independent basins per marker).
+        # Stage 2 (visits >= 3 on 300s runs once ALL Plan #1 markers finished basin hunt & zero skyline):
+        # give ONE continuous uninterrupted 40-100s 1x4 full-core ultra_squeeze window
         # per dominant marker so spyrrow keeps its internal GLS weights without resetting!
         cur_visits = pool.engine.visits.get(r, 0)
-        all_hunted = all(
-            pool.engine.visits.get(c, 0) >= 2
+        all_hunted = (not unspyr_qual) and all(
+            pool.engine.visits.get(c, 0) >= 3
             for c in p0 if (pool.cost[c] * sum(p0[c])) / p0_fabric >= 0.08
         )
-        if total_budget >= 180 and all_hunted and cur_visits >= 2 and not compact_unspyr:
-            min_win = 35
-            max_win = 105
+        if total_budget >= 180 and all_hunted and cur_visits >= 3 and not compact_unspyr:
+            min_win = 38
+            max_win = 100
             rem_c = max(0.0, remain() - lns_reserve - 1.0)
-            # Allocate proportional to this marker's share of remaining un-polished waste
             tot_w = sum(max(0.001, pool.cost[c] - pool.bound(c)) * sum(p0[c]) for c in p0)
             my_w = max(0.001, pool.cost[r] - pool.bound(r)) * sum(p0[r])
             w_frac = my_w / max(1e-9, tot_w)
@@ -904,8 +902,8 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             target_win = max(min_win, min(max_win, target_win))
         else:
             min_win = 12 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
-            max_win = 28 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
-            target_win = int(round(total_budget * (0.09 + 0.16 * fabric_share)))
+            max_win = 20 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
+            target_win = int(round(total_budget * (0.07 + 0.12 * fabric_share)))
             target_win = max(min_win, min(max_win, target_win))
         avail = int(remain() - lns_reserve - 0.5)
         if avail < 2:
