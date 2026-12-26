@@ -1,0 +1,179 @@
+name: BOLT Final 26 v3 — CPU-Native 300s BTC Benchmark
+
+run-name: BOLT Final 26 v3 Native · BTC 10 · ${{ inputs.mode || 'free' }} · ${{ inputs.seconds || '300' }}s
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Direction rule (free, set, fixed, or all = 30 jobs)
+        type: choice
+        options:
+          - free
+          - all
+          - set
+          - fixed
+        default: free
+      seconds:
+        description: Time budget per test (seconds)
+        type: string
+        default: '300'
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '4'
+  BOLT_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+  BOLT_FINAL_RESERVE: '8'
+
+jobs:
+  plan:
+    name: Build Matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+      modes: ${{ steps.gen.outputs.modes }}
+    steps:
+      - id: gen
+        env:
+          MODE_IN: ${{ inputs.mode || 'free' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          m_in = os.environ.get('MODE_IN', 'free').strip() or 'free'
+          modes = ['free', 'set', 'fixed'] if m_in == 'all' else [m_in]
+          items = [{'mode': m, 'idx': i} for m in modes for i in range(10)]
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write('matrix=' + json.dumps({'include': items}) + '\n')
+              f.write('modes=' + ','.join(modes) + '\n')
+          PY
+
+  build-native:
+    name: Build Native AVX2/LTO spyrrow Wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/checkout@v4
+        with:
+          repository: PaulDL-RS/spyrrow
+          ref: v0.10.0
+          path: spyrrow-src
+          persist-credentials: false
+
+      - name: Compile spyrrow v0.10.0 with AVX2/FMA/BMI2 (x86-64-v3) + Fat LTO
+        env:
+          RUSTFLAGS: '-C target-cpu=x86-64-v3 -C lto=fat -C codegen-units=1 -C opt-level=3'
+        run: |
+          mkdir -p wheelhouse
+          python -m pip install -U pip maturin
+          if maturin build --release --manifest-path spyrrow-src/Cargo.toml --interpreter python3 --out wheelhouse; then
+            ls -lh wheelhouse/
+            echo "native_built=1" > wheelhouse/BUILD_INFO.txt
+          else
+            echo "native_built=0" > wheelhouse/BUILD_INFO.txt
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spyrrow-native-wheel
+          path: wheelhouse/
+
+  pack:
+    name: BTC ${{ matrix.idx }} · ${{ matrix.mode }} · ${{ inputs.seconds || '300' }}s
+    needs: [plan, build-native]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: bolt_final_26_v3
+
+      - uses: actions/checkout@v4
+        with:
+          repository: miqua2308/dataset-FinalHackathon
+          ref: 988dae4f34e2b957d261f9e8d6a05b55343dd400
+          path: dataset
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: bolt_final_26_v3/requirements.txt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: spyrrow-native-wheel
+          path: wheelhouse
+
+      - name: Install Native spyrrow & Compile C++17 OpenMP Native Engines
+        run: |
+          lscpu | grep -E "Model name|Flags" | head -n 4 || true
+          python -m pip install -r bolt_final_26_v3/requirements.txt
+          if ls wheelhouse/spyrrow-*.whl 1> /dev/null 2>&1; then
+            python -m pip install --force-reinstall --no-deps wheelhouse/spyrrow-*.whl
+            echo "Installed CPU-native x86-64-v3 + fat-LTO spyrrow wheel!"
+          fi
+          python bolt_final_26_v3/geometry.py
+          python bolt_final_26_v3/native_engine.py
+
+      - name: Solve & Independent Shapely Audit
+        env:
+          MODE: ${{ matrix.mode }}
+          SECONDS: ${{ inputs.seconds || '300' }}
+        run: |
+          python bolt_final_26_v3/ci.py --index ${{ matrix.idx }} --mode "$MODE" --seconds "$SECONDS"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bolt26v3-${{ matrix.mode }}-${{ matrix.idx }}
+          path: outputs/
+          if-no-files-found: error
+
+  summary:
+    name: Aggregate & Full v1/v2/v3 Stats
+    runs-on: ubuntu-latest
+    needs: [plan, pack]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: bolt_final_26_v3
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bolt26v3-*
+          path: merged
+          merge-multiple: true
+
+      - name: Compute Full Area-Weighted Summary & Deltas
+        env:
+          MODES: ${{ needs.plan.outputs.modes }}
+        run: |
+          python bolt_final_26_v3/ci.py --merge --merged-dir merged --modes "$MODES"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bolt26v3-summary
+          path: |
+            summary.csv
+            summary.md
