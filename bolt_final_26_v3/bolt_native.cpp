@@ -914,9 +914,12 @@ static PoseChoice place_leftmost(
             if (x <= lim) consider(x, seed_ys[s]);
         }
 
-        // Phase 1: Uniform grid (28 levels) + touching ledges of obstacles
+        // Phase 1: Uniform grid + touching ledges of obstacles.
+        // In one_way (allowed_mask == 1), only 1 angle is evaluated (2x faster), so use a
+        // denser vertical grid (40 levels / 80 ledges) to find razor-thin 0-deg slots.
         y_cands.clear();
-        const int grid_n = (y_max > 1.0) ? (thorough ? 28 : 20) : 1;
+        const bool one_way_fast = (allowed_mask == 1);
+        const int grid_n = (y_max > 1.0) ? (thorough ? (one_way_fast ? 40 : 28) : (one_way_fast ? 28 : 20)) : 1;
         if (grid_n == 1) {
             y_cands.push_back(0.0);
         } else {
@@ -934,7 +937,8 @@ static PoseChoice place_leftmost(
                 }
             }
         }
-        dedup_ys(y_cands, y_max, std::max(1.0, W / 280.0), thorough ? 56 : 36);
+        dedup_ys(y_cands, y_max, std::max(1.0, W / (one_way_fast ? 360.0 : 280.0)),
+                 thorough ? (one_way_fast ? 80 : 56) : (one_way_fast ? 48 : 36));
         if (y_max > 0.0 && (y_cands.empty() || y_max - y_cands.back() > 1e-5)) {
             y_cands.push_back(y_max);
         }

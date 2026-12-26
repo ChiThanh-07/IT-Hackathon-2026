@@ -34,6 +34,7 @@ def _extract_size_geometry(data):
     W = float(data["W"])
     pieces_by_size = {s: [] for s in sizes}
     kit_area = {s: 0.0 for s in sizes}
+    kit_taper = {s: 0.0 for s in sizes}
     kit_max_dy = {s: 0.0 for s in sizes}
     kit_second_dy = {s: 0.0 for s in sizes}
 
@@ -45,9 +46,13 @@ def _extract_size_geometry(data):
         dx = float(pts[:, 0].max() - pts[:, 0].min())
         dy = float(pts[:, 1].max() - pts[:, 1].min())
         area = _poly_area(pts)
+        bbox = max(1e-9, dx * dy)
         qty = int(p["quantity"])
         pieces_by_size[s].append((dy, dx, area, qty))
         kit_area[s] += area * qty
+        # Non-rectangular taper/concavity mass: pieces with low area/bbox benefit most
+        # from antiparallel (0 vs 180 deg) kit pairing in bundle_one_way ('set') mode.
+        kit_taper[s] += area * max(0.0, 1.0 - area / bbox) * qty
 
     for s in sizes:
         all_dys = sorted(
@@ -57,7 +62,7 @@ def _extract_size_geometry(data):
         kit_max_dy[s] = all_dys[0] if all_dys else 0.0
         kit_second_dy[s] = all_dys[1] if len(all_dys) > 1 else kit_max_dy[s]
 
-    return sizes, W, pieces_by_size, kit_area, kit_max_dy, kit_second_dy
+    return sizes, W, pieces_by_size, kit_area, kit_max_dy, kit_second_dy, kit_taper
 
 
 def _validate_ratio(sizes, ratio):
@@ -280,32 +285,37 @@ def smart_bundle_splits(data, ratio, max_splits=6):
     if max_splits <= 0:
         return []
 
-    sizes, _W, _pieces, kit_area, kit_max_dy, kit_second_dy = _extract_size_geometry(data)
+    sizes, _W, _pieces, kit_area, kit_max_dy, kit_second_dy, kit_taper = _extract_size_geometry(data)
     ratio = _validate_ratio(sizes, ratio)
 
     areas = [kit_area[s] for s in sizes]
+    tapers = [kit_taper[s] for s in sizes]
     max_dys = [kit_max_dy[s] for s in sizes]
     dy_keys = [(kit_max_dy[s], kit_second_dy[s], kit_area[s]) for s in sizes]
 
     area_partitions = _exact_two_way_partitions(ratio, areas, top_k=max(3, max_splits))
+    taper_partitions = _exact_two_way_partitions(ratio, tapers, top_k=2)
     height_partitions = _exact_two_way_partitions(ratio, max_dys, top_k=2)
 
     candidates = [
-        # 1. Area-Descending Antiparallel Pairing
+        # 1. Taper-Balanced Antiparallel Partition (interlocks most-tapered kits 0 vs 180)
+        taper_partitions[0],
+        # 2. Area-Descending Antiparallel Pairing (largest kits interlock 0 / 180 deg)
         _alternating_split(ratio, areas),
-        # 2. Per-Size Balanced Split (optimal odd-size balance)
+        # 3. Per-Size Balanced Split (ceil(n/2) vs floor(n/2) with optimal odd-size balance)
         _per_size_balanced_split(ratio, areas),
-        # 3. Area-Balanced Partition (Exact 2-Way Partition)
+        # 4. Area-Balanced Partition (Exact 2-Way Partition)
         area_partitions[0],
-        # 4. Height-Complementary Split (max piece dy descending alternating)
+        # 5. Height-Complementary Split (max piece dy descending alternating)
         _alternating_split(ratio, dy_keys),
-        # 5. All-+1 (0 deg) fallback
+        # 6. All-+1 (0 deg) fallback
         ratio,
-        # 6+. Extra distinct shape-aware fallbacks if collisions leave room
+        # 7+. Extra distinct shape-aware fallbacks if collisions leave room
         _half_block_split(ratio, dy_keys),
         height_partitions[0],
         _size_group_alternating_split(ratio),
     ]
+    candidates.extend(taper_partitions[1:])
     candidates.extend(area_partitions[1:])
     candidates.extend(height_partitions[1:])
 
@@ -491,7 +501,7 @@ def score_one_way_ratio(data, ratio) -> float:
     Higher scores indicate tighter 1D/2D vertical strip packing across fabric
     width `W` with smaller wasted vertical residual strips.
     """
-    sizes, W, pieces_by_size, _ka, _kmd, _ksd = _extract_size_geometry(data)
+    sizes, W, pieces_by_size, _ka, _kmd, _ksd, _kt = _extract_size_geometry(data)
     return _score_ratio_from_cache(sizes, W, pieces_by_size, ratio)
 
 
@@ -513,7 +523,7 @@ def rank_one_way_ratios(data, ratios, return_scores: bool = False):
     if not ratio_list:
         return []
 
-    sizes, W, pieces_by_size, _ka, _kmd, _ksd = _extract_size_geometry(data)
+    sizes, W, pieces_by_size, _ka, _kmd, _ksd, _kt = _extract_size_geometry(data)
     scored = []
     for r in ratio_list:
         s = _score_ratio_from_cache(sizes, W, pieces_by_size, r)

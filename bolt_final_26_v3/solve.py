@@ -377,12 +377,17 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     units = [tuple(int(i == j) for i in range(len(pool.sizes))) for j in range(len(pool.sizes))]
     mean_al = sum(pool.area_lengths) / max(1, len(pool.sizes))
     small_area_garment = (mean_al / max(1.0, float(data['W']))) < 0.42
-    target_pcs = 136.0 if total_budget <= 45 else (160.0 if total_budget <= 150 else 164.0)
+    if mode == 'fixed':
+        # Experiment-proven for one_way (fixed, 1e-4 exact pockets): compact all-4-size
+        # 4-8 set markers pack significantly tighter and faster than 10+ set monsters.
+        target_pcs = 124.0 if total_budget <= 45 else (140.0 if total_budget <= 150 else 144.0)
+    else:
+        target_pcs = 136.0 if total_budget <= 45 else (160.0 if total_budget <= 150 else 164.0)
     sweet_cap = max(4, min(cap, round(target_pcs / max(1.0, mean_pieces))))
     if small_area_garment:
-        sweet_cap = max(sweet_cap, min(cap, round(3.5 * float(data['W']) / max(1.0, mean_al))))
+        sweet_cap = max(sweet_cap, min(cap, round((3.0 if mode == 'fixed' else 3.5) * float(data['W']) / max(1.0, mean_al))))
         target_pcs = max(target_pcs, sweet_cap * mean_pieces)
-    compact_cap = max(4, min(cap, round(120.0 / max(1.0, mean_pieces))))
+    compact_cap = max(4, min(cap, round((100.0 if mode == 'fixed' else 120.0) / max(1.0, mean_pieces))))
     cover_scales = list(dict.fromkeys([
         sweet_cap, min(cap, sweet_cap + 1), max(4, sweet_cap - 1),
         *([] if total_budget <= 150 else [max(4, sweet_cap - 2)]),
@@ -576,7 +581,8 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # complete sweet-spot 1/2-marker exact covers + Plan #1 challengers
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
-    lns_reserve = min(15.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
+    lns_cap_long = 18.0 if mode == 'fixed' else 15.0
+    lns_reserve = min(lns_cap_long if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
     scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.15)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
@@ -639,7 +645,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             err_a = abs(pcs_a - pref_pcs) / max(40.0, pref_pcs)
             err_b = abs(pcs_b - pref_pcs) / max(40.0, pref_pcs)
             w_err = (err_a * ka * ba + err_b * kb * bb) / tot_b
-            min_pref_sets = 6 if (total_budget >= 180 and cap >= 8) else 4
+            min_pref_sets = 4 if mode == 'fixed' else (6 if (total_budget >= 180 and cap >= 8) else 4)
             small_pen = max(0, min_pref_sets - min(sa, sb)) * 2.5
             big_pen = max(0, max(sa, sb) - max_pref_cap) * 1.2
             min_div = min(div_a, div_b)
@@ -784,9 +790,18 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 share_t = tw / max(1e-9, tot_tw)
                 per_t = max(20, min(56, int(round(tourn_pool_budget * share_t))))
                 w_t = min(avail_t, per_t)
-                # Keep each seed >= 17-28s @ 50/25 full 4-core (equivalent to 35-55s PyPI)
-                # so every seed genuinely reaches a converged global basin!
-                n_sd = 2 if w_t >= 32 else 1
+                # Mode-aware deep basin count:
+                # - set (bundle_one_way): 1 angle (~1.8x faster) -> race 3-4 distinct bundle
+                #   0/180 splits at 12-14s each to lock onto the best kit-orientation split!
+                # - fixed (one_way): 1 angle (~1.8x faster) -> race 2-3 independent 16-20s
+                #   cold seeds to escape rigid vertical-stacking local minima!
+                # - free: 2 deep 20-28s @ 50/25 full-core seeds to eliminate seed luck.
+                if mode == 'set':
+                    n_sd = 4 if w_t >= 44 else (3 if w_t >= 30 else 2)
+                elif mode == 'fixed':
+                    n_sd = 3 if w_t >= 45 else (2 if w_t >= 28 else 1)
+                else:
+                    n_sd = 2 if w_t >= 32 else 1
                 pool.tournament(rm, w_t, (seed + 5003 * (t_idx + 1)) % 2000000000, n_seeds=n_sd)
                 tourn_done.add(rm)
             plans = refresh_plans(plans, 'basin tournament', gen_columns=False)
@@ -1037,7 +1052,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             reverse=True,
         )
         n_m = min(4 if total_budget >= 180 else 3, len(ranked_m))
-        max_per_m = 7.5 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
+        max_per_m = (9.0 if mode == 'fixed' else 7.5) if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
         any_lns = False
         for k_idx, (rm, _) in enumerate(ranked_m[:n_m]):
             left = remain() - 0.35

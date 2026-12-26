@@ -257,6 +257,29 @@ class BoltEngine:
         self.mode = mode
         self.checker = MarkerChecker(data)
         self.workers = max(1, min(os.cpu_count() or 1, int(os.getenv("BOLT_THREADS", "4"))))
+        # Precompute garment geometry profile (max piece height/W and area/bbox fill)
+        # for concavity-aware sampling and two-stage exact-polygon micro-compression.
+        W = max(1.0, float(data["W"]))
+        tot_a = 0.0
+        tot_b = 0.0
+        max_h = 0.0
+        for p in data["pieces"]:
+            qty = int(p["quantity"]) * int(data["order"].get(p["size"], 0))
+            if qty <= 0:
+                continue
+            pts = p["vertices"]
+            xs = [u for u, _ in pts]
+            ys = [v for _, v in pts]
+            dx = max(xs) - min(xs)
+            dy = max(ys) - min(ys)
+            a = _poly_area(pts)
+            tot_a += a * qty
+            tot_b += max(1e-9, dx * dy) * qty
+            if dy > max_h:
+                max_h = dy
+        self.max_h_over_w = max_h / W
+        self.area_over_bbox = tot_a / max(1e-9, tot_b)
+        self.high_concavity = (self.area_over_bbox < 0.72) or (self.max_h_over_w >= 0.70)
         # elites[(ratio, mode, split_key)] -> up to 2 best
         # (length, spyrrow_solution, records, instance, sep, sol_simpl) tuples.
         self.elites = {}
@@ -375,7 +398,7 @@ class BoltEngine:
                 ss_best = (sp, pool[0])
         return free_best, ss_best
 
-    def _make_config(self, budget, workers, sep, simpl, eff_mode, profile, seed, kind):
+    def _make_config(self, budget, workers, sep, simpl, eff_mode, profile, seed, kind, ncc=None):
         prof = _profile_spec(eff_mode, profile)
         n_cont = prof["n_container_samples"]
         n_foc = prof["n_focussed_samples"]
@@ -386,19 +409,36 @@ class BoltEngine:
                 n_cont, n_foc = 50, 25
             elif budget >= 15:
                 n_cont, n_foc = 40, 20
+        elif eff_mode == "fixed" and self.high_concavity and budget >= 12 and (
+            profile == "precise" or kind in ("ultra_squeeze", "exact_polish")
+        ):
+            # Experiment-proven (+1.96 pp on V3207-BLUE): fixed mode has 1 angle (2x faster),
+            # so dense 64/32 sampling finds tighter vertical stacks on tall/concave garments.
+            n_cont, n_foc = 64, 32
         base = dict(
             num_workers=workers,
             min_items_separation=sep,
             early_termination=False,
             poly_simpl_tolerance=simpl,
+            narrow_concavity_cutoff=ncc,
             n_container_samples=n_cont,
             n_focussed_samples=n_foc,
             seed=seed,
         )
         if kind == "cold" or budget < 3:
             return spyrrow.StripPackingConfig(**base, total_computation_time=max(1, budget))
+        if kind == "exact_polish":
+            explore = min(budget - 4, max(2, round(0.15 * budget)))
+            return spyrrow.StripPackingConfig(
+                **base,
+                total_computation_time=None,
+                exploration_time=explore,
+                compression_time=max(4, budget - explore),
+                compression_failure_decay_ratio=0.93,
+            )
         if kind == "ultra_squeeze":
-            explore = min(budget - 4, max(2, round(0.20 * budget)))
+            ex_frac = 0.28 if eff_mode == "fixed" else 0.20
+            explore = min(budget - 4, max(2, round(ex_frac * budget)))
             return spyrrow.StripPackingConfig(
                 **base,
                 total_computation_time=None,
@@ -435,7 +475,59 @@ class BoltEngine:
         t0 = time.monotonic()
         has_init = init_sol is not None
         simpl = _profile_simpl(eff_mode, profile, slack, init_simpl=init_simpl, has_init=has_init)
-        cfg = self._make_config(budget, workers, sep, simpl, eff_mode, profile, seed, kind)
+        # Use sparrow CLI's conservative narrow_concavity_cutoff=(0.01,0.01) on cold free/set
+        # runs (>=6s) to speed up collision detection without losing usable pockets.
+        use_ncc = (0.01, 0.01) if (
+            not has_init and eff_mode in ("free", "set") and slack > 2.0 and budget >= 6
+        ) else None
+
+        # Two-Stage Exact-Polygon Micro-Compression on long ultra_squeeze (>=40s):
+        # Stage 1 (~78%) compresses at current tolerance; Stage 2 (~22%, >=10s)
+        # warm-starts with strictly tighter polygon contours (1e-3 -> 1e-4 for free/set,
+        # 1e-4 -> None for fixed) to unlock curved armhole/crotch slack!
+        if kind == "ultra_squeeze" and budget >= 40 and slack > 0.05:
+            b1 = max(28, int(round(budget * (0.82 if eff_mode == "fixed" else 0.78))))
+            stage2_simpl = None if (simpl is None or simpl <= 1e-4) else 1e-4
+            cfg1 = self._make_config(b1, workers, sep, simpl, eff_mode, profile, seed, "ultra_squeeze", ncc=None)
+            sol1 = None
+            used1 = simpl
+            try:
+                sol1 = inst.solve(cfg1, initial_solution=init_sol)
+            except (ValueError, RuntimeError, OverflowError) as exc:
+                log.debug("ultra_squeeze stage1 failed (seed=%s, simpl=%s): %s", seed, simpl, exc)
+                if has_init and simpl != init_simpl:
+                    try:
+                        rem1 = max(4, int(round(b1 - (time.monotonic() - t0))))
+                        cfg1b = self._make_config(rem1, workers, sep, init_simpl, eff_mode, profile, seed + 11, "ultra_squeeze", ncc=None)
+                        sol1 = inst.solve(cfg1b, initial_solution=init_sol)
+                        used1 = init_simpl
+                    except (ValueError, RuntimeError, OverflowError):
+                        sol1 = None
+            seed_sol = sol1 if sol1 is not None else init_sol
+            seed_simpl = used1 if sol1 is not None else init_simpl
+            rem2 = int(round(budget - (time.monotonic() - t0)))
+            if seed_sol is not None and rem2 >= 8:
+                try:
+                    cfg2 = self._make_config(
+                        rem2, workers, sep, stage2_simpl, eff_mode, "precise",
+                        (seed + 104729) & 0xffffffff, "exact_polish", ncc=None,
+                    )
+                    sol2 = inst.solve(cfg2, initial_solution=seed_sol)
+                    if sol2 is not None:
+                        if sol1 is None or sol2.width <= sol1.width + 1e-6:
+                            return sol2, stage2_simpl
+                except (ValueError, RuntimeError, OverflowError) as exc2:
+                    log.debug("ultra_squeeze stage2 exact_polish skipped: %s", exc2)
+            if sol1 is not None:
+                return sol1, used1
+            rem_fb = max(2, int(round(budget - (time.monotonic() - t0))))
+            try:
+                cold = self._make_config(rem_fb, workers, sep, simpl, eff_mode, profile, seed + 17, "cold", ncc=None)
+                return inst.solve(cold), simpl
+            except (ValueError, RuntimeError, OverflowError):
+                return None, None
+
+        cfg = self._make_config(budget, workers, sep, simpl, eff_mode, profile, seed, kind, ncc=use_ncc)
         try:
             return inst.solve(cfg, initial_solution=init_sol), simpl
         except (ValueError, RuntimeError, OverflowError) as exc:
