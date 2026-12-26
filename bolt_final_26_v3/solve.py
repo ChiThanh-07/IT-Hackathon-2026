@@ -610,7 +610,8 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             err_a = abs(pcs_a - pref_pcs) / max(40.0, pref_pcs)
             err_b = abs(pcs_b - pref_pcs) / max(40.0, pref_pcs)
             w_err = (err_a * ka * ba + err_b * kb * bb) / tot_b
-            small_pen = max(0, 4 - min(sa, sb)) * 2.5
+            min_pref_sets = 6 if (total_budget >= 180 and cap >= 8) else 4
+            small_pen = max(0, min_pref_sets - min(sa, sb)) * 2.5
             big_pen = max(0, max(sa, sb) - max_pref_cap) * 1.2
             min_div = min(div_a, div_b)
             partial_pen = 0.0
@@ -667,10 +668,11 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             if len(scout_queue) >= target_scouts:
                 break
 
-        for r, spreads in sorted(plans[0].items(), key=lambda kv: pool.cost[kv[0]] * sum(kv[1]), reverse=True):
-            if len(scout_queue) >= target_scouts:
-                break
-            enqueue(r)
+        if len(plans[0]) <= 2 or total_budget < 120:
+            for r, spreads in sorted(plans[0].items(), key=lambda kv: pool.cost[kv[0]] * sum(kv[1]), reverse=True):
+                if len(scout_queue) >= target_scouts:
+                    break
+                enqueue(r)
 
         def cand_score(r):
             cover_k = min(d // x for d, x in zip(pool.demands, r) if x)
@@ -862,9 +864,11 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         sub_seed = (seed + 1009 * (iteration + 16)) % 2000000000
 
         # Meatier compression windows scaled to budget & marker fabric share.
-        min_win = 14 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
-        max_win = 55 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
-        target_win = int(round(total_budget * (0.14 + 0.26 * fabric_share)))
+        # Keep max_win=35s at 300s so dominant markers get 6-8 warm-chain rounds
+        # (including Visit 3 set_seed and Visit 4 basin escape) instead of 2-3.
+        min_win = 12 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
+        max_win = 35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40))
+        target_win = int(round(total_budget * (0.11 + 0.22 * fabric_share)))
         target_win = max(min_win, min(max_win, target_win))
         avail = int(remain() - lns_reserve - 0.5)
         if avail < 2:

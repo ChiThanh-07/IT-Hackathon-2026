@@ -377,32 +377,42 @@ class BoltEngine:
 
     def _make_config(self, budget, workers, sep, simpl, eff_mode, profile, seed, kind):
         prof = _profile_spec(eff_mode, profile)
+        n_cont = prof["n_container_samples"]
+        n_foc = prof["n_focussed_samples"]
+        # Budget-adaptive sample resolution: on long compression windows (>=15s),
+        # full 50/25 (precise) and 40/20 (fast) find significantly tighter pockets
+        # than 25/12 (+1.19 pp measured at 45s on 9968).
+        if eff_mode == "free" and budget >= 15:
+            if profile == "precise":
+                n_cont, n_foc = 50, 25
+            else:
+                n_cont, n_foc = 40, 20
         base = dict(
             num_workers=workers,
             min_items_separation=sep,
             early_termination=False,
             poly_simpl_tolerance=simpl,
-            n_container_samples=prof["n_container_samples"],
-            n_focussed_samples=prof["n_focussed_samples"],
+            n_container_samples=n_cont,
+            n_focussed_samples=n_foc,
             seed=seed,
         )
         if kind == "cold" or budget < 3:
             return spyrrow.StripPackingConfig(**base, total_computation_time=max(1, budget))
         if kind == "squeeze":
-            explore = min(budget - 2, max(1, round(0.14 * budget)))
+            explore = min(budget - 2, max(1, round(0.26 * budget)))
             return spyrrow.StripPackingConfig(
                 **base,
                 total_computation_time=None,
                 exploration_time=explore,
                 compression_time=max(2, budget - explore),
-                compression_failure_decay_ratio=0.90,
+                compression_failure_decay_ratio=0.88,
             )
         # kind == "shake" (warm basin-hopping) or "mid_shake"
         if kind == "shake":
-            frac = 0.48 if eff_mode == "fixed" else 0.40
+            frac = 0.62 if eff_mode == "free" else (0.55 if eff_mode == "fixed" else 0.50)
             decay = 0.78 if eff_mode == "fixed" else 0.80
         else:
-            frac = 0.30
+            frac = 0.35
             decay = 0.84
         explore = min(budget - 2, max(1 if budget == 3 else 2, round(frac * budget)))
         return spyrrow.StripPackingConfig(
