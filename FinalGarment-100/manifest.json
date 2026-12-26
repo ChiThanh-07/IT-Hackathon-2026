@@ -1,0 +1,3772 @@
+[
+  {
+    "idx": 1,
+    "filename": "final_001_jeans_classic_W1500.json",
+    "source_img_idx": 1,
+    "source_cad_file": "img_01_jeans_classic_M_rotS.json",
+    "slug": "jeans_classic",
+    "label_vi": "Quần Jeans Cổ Điển",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 170,
+      "M": 170,
+      "L": 135,
+      "XL": 90
+    },
+    "total_order": 565,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.0885,
+      "M": 1.1137,
+      "L": 1.2782,
+      "XL": 1.3834
+    },
+    "v_min": 5,
+    "v_max": 64,
+    "kA": 25.5,
+    "sha256_16": "be98ae7f0a00b212"
+  },
+  {
+    "idx": 2,
+    "filename": "final_002_blazer_women_W1500.json",
+    "source_img_idx": 2,
+    "source_cad_file": "img_02_blazer_women_M_rotB.json",
+    "slug": "blazer_women",
+    "label_vi": "Áo Blazer Nữ",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 185,
+      "M": 180,
+      "L": 140,
+      "XL": 100
+    },
+    "total_order": 605,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 1.0924,
+      "M": 1.1815,
+      "L": 1.2946,
+      "XL": 1.372
+    },
+    "v_min": 39,
+    "v_max": 49,
+    "kA": 1.7,
+    "sha256_16": "058aad97a262287a"
+  },
+  {
+    "idx": 3,
+    "filename": "final_003_shirt_raglan_W1500.json",
+    "source_img_idx": 3,
+    "source_cad_file": "img_03_shirt_raglan_M_rotS.json",
+    "slug": "shirt_raglan",
+    "label_vi": "Áo Sơ Mi Tay Raglan",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 195,
+      "M": 190,
+      "L": 150,
+      "XL": 105
+    },
+    "total_order": 640,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.4032,
+      "M": 1.4862,
+      "L": 1.5879,
+      "XL": 1.6782
+    },
+    "v_min": 32,
+    "v_max": 80,
+    "kA": 11.1,
+    "sha256_16": "54ce15dfec03d068"
+  },
+  {
+    "idx": 4,
+    "filename": "final_004_tshirt_basic_W1500.json",
+    "source_img_idx": 4,
+    "source_cad_file": "img_04_tshirt_basic_M_rotZ.json",
+    "slug": "tshirt_basic",
+    "label_vi": "Áo Thun Cơ Bản",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 210,
+      "M": 200,
+      "L": 160,
+      "XL": 110
+    },
+    "total_order": 680,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.7835,
+      "M": 0.8506,
+      "L": 0.9052,
+      "XL": 1.0037
+    },
+    "v_min": 85,
+    "v_max": 94,
+    "kA": 2.1,
+    "sha256_16": "b7844a972281af07"
+  },
+  {
+    "idx": 5,
+    "filename": "final_005_tshirt_uniform_W1500.json",
+    "source_img_idx": 5,
+    "source_cad_file": "img_05_tshirt_uniform_M_rotS.json",
+    "slug": "tshirt_uniform",
+    "label_vi": "Áo Thun Đồng Phục",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 220,
+      "M": 215,
+      "L": 170,
+      "XL": 110
+    },
+    "total_order": 715,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.6492,
+      "M": 0.6813,
+      "L": 0.7142,
+      "XL": 0.7479
+    },
+    "v_min": 36,
+    "v_max": 66,
+    "kA": 1.7,
+    "sha256_16": "158b56183265aadd"
+  },
+  {
+    "idx": 6,
+    "filename": "final_006_dress_midi_W1390.json",
+    "source_img_idx": 6,
+    "source_cad_file": "img_06_dress_midi_M_rotB.json",
+    "slug": "dress_midi",
+    "label_vi": "Đầm Midi Liền Thân",
+    "category": "dress",
+    "W": 1390,
+    "order": {
+      "S": 230,
+      "M": 220,
+      "L": 180,
+      "XL": 120
+    },
+    "total_order": 750,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 12,
+    "area_m2": {
+      "S": 0.8981,
+      "M": 0.9686,
+      "L": 1.038,
+      "XL": 1.1497
+    },
+    "v_min": 12,
+    "v_max": 48,
+    "kA": 11.8,
+    "sha256_16": "46fca26601157382"
+  },
+  {
+    "idx": 7,
+    "filename": "final_007_jeans_men_a0_W1500.json",
+    "source_img_idx": 7,
+    "source_cad_file": "img_07_jeans_men_a0_M_rotS.json",
+    "slug": "jeans_men_a0",
+    "label_vi": "Quần Jeans Nam A0",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 240,
+      "M": 240,
+      "L": 180,
+      "XL": 120
+    },
+    "total_order": 780,
+    "gcd": 60,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 1.4028,
+      "M": 1.4533,
+      "L": 1.5632,
+      "XL": 1.6806
+    },
+    "v_min": 6,
+    "v_max": 93,
+    "kA": 63.5,
+    "sha256_16": "b6ecaa32c57d9012"
+  },
+  {
+    "idx": 8,
+    "filename": "final_008_denim_jacket_W1500.json",
+    "source_img_idx": 8,
+    "source_cad_file": "img_08_denim_jacket_M_rotB.json",
+    "slug": "denim_jacket",
+    "label_vi": "Áo Khoác Denim",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 250,
+      "M": 250,
+      "L": 195,
+      "XL": 130
+    },
+    "total_order": 825,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 0.5826,
+      "M": 0.6296,
+      "L": 0.6442,
+      "XL": 0.6956
+    },
+    "v_min": 10,
+    "v_max": 93,
+    "kA": 24.4,
+    "sha256_16": "b35a946aa1f58235"
+  },
+  {
+    "idx": 9,
+    "filename": "final_009_field_jacket_W1500.json",
+    "source_img_idx": 9,
+    "source_cad_file": "img_09_field_jacket_M_rotS.json",
+    "slug": "field_jacket",
+    "label_vi": "Áo Khoác Field Jacket",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 275,
+      "M": 250,
+      "L": 200,
+      "XL": 150
+    },
+    "total_order": 875,
+    "gcd": 25,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 1.0821,
+      "M": 1.1532,
+      "L": 1.1798,
+      "XL": 1.2071
+    },
+    "v_min": 4,
+    "v_max": 46,
+    "kA": 10.4,
+    "sha256_16": "f1aa551a6222dceb"
+  },
+  {
+    "idx": 10,
+    "filename": "final_010_shirt_short_sleeve_W1500.json",
+    "source_img_idx": 10,
+    "source_cad_file": "img_10_shirt_short_sleeve_M_rotS.json",
+    "slug": "shirt_short_sleeve",
+    "label_vi": "Áo Sơ Mi Ngắn Tay",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 275,
+      "M": 270,
+      "L": 210,
+      "XL": 145
+    },
+    "total_order": 900,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 0.6175,
+      "M": 0.672,
+      "L": 0.7194,
+      "XL": 0.7617
+    },
+    "v_min": 5,
+    "v_max": 50,
+    "kA": 21.6,
+    "sha256_16": "7157b2cceb2f2359"
+  },
+  {
+    "idx": 11,
+    "filename": "final_011_cargo_pants_W1500.json",
+    "source_img_idx": 11,
+    "source_cad_file": "img_11_cargo_pants_M_rotS.json",
+    "slug": "cargo_pants",
+    "label_vi": "Quần Túi Hộp Cargo",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 285,
+      "M": 280,
+      "L": 220,
+      "XL": 150
+    },
+    "total_order": 935,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 1.8597,
+      "M": 1.9027,
+      "L": 2.1838,
+      "XL": 2.3635
+    },
+    "v_min": 5,
+    "v_max": 35,
+    "kA": 13.7,
+    "sha256_16": "a41636d9fc419b97"
+  },
+  {
+    "idx": 12,
+    "filename": "final_012_bucket_hat_W1500.json",
+    "source_img_idx": 12,
+    "source_cad_file": "img_12_bucket_hat_M_rotZ.json",
+    "slug": "bucket_hat",
+    "label_vi": "Mũ Bucket (Vành & Chóp)",
+    "category": "hat",
+    "W": 1500,
+    "order": {
+      "S": 295,
+      "M": 290,
+      "L": 230,
+      "XL": 160
+    },
+    "total_order": 975,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.6287,
+      "M": 0.68,
+      "L": 0.7451,
+      "XL": 0.7896
+    },
+    "v_min": 38,
+    "v_max": 83,
+    "kA": 1.8,
+    "sha256_16": "c8fbfc5ae7b269b6"
+  },
+  {
+    "idx": 13,
+    "filename": "final_013_trousers_dress_W1500.json",
+    "source_img_idx": 13,
+    "source_cad_file": "img_13_trousers_dress_M_rotB.json",
+    "slug": "trousers_dress",
+    "label_vi": "Quần Tây Công Sở",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 310,
+      "M": 305,
+      "L": 235,
+      "XL": 160
+    },
+    "total_order": 1010,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8479,
+      "M": 0.898,
+      "L": 0.9595,
+      "XL": 1.0141
+    },
+    "v_min": 51,
+    "v_max": 52,
+    "kA": 1.3,
+    "sha256_16": "4d5316081eb1a76e"
+  },
+  {
+    "idx": 14,
+    "filename": "final_014_casual_shorts_W1390.json",
+    "source_img_idx": 14,
+    "source_cad_file": "img_14_casual_shorts_M_rotZ.json",
+    "slug": "casual_shorts",
+    "label_vi": "Quần Short Thường Ngày",
+    "category": "shorts",
+    "W": 1390,
+    "order": {
+      "S": 320,
+      "M": 320,
+      "L": 250,
+      "XL": 160
+    },
+    "total_order": 1050,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 0.4865,
+      "M": 0.5282,
+      "L": 0.5621,
+      "XL": 0.6232
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 7.3,
+    "sha256_16": "94b5be3deeed6e0a"
+  },
+  {
+    "idx": 15,
+    "filename": "final_015_jogger_pants_W1500.json",
+    "source_img_idx": 15,
+    "source_cad_file": "img_15_jogger_pants_M_rotS.json",
+    "slug": "jogger_pants",
+    "label_vi": "Quần Jogger Thể Thao",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 330,
+      "M": 325,
+      "L": 255,
+      "XL": 175
+    },
+    "total_order": 1085,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 8,
+    "area_m2": {
+      "S": 1.0767,
+      "M": 1.13,
+      "L": 1.1846,
+      "XL": 1.2404
+    },
+    "v_min": 4,
+    "v_max": 36,
+    "kA": 15.6,
+    "sha256_16": "2f09faa6839ae400"
+  },
+  {
+    "idx": 16,
+    "filename": "final_016_dress_shirt_ls_W1500.json",
+    "source_img_idx": 16,
+    "source_cad_file": "img_16_dress_shirt_ls_M_rotS.json",
+    "slug": "dress_shirt_ls",
+    "label_vi": "Áo Sơ Mi Dài Tay",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 340,
+      "M": 340,
+      "L": 260,
+      "XL": 180
+    },
+    "total_order": 1120,
+    "gcd": 20,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 14,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.1836,
+      "M": 1.2765,
+      "L": 1.368,
+      "XL": 1.5152
+    },
+    "v_min": 10,
+    "v_max": 68,
+    "kA": 18.0,
+    "sha256_16": "d85bcd988f46d8e9"
+  },
+  {
+    "idx": 17,
+    "filename": "final_017_jeans_women_W1500.json",
+    "source_img_idx": 17,
+    "source_cad_file": "img_17_jeans_women_M_rotS.json",
+    "slug": "jeans_women",
+    "label_vi": "Quần Jeans Nữ",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 360,
+      "M": 340,
+      "L": 280,
+      "XL": 180
+    },
+    "total_order": 1160,
+    "gcd": 20,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8643,
+      "M": 0.8954,
+      "L": 0.9631,
+      "XL": 1.0355
+    },
+    "v_min": 52,
+    "v_max": 54,
+    "kA": 1.4,
+    "sha256_16": "be443ab22e3a97f5"
+  },
+  {
+    "idx": 18,
+    "filename": "final_018_vest_chaleco_W1500.json",
+    "source_img_idx": 18,
+    "source_cad_file": "img_18_vest_chaleco_M_rotB.json",
+    "slug": "vest_chaleco",
+    "label_vi": "Áo Ghi-lê (Vest Chaleco)",
+    "category": "vest",
+    "W": 1500,
+    "order": {
+      "S": 365,
+      "M": 360,
+      "L": 280,
+      "XL": 190
+    },
+    "total_order": 1195,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 3,
+    "area_m2": {
+      "S": 0.6292,
+      "M": 0.68,
+      "L": 0.6957,
+      "XL": 0.7513
+    },
+    "v_min": 40,
+    "v_max": 54,
+    "kA": 1.2,
+    "sha256_16": "88fb81651dc7a12f"
+  },
+  {
+    "idx": 19,
+    "filename": "final_019_denim_jacket_full_W1500.json",
+    "source_img_idx": 19,
+    "source_cad_file": "img_19_denim_jacket_full_M_rotB.json",
+    "slug": "denim_jacket_full",
+    "label_vi": "Áo Khoác Denim Đầy Đủ",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 375,
+      "M": 375,
+      "L": 300,
+      "XL": 175
+    },
+    "total_order": 1225,
+    "gcd": 25,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 16,
+    "pieces_per_set": 16,
+    "area_m2": {
+      "S": 0.5538,
+      "M": 0.5902,
+      "L": 0.6038,
+      "XL": 0.6178
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 3.8,
+    "sha256_16": "42cd37eb1894c19a"
+  },
+  {
+    "idx": 20,
+    "filename": "final_020_wide_leg_pants_W1500.json",
+    "source_img_idx": 20,
+    "source_cad_file": "img_20_wide_leg_pants_M_rotB.json",
+    "slug": "wide_leg_pants",
+    "label_vi": "Quần Ống Rộng Nữ",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 385,
+      "M": 380,
+      "L": 300,
+      "XL": 205
+    },
+    "total_order": 1270,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.9122,
+      "M": 0.9927,
+      "L": 1.0627,
+      "XL": 1.1252
+    },
+    "v_min": 18,
+    "v_max": 40,
+    "kA": 12.4,
+    "sha256_16": "541ab61c02734b2d"
+  },
+  {
+    "idx": 21,
+    "filename": "final_021_shirt_long_L_W1500.json",
+    "source_img_idx": 21,
+    "source_cad_file": "img_21_shirt_long_L_M_rotS.json",
+    "slug": "shirt_long_L",
+    "label_vi": "Áo Sơ Mi Phom Rộng",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 400,
+      "M": 390,
+      "L": 305,
+      "XL": 210
+    },
+    "total_order": 1305,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.675,
+      "M": 1.7137,
+      "L": 1.9669,
+      "XL": 2.1288
+    },
+    "v_min": 4,
+    "v_max": 41,
+    "kA": 8.7,
+    "sha256_16": "ae154c4983abdb36"
+  },
+  {
+    "idx": 22,
+    "filename": "final_022_cropped_denim_jacket_W1390.json",
+    "source_img_idx": 22,
+    "source_cad_file": "img_22_cropped_denim_jacket_M_rotB.json",
+    "slug": "cropped_denim_jacket",
+    "label_vi": "Áo Khoác Denim Cropped",
+    "category": "jacket",
+    "W": 1390,
+    "order": {
+      "S": 165,
+      "M": 165,
+      "L": 130,
+      "XL": 85
+    },
+    "total_order": 545,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 8,
+    "pieces_per_set": 13,
+    "area_m2": {
+      "S": 0.7229,
+      "M": 0.7819,
+      "L": 0.8567,
+      "XL": 0.908
+    },
+    "v_min": 4,
+    "v_max": 19,
+    "kA": 18.2,
+    "sha256_16": "1101d4680474fe71"
+  },
+  {
+    "idx": 23,
+    "filename": "final_023_real_denim_table_W1500.json",
+    "source_img_idx": 23,
+    "source_cad_file": "img_23_real_denim_table_M_rotS.json",
+    "slug": "real_denim_table",
+    "label_vi": "Bộ Rập Denim Xưởng May",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 175,
+      "M": 175,
+      "L": 135,
+      "XL": 95
+    },
+    "total_order": 580,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 9,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.6764,
+      "M": 1.7755,
+      "L": 1.8971,
+      "XL": 2.005
+    },
+    "v_min": 4,
+    "v_max": 18,
+    "kA": 50.1,
+    "sha256_16": "8d2aea2baa3cbbbb"
+  },
+  {
+    "idx": 24,
+    "filename": "final_024_mens_pants_classic_W1500.json",
+    "source_img_idx": 24,
+    "source_cad_file": "img_24_mens_pants_classic_M_rotS.json",
+    "slug": "mens_pants_classic",
+    "label_vi": "Quần Tây Nam Cổ Điển",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 190,
+      "M": 190,
+      "L": 150,
+      "XL": 90
+    },
+    "total_order": 620,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 9,
+    "pieces_per_set": 15,
+    "area_m2": {
+      "S": 1.1065,
+      "M": 1.2013,
+      "L": 1.2784,
+      "XL": 1.4175
+    },
+    "v_min": 4,
+    "v_max": 45,
+    "kA": 77.2,
+    "sha256_16": "852e20a4b86c7d5c"
+  },
+  {
+    "idx": 25,
+    "filename": "final_025_mens_shirt_M_W1500.json",
+    "source_img_idx": 25,
+    "source_cad_file": "img_25_mens_shirt_M_M_rotS.json",
+    "slug": "mens_shirt_M",
+    "label_vi": "Áo Sơ Mi Nam Tiêu Chuẩn",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 200,
+      "M": 195,
+      "L": 155,
+      "XL": 105
+    },
+    "total_order": 655,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.1469,
+      "M": 1.2036,
+      "L": 1.2618,
+      "XL": 1.3213
+    },
+    "v_min": 6,
+    "v_max": 45,
+    "kA": 5.6,
+    "sha256_16": "00050cbd17b11b61"
+  },
+  {
+    "idx": 26,
+    "filename": "final_026_aurora_wide_jean_W1500.json",
+    "source_img_idx": 26,
+    "source_cad_file": "img_26_aurora_wide_jean_M_rotS.json",
+    "slug": "aurora_wide_jean",
+    "label_vi": "Quần Jeans Ống Rộng Aurora",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 210,
+      "M": 210,
+      "L": 160,
+      "XL": 110
+    },
+    "total_order": 690,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.811,
+      "M": 0.8747,
+      "L": 0.9374,
+      "XL": 1.0383
+    },
+    "v_min": 18,
+    "v_max": 33,
+    "kA": 11.2,
+    "sha256_16": "69e7e1ae73772fad"
+  },
+  {
+    "idx": 27,
+    "filename": "final_027_flare_jeans_W1500.json",
+    "source_img_idx": 27,
+    "source_cad_file": "img_27_flare_jeans_M_rotS.json",
+    "slug": "flare_jeans",
+    "label_vi": "Quần Jeans Ống Loe",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 220,
+      "M": 220,
+      "L": 160,
+      "XL": 120
+    },
+    "total_order": 720,
+    "gcd": 20,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 3,
+    "area_m2": {
+      "S": 0.6435,
+      "M": 0.6667,
+      "L": 0.7171,
+      "XL": 0.7709
+    },
+    "v_min": 30,
+    "v_max": 57,
+    "kA": 14.7,
+    "sha256_16": "d0e2792aa3e37c29"
+  },
+  {
+    "idx": 28,
+    "filename": "final_028_camisa_4sizes_W1500.json",
+    "source_img_idx": 28,
+    "source_cad_file": "img_28_camisa_4sizes_M_rotS.json",
+    "slug": "camisa_4sizes",
+    "label_vi": "Áo Sơ Mi Camisa",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 235,
+      "M": 230,
+      "L": 180,
+      "XL": 120
+    },
+    "total_order": 765,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 0.8655,
+      "M": 0.9354,
+      "L": 0.957,
+      "XL": 1.0335
+    },
+    "v_min": 11,
+    "v_max": 25,
+    "kA": 4.7,
+    "sha256_16": "a1760db6e3d9e266"
+  },
+  {
+    "idx": 29,
+    "filename": "final_029_jeans_classic_W1500.json",
+    "source_img_idx": 1,
+    "source_cad_file": "img_01_jeans_classic_M_rotS.json",
+    "slug": "jeans_classic",
+    "label_vi": "Quần Jeans Cổ Điển",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 300,
+      "M": 300,
+      "L": 225,
+      "XL": 150
+    },
+    "total_order": 975,
+    "gcd": 75,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.0297,
+      "M": 1.1137,
+      "L": 1.2203,
+      "XL": 1.2933
+    },
+    "v_min": 5,
+    "v_max": 64,
+    "kA": 25.2,
+    "sha256_16": "1f2f924ee6bc84cb"
+  },
+  {
+    "idx": 30,
+    "filename": "final_030_blazer_women_W1390.json",
+    "source_img_idx": 2,
+    "source_cad_file": "img_02_blazer_women_M_rotB.json",
+    "slug": "blazer_women",
+    "label_vi": "Áo Blazer Nữ",
+    "category": "jacket",
+    "W": 1390,
+    "order": {
+      "S": 310,
+      "M": 305,
+      "L": 235,
+      "XL": 160
+    },
+    "total_order": 1010,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 1.1155,
+      "M": 1.1815,
+      "L": 1.2624,
+      "XL": 1.3342
+    },
+    "v_min": 39,
+    "v_max": 49,
+    "kA": 1.6,
+    "sha256_16": "26eacd2748a60248"
+  },
+  {
+    "idx": 31,
+    "filename": "final_031_shirt_raglan_W1500.json",
+    "source_img_idx": 3,
+    "source_cad_file": "img_03_shirt_raglan_M_rotS.json",
+    "slug": "shirt_raglan",
+    "label_vi": "Áo Sơ Mi Tay Raglan",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 320,
+      "M": 315,
+      "L": 245,
+      "XL": 170
+    },
+    "total_order": 1050,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.3689,
+      "M": 1.4862,
+      "L": 1.5815,
+      "XL": 1.7537
+    },
+    "v_min": 32,
+    "v_max": 80,
+    "kA": 11.9,
+    "sha256_16": "3dab92d79c9f8eb8"
+  },
+  {
+    "idx": 32,
+    "filename": "final_032_tshirt_basic_W1500.json",
+    "source_img_idx": 4,
+    "source_cad_file": "img_04_tshirt_basic_M_rotZ.json",
+    "slug": "tshirt_basic",
+    "label_vi": "Áo Thun Cơ Bản",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 330,
+      "M": 325,
+      "L": 255,
+      "XL": 175
+    },
+    "total_order": 1085,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8105,
+      "M": 0.8506,
+      "L": 0.8918,
+      "XL": 0.9338
+    },
+    "v_min": 85,
+    "v_max": 94,
+    "kA": 1.9,
+    "sha256_16": "d3a244815beb0ca5"
+  },
+  {
+    "idx": 33,
+    "filename": "final_033_tshirt_uniform_W1500.json",
+    "source_img_idx": 5,
+    "source_cad_file": "img_05_tshirt_uniform_M_rotS.json",
+    "slug": "tshirt_uniform",
+    "label_vi": "Áo Thun Đồng Phục",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 345,
+      "M": 340,
+      "L": 265,
+      "XL": 175
+    },
+    "total_order": 1125,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.6317,
+      "M": 0.6813,
+      "L": 0.7301,
+      "XL": 0.8087
+    },
+    "v_min": 36,
+    "v_max": 66,
+    "kA": 1.8,
+    "sha256_16": "71fb0cef91603921"
+  },
+  {
+    "idx": 34,
+    "filename": "final_034_dress_midi_W1500.json",
+    "source_img_idx": 6,
+    "source_cad_file": "img_06_dress_midi_M_rotB.json",
+    "slug": "dress_midi",
+    "label_vi": "Đầm Midi Liền Thân",
+    "category": "dress",
+    "W": 1500,
+    "order": {
+      "S": 350,
+      "M": 350,
+      "L": 270,
+      "XL": 190
+    },
+    "total_order": 1160,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 12,
+    "area_m2": {
+      "S": 0.9349,
+      "M": 0.9686,
+      "L": 1.0418,
+      "XL": 1.12
+    },
+    "v_min": 12,
+    "v_max": 48,
+    "kA": 11.0,
+    "sha256_16": "507c254f1ec40cf6"
+  },
+  {
+    "idx": 35,
+    "filename": "final_035_jeans_men_a0_W1500.json",
+    "source_img_idx": 7,
+    "source_cad_file": "img_07_jeans_men_a0_M_rotS.json",
+    "slug": "jeans_men_a0",
+    "label_vi": "Quần Jeans Nam A0",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 365,
+      "M": 360,
+      "L": 280,
+      "XL": 190
+    },
+    "total_order": 1195,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 1.3447,
+      "M": 1.4533,
+      "L": 1.4869,
+      "XL": 1.6058
+    },
+    "v_min": 6,
+    "v_max": 93,
+    "kA": 63.3,
+    "sha256_16": "adfa8ea0ac24d4df"
+  },
+  {
+    "idx": 36,
+    "filename": "final_036_denim_jacket_W1500.json",
+    "source_img_idx": 8,
+    "source_cad_file": "img_08_denim_jacket_M_rotB.json",
+    "slug": "denim_jacket",
+    "label_vi": "Áo Khoác Denim",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 380,
+      "M": 370,
+      "L": 290,
+      "XL": 190
+    },
+    "total_order": 1230,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 0.5908,
+      "M": 0.6296,
+      "L": 0.6442,
+      "XL": 0.6591
+    },
+    "v_min": 10,
+    "v_max": 93,
+    "kA": 22.8,
+    "sha256_16": "73533925f7c448ea"
+  },
+  {
+    "idx": 37,
+    "filename": "final_037_field_jacket_W1500.json",
+    "source_img_idx": 9,
+    "source_cad_file": "img_09_field_jacket_M_rotS.json",
+    "slug": "field_jacket",
+    "label_vi": "Áo Khoác Field Jacket",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 400,
+      "M": 380,
+      "L": 300,
+      "XL": 200
+    },
+    "total_order": 1280,
+    "gcd": 20,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 1.0597,
+      "M": 1.1532,
+      "L": 1.2344,
+      "XL": 1.307
+    },
+    "v_min": 4,
+    "v_max": 46,
+    "kA": 11.5,
+    "sha256_16": "1706e4d502afc784"
+  },
+  {
+    "idx": 38,
+    "filename": "final_038_shirt_short_sleeve_W1390.json",
+    "source_img_idx": 10,
+    "source_cad_file": "img_10_shirt_short_sleeve_M_rotS.json",
+    "slug": "shirt_short_sleeve",
+    "label_vi": "Áo Sơ Mi Ngắn Tay",
+    "category": "shirt",
+    "W": 1390,
+    "order": {
+      "S": 400,
+      "M": 395,
+      "L": 310,
+      "XL": 205
+    },
+    "total_order": 1310,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 0.6568,
+      "M": 0.672,
+      "L": 0.7713,
+      "XL": 0.8348
+    },
+    "v_min": 5,
+    "v_max": 50,
+    "kA": 22.3,
+    "sha256_16": "13c7a16cf3d839aa"
+  },
+  {
+    "idx": 39,
+    "filename": "final_039_cargo_pants_W1500.json",
+    "source_img_idx": 11,
+    "source_cad_file": "img_11_cargo_pants_M_rotS.json",
+    "slug": "cargo_pants",
+    "label_vi": "Quần Túi Hộp Cargo",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 175,
+      "M": 175,
+      "L": 125,
+      "XL": 75
+    },
+    "total_order": 550,
+    "gcd": 25,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 1.7591,
+      "M": 1.9027,
+      "L": 2.0847,
+      "XL": 2.2094
+    },
+    "v_min": 5,
+    "v_max": 35,
+    "kA": 13.5,
+    "sha256_16": "9552a95c2b81785e"
+  },
+  {
+    "idx": 40,
+    "filename": "final_040_bucket_hat_W1500.json",
+    "source_img_idx": 12,
+    "source_cad_file": "img_12_bucket_hat_M_rotZ.json",
+    "slug": "bucket_hat",
+    "label_vi": "Mũ Bucket (Vành & Chóp)",
+    "category": "hat",
+    "W": 1500,
+    "order": {
+      "S": 175,
+      "M": 175,
+      "L": 135,
+      "XL": 95
+    },
+    "total_order": 580,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.642,
+      "M": 0.68,
+      "L": 0.7266,
+      "XL": 0.7679
+    },
+    "v_min": 38,
+    "v_max": 83,
+    "kA": 1.7,
+    "sha256_16": "db496e6c925d03ec"
+  },
+  {
+    "idx": 41,
+    "filename": "final_041_trousers_dress_W1500.json",
+    "source_img_idx": 13,
+    "source_cad_file": "img_13_trousers_dress_M_rotB.json",
+    "slug": "trousers_dress",
+    "label_vi": "Quần Tây Công Sở",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 190,
+      "M": 185,
+      "L": 145,
+      "XL": 100
+    },
+    "total_order": 620,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8272,
+      "M": 0.898,
+      "L": 0.9557,
+      "XL": 1.0597
+    },
+    "v_min": 51,
+    "v_max": 52,
+    "kA": 1.4,
+    "sha256_16": "2acea5806827a712"
+  },
+  {
+    "idx": 42,
+    "filename": "final_042_casual_shorts_W1500.json",
+    "source_img_idx": 14,
+    "source_cad_file": "img_14_casual_shorts_M_rotZ.json",
+    "slug": "casual_shorts",
+    "label_vi": "Quần Short Thường Ngày",
+    "category": "shorts",
+    "W": 1500,
+    "order": {
+      "S": 200,
+      "M": 195,
+      "L": 155,
+      "XL": 105
+    },
+    "total_order": 655,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 0.5033,
+      "M": 0.5282,
+      "L": 0.5537,
+      "XL": 0.5798
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 6.5,
+    "sha256_16": "18ab1846e94bb22d"
+  },
+  {
+    "idx": 43,
+    "filename": "final_043_jogger_pants_W1500.json",
+    "source_img_idx": 15,
+    "source_cad_file": "img_15_jogger_pants_M_rotS.json",
+    "slug": "jogger_pants",
+    "label_vi": "Quần Jogger Thể Thao",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 210,
+      "M": 205,
+      "L": 160,
+      "XL": 115
+    },
+    "total_order": 690,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 8,
+    "area_m2": {
+      "S": 1.0477,
+      "M": 1.13,
+      "L": 1.211,
+      "XL": 1.3413
+    },
+    "v_min": 4,
+    "v_max": 36,
+    "kA": 17.4,
+    "sha256_16": "2b9397c220203f40"
+  },
+  {
+    "idx": 44,
+    "filename": "final_044_dress_shirt_ls_W1500.json",
+    "source_img_idx": 16,
+    "source_cad_file": "img_16_dress_shirt_ls_M_rotS.json",
+    "slug": "dress_shirt_ls",
+    "label_vi": "Áo Sơ Mi Dài Tay",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 220,
+      "M": 220,
+      "L": 170,
+      "XL": 120
+    },
+    "total_order": 730,
+    "gcd": 10,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 14,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.2321,
+      "M": 1.2765,
+      "L": 1.373,
+      "XL": 1.476
+    },
+    "v_min": 10,
+    "v_max": 68,
+    "kA": 16.8,
+    "sha256_16": "f1cdc37352099d53"
+  },
+  {
+    "idx": 45,
+    "filename": "final_045_jeans_women_W1500.json",
+    "source_img_idx": 17,
+    "source_cad_file": "img_17_jeans_women_M_rotS.json",
+    "slug": "jeans_women",
+    "label_vi": "Quần Jeans Nữ",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 235,
+      "M": 230,
+      "L": 180,
+      "XL": 120
+    },
+    "total_order": 765,
+    "gcd": 5,
+    "archetype": "SM_Heavy_VN",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8285,
+      "M": 0.8954,
+      "L": 0.9161,
+      "XL": 0.9894
+    },
+    "v_min": 52,
+    "v_max": 54,
+    "kA": 1.4,
+    "sha256_16": "789bb26a972df613"
+  },
+  {
+    "idx": 46,
+    "filename": "final_046_vest_chaleco_W1390.json",
+    "source_img_idx": 18,
+    "source_cad_file": "img_18_vest_chaleco_M_rotB.json",
+    "slug": "vest_chaleco",
+    "label_vi": "Áo Ghi-lê (Vest Chaleco)",
+    "category": "vest",
+    "W": 1390,
+    "order": {
+      "S": 280,
+      "M": 230,
+      "L": 160,
+      "XL": 130
+    },
+    "total_order": 800,
+    "gcd": 10,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 3,
+    "area_m2": {
+      "S": 0.6381,
+      "M": 0.68,
+      "L": 0.6957,
+      "XL": 0.7118
+    },
+    "v_min": 40,
+    "v_max": 54,
+    "kA": 1.1,
+    "sha256_16": "c7407caf9ce35a1f"
+  },
+  {
+    "idx": 47,
+    "filename": "final_047_denim_jacket_full_W1500.json",
+    "source_img_idx": 19,
+    "source_cad_file": "img_19_denim_jacket_full_M_rotB.json",
+    "slug": "denim_jacket_full",
+    "label_vi": "Áo Khoác Denim Đầy Đủ",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 300,
+      "M": 240,
+      "L": 180,
+      "XL": 120
+    },
+    "total_order": 840,
+    "gcd": 60,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 16,
+    "pieces_per_set": 16,
+    "area_m2": {
+      "S": 0.5423,
+      "M": 0.5902,
+      "L": 0.6318,
+      "XL": 0.6689
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 4.2,
+    "sha256_16": "b524ef331d9fc017"
+  },
+  {
+    "idx": 48,
+    "filename": "final_048_wide_leg_pants_W1500.json",
+    "source_img_idx": 20,
+    "source_cad_file": "img_20_wide_leg_pants_M_rotB.json",
+    "slug": "wide_leg_pants",
+    "label_vi": "Quần Ống Rộng Nữ",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 310,
+      "M": 255,
+      "L": 180,
+      "XL": 130
+    },
+    "total_order": 875,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.9703,
+      "M": 0.9927,
+      "L": 1.1394,
+      "XL": 1.2332
+    },
+    "v_min": 18,
+    "v_max": 40,
+    "kA": 12.8,
+    "sha256_16": "05cb0317424a88e6"
+  },
+  {
+    "idx": 49,
+    "filename": "final_049_shirt_long_L_W1500.json",
+    "source_img_idx": 21,
+    "source_cad_file": "img_21_shirt_long_L_M_rotS.json",
+    "slug": "shirt_long_L",
+    "label_vi": "Áo Sơ Mi Phom Rộng",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 325,
+      "M": 275,
+      "L": 200,
+      "XL": 125
+    },
+    "total_order": 925,
+    "gcd": 25,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.5844,
+      "M": 1.7137,
+      "L": 1.8777,
+      "XL": 1.99
+    },
+    "v_min": 4,
+    "v_max": 41,
+    "kA": 8.5,
+    "sha256_16": "899bb4afcfc0410f"
+  },
+  {
+    "idx": 50,
+    "filename": "final_050_cropped_denim_jacket_W1500.json",
+    "source_img_idx": 22,
+    "source_cad_file": "img_22_cropped_denim_jacket_M_rotB.json",
+    "slug": "cropped_denim_jacket",
+    "label_vi": "Áo Khoác Denim Cropped",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 335,
+      "M": 275,
+      "L": 195,
+      "XL": 145
+    },
+    "total_order": 950,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 8,
+    "pieces_per_set": 13,
+    "area_m2": {
+      "S": 0.7382,
+      "M": 0.7819,
+      "L": 0.8354,
+      "XL": 0.8829
+    },
+    "v_min": 4,
+    "v_max": 19,
+    "kA": 17.3,
+    "sha256_16": "7dfe738fc0d9a2f2"
+  },
+  {
+    "idx": 51,
+    "filename": "final_051_real_denim_table_W1500.json",
+    "source_img_idx": 23,
+    "source_cad_file": "img_23_real_denim_table_M_rotS.json",
+    "slug": "real_denim_table",
+    "label_vi": "Bộ Rập Denim Xưởng May",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 350,
+      "M": 285,
+      "L": 205,
+      "XL": 150
+    },
+    "total_order": 990,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 9,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.6355,
+      "M": 1.7755,
+      "L": 1.8895,
+      "XL": 2.0951
+    },
+    "v_min": 4,
+    "v_max": 18,
+    "kA": 53.6,
+    "sha256_16": "7d818cd16506c9e0"
+  },
+  {
+    "idx": 52,
+    "filename": "final_052_mens_pants_classic_W1500.json",
+    "source_img_idx": 24,
+    "source_cad_file": "img_24_mens_pants_classic_M_rotS.json",
+    "slug": "mens_pants_classic",
+    "label_vi": "Quần Tây Nam Cổ Điển",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 365,
+      "M": 295,
+      "L": 210,
+      "XL": 155
+    },
+    "total_order": 1025,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 9,
+    "pieces_per_set": 15,
+    "area_m2": {
+      "S": 1.1447,
+      "M": 1.2013,
+      "L": 1.2594,
+      "XL": 1.3188
+    },
+    "v_min": 4,
+    "v_max": 45,
+    "kA": 69.4,
+    "sha256_16": "446c5e73e59bafe4"
+  },
+  {
+    "idx": 53,
+    "filename": "final_053_mens_shirt_M_W1500.json",
+    "source_img_idx": 25,
+    "source_cad_file": "img_25_mens_shirt_M_M_rotS.json",
+    "slug": "mens_shirt_M",
+    "label_vi": "Áo Sơ Mi Nam Tiêu Chuẩn",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 375,
+      "M": 305,
+      "L": 215,
+      "XL": 165
+    },
+    "total_order": 1060,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.1161,
+      "M": 1.2036,
+      "L": 1.29,
+      "XL": 1.4288
+    },
+    "v_min": 6,
+    "v_max": 45,
+    "kA": 6.2,
+    "sha256_16": "276856f7e8390c12"
+  },
+  {
+    "idx": 54,
+    "filename": "final_054_aurora_wide_jean_W1390.json",
+    "source_img_idx": 26,
+    "source_cad_file": "img_26_aurora_wide_jean_M_rotS.json",
+    "slug": "aurora_wide_jean",
+    "label_vi": "Quần Jeans Ống Rộng Aurora",
+    "category": "jeans",
+    "W": 1390,
+    "order": {
+      "S": 390,
+      "M": 320,
+      "L": 230,
+      "XL": 160
+    },
+    "total_order": 1100,
+    "gcd": 10,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.8443,
+      "M": 0.8747,
+      "L": 0.9408,
+      "XL": 1.0114
+    },
+    "v_min": 18,
+    "v_max": 33,
+    "kA": 10.5,
+    "sha256_16": "d1a3c1f6b6535c8e"
+  },
+  {
+    "idx": 55,
+    "filename": "final_055_flare_jeans_W1500.json",
+    "source_img_idx": 27,
+    "source_cad_file": "img_27_flare_jeans_M_rotS.json",
+    "slug": "flare_jeans",
+    "label_vi": "Quần Jeans Ống Loe",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 405,
+      "M": 330,
+      "L": 235,
+      "XL": 165
+    },
+    "total_order": 1135,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 3,
+    "area_m2": {
+      "S": 0.6168,
+      "M": 0.6667,
+      "L": 0.6821,
+      "XL": 0.7366
+    },
+    "v_min": 30,
+    "v_max": 57,
+    "kA": 14.7,
+    "sha256_16": "0e2bf0e2e656cc41"
+  },
+  {
+    "idx": 56,
+    "filename": "final_056_camisa_4sizes_W1500.json",
+    "source_img_idx": 28,
+    "source_cad_file": "img_28_camisa_4sizes_M_rotS.json",
+    "slug": "camisa_4sizes",
+    "label_vi": "Áo Sơ Mi Camisa",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 420,
+      "M": 340,
+      "L": 240,
+      "XL": 170
+    },
+    "total_order": 1170,
+    "gcd": 10,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 0.8778,
+      "M": 0.9354,
+      "L": 0.957,
+      "XL": 0.9791
+    },
+    "v_min": 11,
+    "v_max": 25,
+    "kA": 4.4,
+    "sha256_16": "7cc586ba5f2100b6"
+  },
+  {
+    "idx": 57,
+    "filename": "final_057_jeans_classic_W1500.json",
+    "source_img_idx": 1,
+    "source_cad_file": "img_01_jeans_classic_M_rotS.json",
+    "slug": "jeans_classic",
+    "label_vi": "Quần Jeans Cổ Điển",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 200,
+      "M": 160,
+      "L": 120,
+      "XL": 100
+    },
+    "total_order": 580,
+    "gcd": 20,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.0515,
+      "M": 1.1137,
+      "L": 1.19,
+      "XL": 1.2576
+    },
+    "v_min": 5,
+    "v_max": 64,
+    "kA": 24.0,
+    "sha256_16": "8dbc24ce9c609158"
+  },
+  {
+    "idx": 58,
+    "filename": "final_058_blazer_women_W1500.json",
+    "source_img_idx": 2,
+    "source_cad_file": "img_02_blazer_women_M_rotB.json",
+    "slug": "blazer_women",
+    "label_vi": "Áo Blazer Nữ",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 220,
+      "M": 180,
+      "L": 125,
+      "XL": 95
+    },
+    "total_order": 620,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 1.0883,
+      "M": 1.1815,
+      "L": 1.2573,
+      "XL": 1.3942
+    },
+    "v_min": 39,
+    "v_max": 49,
+    "kA": 1.7,
+    "sha256_16": "e7b4d09914d676f1"
+  },
+  {
+    "idx": 59,
+    "filename": "final_059_shirt_raglan_W1500.json",
+    "source_img_idx": 3,
+    "source_cad_file": "img_03_shirt_raglan_M_rotS.json",
+    "slug": "shirt_raglan",
+    "label_vi": "Áo Sơ Mi Tay Raglan",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 225,
+      "M": 200,
+      "L": 125,
+      "XL": 100
+    },
+    "total_order": 650,
+    "gcd": 25,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.4161,
+      "M": 1.4862,
+      "L": 1.558,
+      "XL": 1.6315
+    },
+    "v_min": 32,
+    "v_max": 80,
+    "kA": 10.7,
+    "sha256_16": "01e8a964bae49c8b"
+  },
+  {
+    "idx": 60,
+    "filename": "final_060_tshirt_basic_W1500.json",
+    "source_img_idx": 4,
+    "source_cad_file": "img_04_tshirt_basic_M_rotZ.json",
+    "slug": "tshirt_basic",
+    "label_vi": "Áo Thun Cơ Bản",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 245,
+      "M": 200,
+      "L": 140,
+      "XL": 110
+    },
+    "total_order": 695,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.7887,
+      "M": 0.8506,
+      "L": 0.9116,
+      "XL": 1.0098
+    },
+    "v_min": 85,
+    "v_max": 94,
+    "kA": 2.1,
+    "sha256_16": "5e964a10afb3304f"
+  },
+  {
+    "idx": 61,
+    "filename": "final_061_tshirt_uniform_W1500.json",
+    "source_img_idx": 5,
+    "source_cad_file": "img_05_tshirt_uniform_M_rotS.json",
+    "slug": "tshirt_uniform",
+    "label_vi": "Áo Thun Đồng Phục",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 260,
+      "M": 210,
+      "L": 150,
+      "XL": 110
+    },
+    "total_order": 730,
+    "gcd": 10,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.6576,
+      "M": 0.6813,
+      "L": 0.7328,
+      "XL": 0.7878
+    },
+    "v_min": 36,
+    "v_max": 66,
+    "kA": 1.7,
+    "sha256_16": "9da1795131c5cc79"
+  },
+  {
+    "idx": 62,
+    "filename": "final_062_dress_midi_W1390.json",
+    "source_img_idx": 6,
+    "source_cad_file": "img_06_dress_midi_M_rotB.json",
+    "slug": "dress_midi",
+    "label_vi": "Đầm Midi Liền Thân",
+    "category": "dress",
+    "W": 1390,
+    "order": {
+      "S": 270,
+      "M": 220,
+      "L": 155,
+      "XL": 120
+    },
+    "total_order": 765,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 12,
+    "area_m2": {
+      "S": 0.8962,
+      "M": 0.9686,
+      "L": 0.991,
+      "XL": 1.0702
+    },
+    "v_min": 12,
+    "v_max": 48,
+    "kA": 11.0,
+    "sha256_16": "a6b08ff40b1d2e0e"
+  },
+  {
+    "idx": 63,
+    "filename": "final_063_jeans_men_a0_W1500.json",
+    "source_img_idx": 7,
+    "source_cad_file": "img_07_jeans_men_a0_M_rotS.json",
+    "slug": "jeans_men_a0",
+    "label_vi": "Quần Jeans Nam A0",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 285,
+      "M": 235,
+      "L": 165,
+      "XL": 120
+    },
+    "total_order": 805,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 1.3638,
+      "M": 1.4533,
+      "L": 1.4869,
+      "XL": 1.5213
+    },
+    "v_min": 6,
+    "v_max": 93,
+    "kA": 59.1,
+    "sha256_16": "5d8436f52a203616"
+  },
+  {
+    "idx": 64,
+    "filename": "final_064_denim_jacket_W1500.json",
+    "source_img_idx": 8,
+    "source_cad_file": "img_08_denim_jacket_M_rotB.json",
+    "slug": "denim_jacket",
+    "label_vi": "Áo Khoác Denim",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 300,
+      "M": 240,
+      "L": 170,
+      "XL": 130
+    },
+    "total_order": 840,
+    "gcd": 10,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 0.5786,
+      "M": 0.6296,
+      "L": 0.674,
+      "XL": 0.7136
+    },
+    "v_min": 10,
+    "v_max": 93,
+    "kA": 25.2,
+    "sha256_16": "94108c1fbcd0f74f"
+  },
+  {
+    "idx": 65,
+    "filename": "final_065_field_jacket_W1500.json",
+    "source_img_idx": 9,
+    "source_cad_file": "img_09_field_jacket_M_rotS.json",
+    "slug": "field_jacket",
+    "label_vi": "Áo Khoác Field Jacket",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 310,
+      "M": 255,
+      "L": 180,
+      "XL": 135
+    },
+    "total_order": 880,
+    "gcd": 5,
+    "archetype": "SM_Skewed",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 1.1271,
+      "M": 1.1532,
+      "L": 1.3235,
+      "XL": 1.4324
+    },
+    "v_min": 4,
+    "v_max": 46,
+    "kA": 11.8,
+    "sha256_16": "6780d7acdbd109dd"
+  },
+  {
+    "idx": 66,
+    "filename": "final_066_shirt_short_sleeve_W1500.json",
+    "source_img_idx": 10,
+    "source_cad_file": "img_10_shirt_short_sleeve_M_rotS.json",
+    "slug": "shirt_short_sleeve",
+    "label_vi": "Áo Sơ Mi Ngắn Tay",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 220,
+      "M": 270,
+      "L": 240,
+      "XL": 190
+    },
+    "total_order": 920,
+    "gcd": 10,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 0.6213,
+      "M": 0.672,
+      "L": 0.7363,
+      "XL": 0.7804
+    },
+    "v_min": 5,
+    "v_max": 50,
+    "kA": 22.0,
+    "sha256_16": "1456bcbe749fd0d9"
+  },
+  {
+    "idx": 67,
+    "filename": "final_067_cargo_pants_W1500.json",
+    "source_img_idx": 11,
+    "source_cad_file": "img_11_cargo_pants_M_rotS.json",
+    "slug": "cargo_pants",
+    "label_vi": "Quần Túi Hộp Cargo",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 220,
+      "M": 280,
+      "L": 260,
+      "XL": 200
+    },
+    "total_order": 960,
+    "gcd": 20,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 1.7964,
+      "M": 1.9027,
+      "L": 2.0329,
+      "XL": 2.1485
+    },
+    "v_min": 5,
+    "v_max": 35,
+    "kA": 12.9,
+    "sha256_16": "b1d957e7529ce0bc"
+  },
+  {
+    "idx": 68,
+    "filename": "final_068_bucket_hat_W1500.json",
+    "source_img_idx": 12,
+    "source_cad_file": "img_12_bucket_hat_M_rotZ.json",
+    "slug": "bucket_hat",
+    "label_vi": "Mũ Bucket (Vành & Chóp)",
+    "category": "hat",
+    "W": 1500,
+    "order": {
+      "S": 235,
+      "M": 285,
+      "L": 260,
+      "XL": 210
+    },
+    "total_order": 990,
+    "gcd": 5,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.6263,
+      "M": 0.68,
+      "L": 0.7236,
+      "XL": 0.8024
+    },
+    "v_min": 38,
+    "v_max": 83,
+    "kA": 1.8,
+    "sha256_16": "957b1c90cfdf26c2"
+  },
+  {
+    "idx": 69,
+    "filename": "final_069_trousers_dress_W1500.json",
+    "source_img_idx": 13,
+    "source_cad_file": "img_13_trousers_dress_M_rotB.json",
+    "slug": "trousers_dress",
+    "label_vi": "Quần Tây Công Sở",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 250,
+      "M": 300,
+      "L": 275,
+      "XL": 200
+    },
+    "total_order": 1025,
+    "gcd": 25,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8557,
+      "M": 0.898,
+      "L": 0.9415,
+      "XL": 0.9858
+    },
+    "v_min": 51,
+    "v_max": 52,
+    "kA": 1.3,
+    "sha256_16": "7e851a68b12d3117"
+  },
+  {
+    "idx": 70,
+    "filename": "final_070_casual_shorts_W1390.json",
+    "source_img_idx": 14,
+    "source_cad_file": "img_14_casual_shorts_M_rotZ.json",
+    "slug": "casual_shorts",
+    "label_vi": "Quần Short Thường Ngày",
+    "category": "shorts",
+    "W": 1390,
+    "order": {
+      "S": 250,
+      "M": 310,
+      "L": 280,
+      "XL": 225
+    },
+    "total_order": 1065,
+    "gcd": 5,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 0.4897,
+      "M": 0.5282,
+      "L": 0.566,
+      "XL": 0.6269
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 7.3,
+    "sha256_16": "d3641cf6c96bc870"
+  },
+  {
+    "idx": 71,
+    "filename": "final_071_jogger_pants_W1500.json",
+    "source_img_idx": 15,
+    "source_cad_file": "img_15_jogger_pants_M_rotS.json",
+    "slug": "jogger_pants",
+    "label_vi": "Quần Jogger Thể Thao",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 260,
+      "M": 320,
+      "L": 290,
+      "XL": 230
+    },
+    "total_order": 1100,
+    "gcd": 10,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 8,
+    "area_m2": {
+      "S": 1.0907,
+      "M": 1.13,
+      "L": 1.2154,
+      "XL": 1.3066
+    },
+    "v_min": 4,
+    "v_max": 36,
+    "kA": 16.3,
+    "sha256_16": "2d96fc2ea9b5480d"
+  },
+  {
+    "idx": 72,
+    "filename": "final_072_dress_shirt_ls_W1500.json",
+    "source_img_idx": 16,
+    "source_cad_file": "img_16_dress_shirt_ls_M_rotS.json",
+    "slug": "dress_shirt_ls",
+    "label_vi": "Áo Sơ Mi Dài Tay",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 265,
+      "M": 330,
+      "L": 300,
+      "XL": 240
+    },
+    "total_order": 1135,
+    "gcd": 5,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 14,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.1811,
+      "M": 1.2765,
+      "L": 1.306,
+      "XL": 1.4103
+    },
+    "v_min": 10,
+    "v_max": 68,
+    "kA": 16.8,
+    "sha256_16": "71538643177c572a"
+  },
+  {
+    "idx": 73,
+    "filename": "final_073_jeans_women_W1500.json",
+    "source_img_idx": 17,
+    "source_cad_file": "img_17_jeans_women_M_rotS.json",
+    "slug": "jeans_women",
+    "label_vi": "Quần Jeans Nữ",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 275,
+      "M": 340,
+      "L": 310,
+      "XL": 250
+    },
+    "total_order": 1175,
+    "gcd": 5,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8403,
+      "M": 0.8954,
+      "L": 0.9161,
+      "XL": 0.9373
+    },
+    "v_min": 52,
+    "v_max": 54,
+    "kA": 1.3,
+    "sha256_16": "cb6faa02c7b507e8"
+  },
+  {
+    "idx": 74,
+    "filename": "final_074_vest_chaleco_W1500.json",
+    "source_img_idx": 18,
+    "source_cad_file": "img_18_vest_chaleco_M_rotB.json",
+    "slug": "vest_chaleco",
+    "label_vi": "Áo Ghi-lê (Vest Chaleco)",
+    "category": "vest",
+    "W": 1500,
+    "order": {
+      "S": 280,
+      "M": 350,
+      "L": 320,
+      "XL": 260
+    },
+    "total_order": 1210,
+    "gcd": 10,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 3,
+    "area_m2": {
+      "S": 0.6249,
+      "M": 0.68,
+      "L": 0.7279,
+      "XL": 0.7707
+    },
+    "v_min": 40,
+    "v_max": 54,
+    "kA": 1.3,
+    "sha256_16": "c49354a2196625b8"
+  },
+  {
+    "idx": 75,
+    "filename": "final_075_denim_jacket_full_W1500.json",
+    "source_img_idx": 19,
+    "source_cad_file": "img_19_denim_jacket_full_M_rotB.json",
+    "slug": "denim_jacket_full",
+    "label_vi": "Áo Khoác Denim Đầy Đủ",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 295,
+      "M": 360,
+      "L": 330,
+      "XL": 265
+    },
+    "total_order": 1250,
+    "gcd": 5,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 16,
+    "pieces_per_set": 16,
+    "area_m2": {
+      "S": 0.5768,
+      "M": 0.5902,
+      "L": 0.6774,
+      "XL": 0.7331
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 4.4,
+    "sha256_16": "79a237ef15bb844f"
+  },
+  {
+    "idx": 76,
+    "filename": "final_076_wide_leg_pants_W1500.json",
+    "source_img_idx": 20,
+    "source_cad_file": "img_20_wide_leg_pants_M_rotB.json",
+    "slug": "wide_leg_pants",
+    "label_vi": "Quần Ống Rộng Nữ",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 300,
+      "M": 370,
+      "L": 340,
+      "XL": 270
+    },
+    "total_order": 1280,
+    "gcd": 10,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.9178,
+      "M": 0.9927,
+      "L": 1.0877,
+      "XL": 1.1528
+    },
+    "v_min": 18,
+    "v_max": 40,
+    "kA": 12.6,
+    "sha256_16": "a408403c1994231a"
+  },
+  {
+    "idx": 77,
+    "filename": "final_077_shirt_long_L_W1500.json",
+    "source_img_idx": 21,
+    "source_cad_file": "img_21_shirt_long_L_M_rotS.json",
+    "slug": "shirt_long_L",
+    "label_vi": "Áo Sơ Mi Phom Rộng",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 320,
+      "M": 380,
+      "L": 340,
+      "XL": 280
+    },
+    "total_order": 1320,
+    "gcd": 20,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.618,
+      "M": 1.7137,
+      "L": 1.8311,
+      "XL": 1.9352
+    },
+    "v_min": 4,
+    "v_max": 41,
+    "kA": 8.1,
+    "sha256_16": "8acaf132d540f428"
+  },
+  {
+    "idx": 78,
+    "filename": "final_078_cropped_denim_jacket_W1390.json",
+    "source_img_idx": 22,
+    "source_cad_file": "img_22_cropped_denim_jacket_M_rotB.json",
+    "slug": "cropped_denim_jacket",
+    "label_vi": "Áo Khoác Denim Cropped",
+    "category": "jacket",
+    "W": 1390,
+    "order": {
+      "S": 130,
+      "M": 160,
+      "L": 150,
+      "XL": 120
+    },
+    "total_order": 560,
+    "gcd": 10,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 8,
+    "pieces_per_set": 13,
+    "area_m2": {
+      "S": 0.7202,
+      "M": 0.7819,
+      "L": 0.8321,
+      "XL": 0.9226
+    },
+    "v_min": 4,
+    "v_max": 19,
+    "kA": 18.5,
+    "sha256_16": "a68fb7a4ad3b7f7e"
+  },
+  {
+    "idx": 79,
+    "filename": "final_079_real_denim_table_W1500.json",
+    "source_img_idx": 23,
+    "source_cad_file": "img_23_real_denim_table_M_rotS.json",
+    "slug": "real_denim_table",
+    "label_vi": "Bộ Rập Denim Xưởng May",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 150,
+      "M": 175,
+      "L": 150,
+      "XL": 125
+    },
+    "total_order": 600,
+    "gcd": 25,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 9,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.6918,
+      "M": 1.7755,
+      "L": 1.8614,
+      "XL": 1.9491
+    },
+    "v_min": 4,
+    "v_max": 18,
+    "kA": 48.2,
+    "sha256_16": "154c31f02dfd42de"
+  },
+  {
+    "idx": 80,
+    "filename": "final_080_mens_pants_classic_W1500.json",
+    "source_img_idx": 24,
+    "source_cad_file": "img_24_mens_pants_classic_M_rotS.json",
+    "slug": "mens_pants_classic",
+    "label_vi": "Quần Tây Nam Cổ Điển",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 150,
+      "M": 185,
+      "L": 165,
+      "XL": 130
+    },
+    "total_order": 630,
+    "gcd": 5,
+    "archetype": "Bell_Sym",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 9,
+    "pieces_per_set": 15,
+    "area_m2": {
+      "S": 1.1139,
+      "M": 1.2013,
+      "L": 1.2875,
+      "XL": 1.4261
+    },
+    "v_min": 4,
+    "v_max": 45,
+    "kA": 77.2,
+    "sha256_16": "ec3369d3b0429111"
+  },
+  {
+    "idx": 81,
+    "filename": "final_081_mens_shirt_M_W1500.json",
+    "source_img_idx": 25,
+    "source_cad_file": "img_25_mens_shirt_M_M_rotS.json",
+    "slug": "mens_shirt_M",
+    "label_vi": "Áo Sơ Mi Nam Tiêu Chuẩn",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 125,
+      "M": 175,
+      "L": 200,
+      "XL": 170
+    },
+    "total_order": 670,
+    "gcd": 5,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.1618,
+      "M": 1.2036,
+      "L": 1.2946,
+      "XL": 1.3918
+    },
+    "v_min": 6,
+    "v_max": 45,
+    "kA": 5.8,
+    "sha256_16": "3cf1e26ff35baad6"
+  },
+  {
+    "idx": 82,
+    "filename": "final_082_aurora_wide_jean_W1500.json",
+    "source_img_idx": 26,
+    "source_cad_file": "img_26_aurora_wide_jean_M_rotS.json",
+    "slug": "aurora_wide_jean",
+    "label_vi": "Quần Jeans Ống Rộng Aurora",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 130,
+      "M": 185,
+      "L": 210,
+      "XL": 180
+    },
+    "total_order": 705,
+    "gcd": 5,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "S": 0.8093,
+      "M": 0.8747,
+      "L": 0.8949,
+      "XL": 0.9664
+    },
+    "v_min": 18,
+    "v_max": 33,
+    "kA": 10.4,
+    "sha256_16": "3832a3252d309cd4"
+  },
+  {
+    "idx": 83,
+    "filename": "final_083_flare_jeans_W1500.json",
+    "source_img_idx": 27,
+    "source_cad_file": "img_27_flare_jeans_M_rotS.json",
+    "slug": "flare_jeans",
+    "label_vi": "Quần Jeans Ống Loe",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 140,
+      "M": 195,
+      "L": 220,
+      "XL": 190
+    },
+    "total_order": 745,
+    "gcd": 5,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 3,
+    "area_m2": {
+      "S": 0.6256,
+      "M": 0.6667,
+      "L": 0.6821,
+      "XL": 0.6978
+    },
+    "v_min": 30,
+    "v_max": 57,
+    "kA": 13.7,
+    "sha256_16": "297bbe67e1ca809a"
+  },
+  {
+    "idx": 84,
+    "filename": "final_084_camisa_4sizes_W1500.json",
+    "source_img_idx": 28,
+    "source_cad_file": "img_28_camisa_4sizes_M_rotS.json",
+    "slug": "camisa_4sizes",
+    "label_vi": "Áo Sơ Mi Camisa",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 140,
+      "M": 200,
+      "L": 230,
+      "XL": 210
+    },
+    "total_order": 780,
+    "gcd": 10,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 0.8596,
+      "M": 0.9354,
+      "L": 1.0013,
+      "XL": 1.0602
+    },
+    "v_min": 11,
+    "v_max": 25,
+    "kA": 4.9,
+    "sha256_16": "36461f63e02ad2ac"
+  },
+  {
+    "idx": 85,
+    "filename": "final_085_jeans_classic_W1500.json",
+    "source_img_idx": 1,
+    "source_cad_file": "img_01_jeans_classic_M_rotS.json",
+    "slug": "jeans_classic",
+    "label_vi": "Quần Jeans Cổ Điển",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 185,
+      "M": 255,
+      "L": 290,
+      "XL": 260
+    },
+    "total_order": 990,
+    "gcd": 5,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "S": 1.0258,
+      "M": 1.1137,
+      "L": 1.1852,
+      "XL": 1.3142
+    },
+    "v_min": 5,
+    "v_max": 64,
+    "kA": 25.7,
+    "sha256_16": "b8c1ceb28be70e0e"
+  },
+  {
+    "idx": 86,
+    "filename": "final_086_blazer_women_W1390.json",
+    "source_img_idx": 2,
+    "source_cad_file": "img_02_blazer_women_M_rotB.json",
+    "slug": "blazer_women",
+    "label_vi": "Áo Blazer Nữ",
+    "category": "jacket",
+    "W": 1390,
+    "order": {
+      "S": 190,
+      "M": 270,
+      "L": 300,
+      "XL": 270
+    },
+    "total_order": 1030,
+    "gcd": 10,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "S": 1.1258,
+      "M": 1.1815,
+      "L": 1.2386,
+      "XL": 1.297
+    },
+    "v_min": 39,
+    "v_max": 49,
+    "kA": 1.5,
+    "sha256_16": "287ad7dd1fbec83b"
+  },
+  {
+    "idx": 87,
+    "filename": "final_087_shirt_raglan_W1500.json",
+    "source_img_idx": 3,
+    "source_cad_file": "img_03_shirt_raglan_M_rotS.json",
+    "slug": "shirt_raglan",
+    "label_vi": "Áo Sơ Mi Tay Raglan",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "S": 200,
+      "M": 280,
+      "L": 320,
+      "XL": 260
+    },
+    "total_order": 1060,
+    "gcd": 20,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 7,
+    "pieces_per_set": 11,
+    "area_m2": {
+      "S": 1.378,
+      "M": 1.4862,
+      "L": 1.5927,
+      "XL": 1.7642
+    },
+    "v_min": 32,
+    "v_max": 80,
+    "kA": 11.9,
+    "sha256_16": "3eda060db2bf1797"
+  },
+  {
+    "idx": 88,
+    "filename": "final_088_tshirt_basic_W1500.json",
+    "source_img_idx": 4,
+    "source_cad_file": "img_04_tshirt_basic_M_rotZ.json",
+    "slug": "tshirt_basic",
+    "label_vi": "Áo Thun Cơ Bản",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 205,
+      "M": 285,
+      "L": 325,
+      "XL": 285
+    },
+    "total_order": 1100,
+    "gcd": 5,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.8211,
+      "M": 0.8506,
+      "L": 0.9149,
+      "XL": 0.9836
+    },
+    "v_min": 85,
+    "v_max": 94,
+    "kA": 2.0,
+    "sha256_16": "a1f131b3eb10d4c7"
+  },
+  {
+    "idx": 89,
+    "filename": "final_089_tshirt_uniform_W1500.json",
+    "source_img_idx": 5,
+    "source_cad_file": "img_05_tshirt_uniform_M_rotS.json",
+    "slug": "tshirt_uniform",
+    "label_vi": "Áo Thun Đồng Phục",
+    "category": "tshirt",
+    "W": 1500,
+    "order": {
+      "S": 225,
+      "M": 300,
+      "L": 350,
+      "XL": 275
+    },
+    "total_order": 1150,
+    "gcd": 25,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "S": 0.6304,
+      "M": 0.6813,
+      "L": 0.697,
+      "XL": 0.7527
+    },
+    "v_min": 36,
+    "v_max": 66,
+    "kA": 1.7,
+    "sha256_16": "c69c127e5109f7ef"
+  },
+  {
+    "idx": 90,
+    "filename": "final_090_dress_midi_W1500.json",
+    "source_img_idx": 6,
+    "source_cad_file": "img_06_dress_midi_M_rotB.json",
+    "slug": "dress_midi",
+    "label_vi": "Đầm Midi Liền Thân",
+    "category": "dress",
+    "W": 1500,
+    "order": {
+      "S": 215,
+      "M": 305,
+      "L": 345,
+      "XL": 310
+    },
+    "total_order": 1175,
+    "gcd": 5,
+    "archetype": "LXL_Heavy_EU",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 6,
+    "pieces_per_set": 12,
+    "area_m2": {
+      "S": 0.9089,
+      "M": 0.9686,
+      "L": 0.991,
+      "XL": 1.0139
+    },
+    "v_min": 12,
+    "v_max": 48,
+    "kA": 10.2,
+    "sha256_16": "36d2ce5185d54f1f"
+  },
+  {
+    "idx": 91,
+    "filename": "final_091_jeans_men_a0_W1500.json",
+    "source_img_idx": 7,
+    "source_cad_file": "img_07_jeans_men_a0_M_rotS.json",
+    "slug": "jeans_men_a0",
+    "label_vi": "Quần Jeans Nam A0",
+    "category": "jeans",
+    "W": 1500,
+    "order": {
+      "S": 385,
+      "M": 485,
+      "L": 340
+    },
+    "total_order": 1210,
+    "gcd": 5,
+    "archetype": "Partial_SML",
+    "grading_ref_btc": "Z80252",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 1.3355,
+      "M": 1.4533,
+      "L": 1.5557
+    },
+    "v_min": 6,
+    "v_max": 93,
+    "kA": 61.8,
+    "sha256_16": "a4e6de877f012f52"
+  },
+  {
+    "idx": 92,
+    "filename": "final_092_denim_jacket_W1500.json",
+    "source_img_idx": 8,
+    "source_cad_file": "img_08_denim_jacket_M_rotB.json",
+    "slug": "denim_jacket",
+    "label_vi": "Áo Khoác Denim",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 400,
+      "M": 500,
+      "L": 350
+    },
+    "total_order": 1250,
+    "gcd": 50,
+    "archetype": "Partial_SML",
+    "grading_ref_btc": "228",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "n_unique_ids": 12,
+    "pieces_per_set": 18,
+    "area_m2": {
+      "S": 0.6154,
+      "M": 0.6296,
+      "L": 0.7226
+    },
+    "v_min": 10,
+    "v_max": 93,
+    "kA": 24.0,
+    "sha256_16": "21706c8553fe1037"
+  },
+  {
+    "idx": 93,
+    "filename": "final_093_field_jacket_W1500.json",
+    "source_img_idx": 9,
+    "source_cad_file": "img_09_field_jacket_M_rotS.json",
+    "slug": "field_jacket",
+    "label_vi": "Áo Khoác Field Jacket",
+    "category": "jacket",
+    "W": 1500,
+    "order": {
+      "S": 410,
+      "M": 515,
+      "L": 360
+    },
+    "total_order": 1285,
+    "gcd": 5,
+    "archetype": "Partial_SML",
+    "grading_ref_btc": "232161",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 1.0662,
+      "M": 1.1532,
+      "L": 1.2635
+    },
+    "v_min": 4,
+    "v_max": 46,
+    "kA": 11.0,
+    "sha256_16": "8b0a2ab41a0150af"
+  },
+  {
+    "idx": 94,
+    "filename": "final_094_shirt_short_sleeve_W1390.json",
+    "source_img_idx": 10,
+    "source_cad_file": "img_10_shirt_short_sleeve_M_rotS.json",
+    "slug": "shirt_short_sleeve",
+    "label_vi": "Áo Sơ Mi Ngắn Tay",
+    "category": "shirt",
+    "W": 1390,
+    "order": {
+      "S": 420,
+      "M": 530,
+      "L": 370
+    },
+    "total_order": 1320,
+    "gcd": 10,
+    "archetype": "Partial_SML",
+    "grading_ref_btc": "282626",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 7,
+    "area_m2": {
+      "S": 0.6345,
+      "M": 0.672,
+      "L": 0.718
+    },
+    "v_min": 5,
+    "v_max": 50,
+    "kA": 19.8,
+    "sha256_16": "fe4d8ed0f322caa5"
+  },
+  {
+    "idx": 95,
+    "filename": "final_095_cargo_pants_W1500.json",
+    "source_img_idx": 11,
+    "source_cad_file": "img_11_cargo_pants_M_rotS.json",
+    "slug": "cargo_pants",
+    "label_vi": "Quần Túi Hộp Cargo",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "S": 180,
+      "M": 225,
+      "L": 155
+    },
+    "total_order": 560,
+    "gcd": 5,
+    "archetype": "Partial_SML",
+    "grading_ref_btc": "44720",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "n_unique_ids": 5,
+    "pieces_per_set": 9,
+    "area_m2": {
+      "S": 1.7525,
+      "M": 1.9027,
+      "L": 2.0248
+    },
+    "v_min": 5,
+    "v_max": 35,
+    "kA": 12.5,
+    "sha256_16": "2a5cf5af9c2446c0"
+  },
+  {
+    "idx": 96,
+    "filename": "final_096_bucket_hat_W1500.json",
+    "source_img_idx": 12,
+    "source_cad_file": "img_12_bucket_hat_M_rotZ.json",
+    "slug": "bucket_hat",
+    "label_vi": "Mũ Bucket (Vành & Chóp)",
+    "category": "hat",
+    "W": 1500,
+    "order": {
+      "M": 200,
+      "L": 230,
+      "XL": 170
+    },
+    "total_order": 600,
+    "gcd": 10,
+    "archetype": "Partial_MLXL",
+    "grading_ref_btc": "54304",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 3,
+    "pieces_per_set": 5,
+    "area_m2": {
+      "M": 0.68,
+      "L": 0.7129,
+      "XL": 0.7465
+    },
+    "v_min": 38,
+    "v_max": 83,
+    "kA": 1.5,
+    "sha256_16": "2569fea789e48dc2"
+  },
+  {
+    "idx": 97,
+    "filename": "final_097_trousers_dress_W1500.json",
+    "source_img_idx": 13,
+    "source_cad_file": "img_13_trousers_dress_M_rotB.json",
+    "slug": "trousers_dress",
+    "label_vi": "Quần Tây Công Sở",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "M": 220,
+      "L": 240,
+      "XL": 180
+    },
+    "total_order": 640,
+    "gcd": 20,
+    "archetype": "Partial_MLXL",
+    "grading_ref_btc": "9968",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 2,
+    "pieces_per_set": 4,
+    "area_m2": {
+      "M": 0.898,
+      "L": 0.9624,
+      "XL": 1.066
+    },
+    "v_min": 51,
+    "v_max": 52,
+    "kA": 1.3,
+    "sha256_16": "ae5a29b4c7bde72b"
+  },
+  {
+    "idx": 98,
+    "filename": "final_098_casual_shorts_W1500.json",
+    "source_img_idx": 14,
+    "source_cad_file": "img_14_casual_shorts_M_rotZ.json",
+    "slug": "casual_shorts",
+    "label_vi": "Quần Short Thường Ngày",
+    "category": "shorts",
+    "W": 1500,
+    "order": {
+      "M": 230,
+      "L": 255,
+      "XL": 185
+    },
+    "total_order": 670,
+    "gcd": 5,
+    "archetype": "Partial_MLXL",
+    "grading_ref_btc": "IN51",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 6,
+    "area_m2": {
+      "M": 0.5282,
+      "L": 0.5681,
+      "XL": 0.6107
+    },
+    "v_min": 4,
+    "v_max": 26,
+    "kA": 6.6,
+    "sha256_16": "337481a18d029c79"
+  },
+  {
+    "idx": 99,
+    "filename": "final_099_jogger_pants_W1500.json",
+    "source_img_idx": 15,
+    "source_cad_file": "img_15_jogger_pants_M_rotS.json",
+    "slug": "jogger_pants",
+    "label_vi": "Quần Jogger Thể Thao",
+    "category": "pants",
+    "W": 1500,
+    "order": {
+      "M": 250,
+      "L": 275,
+      "XL": 175
+    },
+    "total_order": 700,
+    "gcd": 25,
+    "archetype": "Partial_MLXL",
+    "grading_ref_btc": "PPJ-QJM-002-100CT",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 4,
+    "pieces_per_set": 8,
+    "area_m2": {
+      "M": 1.13,
+      "L": 1.1561,
+      "XL": 1.2485
+    },
+    "v_min": 4,
+    "v_max": 36,
+    "kA": 15.0,
+    "sha256_16": "7edea87e6df9c40f"
+  },
+  {
+    "idx": 100,
+    "filename": "final_100_dress_shirt_ls_W1500.json",
+    "source_img_idx": 16,
+    "source_cad_file": "img_16_dress_shirt_ls_M_rotS.json",
+    "slug": "dress_shirt_ls",
+    "label_vi": "Áo Sơ Mi Dài Tay",
+    "category": "shirt",
+    "W": 1500,
+    "order": {
+      "M": 255,
+      "L": 285,
+      "XL": 205
+    },
+    "total_order": 745,
+    "gcd": 5,
+    "archetype": "Partial_MLXL",
+    "grading_ref_btc": "V3207-BLUE",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "n_unique_ids": 14,
+    "pieces_per_set": 14,
+    "area_m2": {
+      "M": 1.2765,
+      "L": 1.306,
+      "XL": 1.3362
+    },
+    "v_min": 10,
+    "v_max": 68,
+    "kA": 14.7,
+    "sha256_16": "890373853aefb77f"
+  }
+]

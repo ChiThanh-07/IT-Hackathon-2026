@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinalGarment-100 — Demo 100 Test Chung Kết & Feature Breakdown BTC</title>
+<style>
+  :root {
+    --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+    --line: #cbd5e1; --blue: #1d4ed8; --teal: #0f766e; --amber: #d97706;
+    --purple: #7c3aed; --red: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); font-size: 13.5px; }
+  header {
+    background: #0f172a; color: #fff; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  header .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+  .tabs { display: flex; gap: 8px; }
+  .tab-btn {
+    border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .tab-btn.active { background: #2563eb; border-color: #3b82f6; color: #fff; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Layout for Tab 1 */
+  .app-grid { display: grid; grid-template-columns: 310px 1fr; height: calc(100vh - 64px); }
+  .sidebar {
+    background: var(--card); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .filters { padding: 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 7px; }
+  .filters input, .filters select {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; font-size: 12.5px;
+  }
+  .chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip {
+    padding: 3px 8px; font-size: 11.5px; border-radius: 99px; border: 1px solid var(--line);
+    background: #f1f5f9; cursor: pointer; font-weight: 600; color: var(--muted);
+  }
+  .chip.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .case-list { flex: 1; overflow-y: auto; }
+  .case-item {
+    padding: 8px 11px; border-bottom: 1px solid #e2e8f0; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .case-item:hover { background: #f1f5f9; }
+  .case-item.active { background: #eff6ff; border-left: 3px solid var(--blue); }
+  .case-top { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 12.5px; }
+  .case-sub { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .pill {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 4px; font-weight: 700;
+    background: #e2e8f0; color: #1e293b;
+  }
+  .pill.w1390 { background: #fee2e2; color: #991b1b; }
+
+  .main { overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 13px 15px; }
+  .card-hd { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .card-hd h2 { margin: 0; font-size: 14.5px; }
+  .btn {
+    padding: 6px 12px; border-radius: 5px; border: 1px solid var(--line); background: #fff;
+    cursor: pointer; font-weight: 600; font-size: 12px; color: var(--ink); text-decoration: none;
+  }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.active { background: #0f172a; border-color: #0f172a; color: #fff; }
+
+  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; }
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; }
+  .kpi .k { font-size: 11px; color: var(--muted); }
+  .kpi .v { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+  .order-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+  .obar { border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px; background: #fff; }
+  .obar-top { display: flex; justify-content: space-between; font-weight: 700; font-size: 12.5px; }
+  .obar-track { height: 7px; background: #e2e8f0; border-radius: 99px; margin: 5px 0; overflow: hidden; }
+  .obar-fill { height: 100%; border-radius: 99px; }
+  .obar-meta { font-size: 11px; color: var(--muted); }
+
+  canvas.table-cv { width: 100%; height: 270px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fcfcfd; display: block; }
+  .piece-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .piece-card {
+    border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; background: #fff;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .piece-card canvas { width: 150px; height: 115px; background: #f8fafc; border-radius: 4px; }
+  .piece-title { font-weight: 700; font-size: 12px; }
+  .piece-meta { font-size: 11px; color: var(--muted); text-align: center; }
+
+  /* Tab 2: Feature Breakdown */
+  .eda-wrap { max-width: 1280px; margin: 0 auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .eda-img { width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; }
+  table.cmp th { background: #0f172a; color: #fff; }
+  table.cmp tbody tr:nth-child(even) { background: #f8fafc; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>FinalGarment-100 — Bộ 100 Test Chung Kết IT Hackathon 2026</h1>
+    <div class="sub">100% trích xuất từ 28 ảnh mảnh rập thật đã kiểm chứng • Hiệu chỉnh chuẩn theo đặc trưng 10 test BTC (W, order S/M/L/XL, nhảy cỡ dị hướng, CCW, gốc 0,0)</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tests', this)">100 Test Chung Kết</button>
+    <button class="tab-btn" onclick="switchTab('eda', this)">Biểu đồ Feature Breakdown BTC (10 vs 100)</button>
+  </div>
+</header>
+
+<!-- TAB 1: 100 TESTS -->
+<div id="view-tests" class="view active">
+  <div class="app-grid">
+    <aside class="sidebar">
+      <div class="filters">
+        <input id="qSearch" type="text" placeholder="Tìm theo mã test, loại áo/quần, ảnh #01..#28..." oninput="renderList()">
+        <select id="fArch" onchange="renderList()">
+          <option value="ALL">Tất cả kiểu đơn hàng (100)</option>
+          <option value="SM_Heavy_VN">SM_Heavy_VN — 4 cỡ chuẩn VN (45)</option>
+          <option value="SM_Skewed">SM_Skewed — Thiên cỡ S/M (20)</option>
+          <option value="Bell_Sym">Bell_Sym — Phân bố chuông cân đối (15)</option>
+          <option value="LXL_Heavy_EU">LXL_Heavy_EU — Thiên cỡ L/XL (10)</option>
+          <option value="Partial_SML">Partial_SML — Khuyết cỡ XL (5)</option>
+          <option value="Partial_MLXL">Partial_MLXL — Khuyết cỡ S (5)</option>
+        </select>
+        <div class="chip-row">
+          <span class="chip active" onclick="setW('ALL', this)">Tất cả W (100)</span>
+          <span class="chip" onclick="setW(1500, this)">W = 1500 (88)</span>
+          <span class="chip" onclick="setW(1390, this)">W = 1390 (12)</span>
+        </div>
+      </div>
+      <div id="caseList" class="case-list"></div>
+    </aside>
+
+    <main class="main">
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2 id="cTitle">—</h2>
+            <div id="cSub" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <a id="btnDownload" class="btn primary" download>Tải Input JSON chuẩn BTC</a>
+          </div>
+        </div>
+        <div id="kpiStrip" class="kpi-strip"></div>
+        <div id="orderBars" class="order-bars"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <div>
+            <h2>Mô phỏng giác sơ đồ đa cỡ trên khổ vải <span id="wLbl">1500</span> mm (khe 0 mm, chỉ xoay 0° / 180°)</h2>
+            <div id="markerStat" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn active" data-rot="one_way" onclick="setRotMode('one_way', this)">1. Tất cả 1 chiều (0°)</button>
+            <button class="btn" data-rot="per_set" onclick="setRotMode('per_set', this)">2. Mỗi bộ 1 chiều (0°/180°)</button>
+            <button class="btn" data-rot="free_180" onclick="setRotMode('free_180', this)">3. Tự do (0°/180° từng mảnh)</button>
+          </div>
+        </div>
+        <canvas id="tableCanvas" class="table-cv" width="1100" height="270"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>Chi tiết các mảnh rập thật (<span id="pieceCntLbl">0</span> loại mảnh)</h2>
+          <div id="sizeBtns" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div id="pieceGrid" class="piece-grid"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- TAB 2: FEATURE BREAKDOWN -->
+<div id="view-eda" class="view">
+  <div class="eda-wrap">
+    <div class="card">
+      <div class="card-hd">
+        <h2>Biểu đồ Feature Breakdown 10 Test Chính Thức của BTC (dataset-FinalHackathon)</h2>
+        <a class="btn primary" href="BTC_Finals_10_Feature_Breakdown.png" download>Tải ảnh PNG (220 DPI)</a>
+      </div>
+      <img class="eda-img" src="BTC_Finals_10_Feature_Breakdown.png" alt="Feature Breakdown 10 BTC Finals Tests">
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>Đối chiếu Đặc trưng: 10 Test BTC Chung kết vs 100 Test FinalGarment-100 (từ 28 ảnh rập thật)</h2>
+      </div>
+      <table class="cmp">
+        <thead>
+          <tr><th>Đặc trưng kỹ thuật</th><th>10 Test BTC Chung kết (dataset-FinalHackathon)</th><th>100 Test FinalGarment-100 (từ 28 ảnh rập thật)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Schema JSON</strong></td><td><code>{"W", "order", "pieces": [{"id","size","quantity","vertices"}]}</code></td><td><strong>Giống 100%</strong> (không thêm trường lạ, kiểm định 100/100 PASS)</td></tr>
+          <tr><td><strong>Nguồn hình dạng mảnh</strong></td><td>Rập công nghiệp thực tế (PPJ Group)</td><td><strong>100% từ 28 ảnh rập thật</strong> (<code>img_01..img_28</code>), 0 hình sinh ngẫu nhiên</td></tr>
+          <tr><td><strong>Khổ vải <code>W</code></strong></td><td>90% <code>1500 mm</code> (9 ca), 10% <code>1390 mm</code> (1 ca: <code>9968.json</code>)</td><td>88% <code>1500 mm</code> (88 ca), 12% <code>1390 mm</code> (12 ca)</td></tr>
+          <tr><td><strong>Tổng sản phẩm <code>order</code></strong></td><td><code>530 – 1.330</code> chiếc (TB <code>901,5</code>), 100% bội số của 5</td><td><code>545 – 1.320</code> chiếc, 100% bội số của 5 (ƯCLN 5/10/20/25)</td></tr>
+          <tr><td><strong>Phân bố cỡ <code>S/M/L/XL</code></strong></td><td>70% thiên S–M, 20% chuông cân đối, 10% thiên L–XL</td><td>65% thiên S–M, 15% chuông, 10% thiên L–XL, 10% khuyết 1 cỡ (3 cỡ)</td></tr>
+          <tr><td><strong>Nhảy cỡ dị hướng</strong></td><td>Trung vị Δx ≈ <code>+2,1%</code>, Δy ≈ <code>+4,6%</code>, ΔA ≈ <code>+7,2%</code> / bậc (<code>XL/S ≈ 1,24×</code>)</td><td>Áp trực tiếp <strong>10 hồ sơ nhảy cỡ đo từ 10 test BTC</strong> (<code>S &lt; M &lt; L &lt; XL</code> đơn điệu)</td></tr>
+          <tr><td><strong>Chuẩn hóa hình học</strong></td><td>100% đa giác CCW, <code>min_x = 0, min_y = 0</code>, mọi mảnh <code>&lt; W</code></td><td>100% đa giác đơn CCW, <code>min_x = 0, min_y = 0</code>, mọi mảnh <code>&lt; W</code>, 100 SHA-256 duy nhất</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="demo_data.js"></script>
+<script>
+const SIZE_COLORS = { S: "#1d4ed8", M: "#0f766e", L: "#d97706", XL: "#7c3aed" };
+const SIZE_FILL   = { S: "rgba(29,78,216,0.20)", M: "rgba(15,118,110,0.20)", L: "rgba(217,119,6,0.20)", XL: "rgba(124,58,237,0.20)" };
+const DATA = window.FINAL_DEMO_DATA;
+let filterW = "ALL";
+let activeTest = null;
+let activeJson = null;
+let rotMode = "one_way";
+let pieceViewSize = "OVERLAY";
+const jsonCache = new Map();
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("view-" + id).classList.add("active");
+}
+
+function setW(w, el) {
+  filterW = w;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  renderList();
+}
+
+function setRotMode(mode, btn) {
+  rotMode = mode;
+  document.querySelectorAll("[data-rot]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  if (activeJson) drawMarkerPreview(activeJson, activeTest);
+}
+
+function renderList() {
+  const q = document.getElementById("qSearch").value.trim().toLowerCase();
+  const arch = document.getElementById("fArch").value;
+  const list = DATA.tests_100.filter(t => {
+    if (filterW !== "ALL" && t.W !== filterW) return false;
+    if (arch !== "ALL" && t.archetype !== arch) return false;
+    if (q) {
+      const hay = `#${String(t.idx).padStart(3,"0")} ${t.filename} ${t.label_vi} #${String(t.source_img_idx).padStart(2,"0")} ${t.source_cad_file}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const el = document.getElementById("caseList");
+  el.innerHTML = list.map(t => `
+    <div class="case-item ${activeTest && activeTest.idx === t.idx ? 'active' : ''}" onclick="selectCase(${t.idx})">
+      <div class="case-top">
+        <span>#${String(t.idx).padStart(3,"0")} ${t.label_vi}</span>
+        <span class="pill ${t.W === 1390 ? 'w1390' : ''}">W=${t.W}</span>
+      </div>
+      <div class="case-sub">
+        <span>Ảnh #${String(t.source_img_idx).padStart(2,"0")} • ${t.total_order} SP (${t.sizes.join("/")})</span>
+        <span>${t.pieces_per_set} mảnh/bộ</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function selectCase(idx) {
+  const t = DATA.tests_100.find(x => x.idx === idx);
+  if (!t) return;
+  activeTest = t;
+  renderList();
+
+  document.getElementById("cTitle").textContent = `#${String(t.idx).padStart(3,"0")} ${t.label_vi} (${t.filename})`;
+  document.getElementById("cSub").textContent = `Nguồn rập thật: Ảnh #${String(t.source_img_idx).padStart(2,"0")} (${t.source_cad_file}) • Hồ sơ nhảy cỡ chuẩn BTC: ${t.grading_ref_btc}.json • Kiểu đơn: ${t.archetype}`;
+  const dl = document.getElementById("btnDownload");
+  dl.href = "tests/" + t.filename;
+  dl.download = t.filename;
+  document.getElementById("wLbl").textContent = t.W;
+
+  document.getElementById("kpiStrip").innerHTML = [
+    ["Khổ vải W", `${t.W} mm`],
+    ["Tổng đơn hàng", `${t.total_order.toLocaleString("vi-VN")} SP (ƯCLN=${t.gcd})`],
+    ["Loại / Tổng mảnh", `${t.n_unique_ids} loại • ${t.pieces_per_set} mảnh/bộ`],
+    ["Số đỉnh", `${t.v_min} – ${t.v_max} đỉnh`],
+    ["Tỷ số diện tích κA", `${t.kA}×`],
+    ["SHA-256 (16)", t.sha256_16],
+  ].map(([k, v]) => `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+  const maxOrd = Math.max(...Object.values(t.order));
+  document.getElementById("orderBars").innerHTML = ["S","M","L","XL"].map(s => {
+    const qty = t.order[s] || 0;
+    const pct = qty ? Math.round(qty / t.total_order * 1000) / 10 : 0;
+    const barW = qty ? Math.round(qty / maxOrd * 100) : 0;
+    const area = t.area_m2[s] ? `${t.area_m2[s].toFixed(3).replace(".", ",")} m²/bộ` : "Không cắt";
+    return `
+      <div class="obar" style="opacity:${qty ? 1 : 0.45}">
+        <div class="obar-top"><span style="color:${SIZE_COLORS[s]}">Cỡ ${s}</span><span>${qty} SP (${pct}%)</span></div>
+        <div class="obar-track"><div class="obar-fill" style="width:${barW}%;background:${SIZE_COLORS[s]}"></div></div>
+        <div class="obar-meta">${area}</div>
+      </div>
+    `;
+  }).join("");
+
+  if (!jsonCache.has(t.filename)) {
+    const resp = await fetch("tests/" + t.filename);
+    jsonCache.set(t.filename, await resp.json());
+  }
+  activeJson = jsonCache.get(t.filename);
+  pieceViewSize = "OVERLAY";
+  renderSizeButtons(t.sizes);
+  drawMarkerPreview(activeJson, t);
+  renderPieces(activeJson, t);
+}
+
+function renderSizeButtons(sizes) {
+  const btns = [["OVERLAY", "Chồng tất cả cỡ (Nhảy cỡ)"]].concat(sizes.map(s => [s, "Cỡ " + s]));
+  document.getElementById("sizeBtns").innerHTML = btns.map(([k, lbl]) =>
+    `<button class="btn ${pieceViewSize === k ? 'active' : ''}" onclick="setPieceSize('${k}')">${lbl}</button>`
+  ).join("");
+}
+
+function setPieceSize(sz) {
+  pieceViewSize = sz;
+  renderSizeButtons(activeTest.sizes);
+  renderPieces(activeJson, activeTest);
+}
+
+function polyBounds(pts) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const [x, y] of pts) {
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  return { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY };
+}
+
+function rot180(pts, b) {
+  return pts.map(([x, y]) => [b.w - (x - b.minX), b.h - (y - b.minY)]);
+}
+
+function polyArea(pts) {
+  let a = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % pts.length];
+    a += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(a) * 0.5;
+}
+
+// Fast visual shelf-packer simulating 1 multi-size marker (1 set per available size) respecting 0° / 180° mode
+function drawMarkerPreview(data, meta) {
+  const cv = document.getElementById("tableCanvas");
+  const ctx = cv.getContext("2d");
+  const W = data.W;
+  // Build 1 set per size in order (e.g. 1S + 1M + 1L + 1XL)
+  const items = [];
+  meta.sizes.forEach((sz, setIdx) => {
+    const setPieces = data.pieces.filter(p => p.size === sz);
+    const setAngle = (rotMode === "per_set" && setIdx % 2 === 1) ? 180 : 0;
+    setPieces.forEach((p, pi) => {
+      const b = polyBounds(p.vertices);
+      for (let q = 0; q < p.quantity; q++) {
+        let ang = setAngle;
+        if (rotMode === "free_180") ang = ((pi + q + setIdx) % 2 === 1) ? 180 : 0;
+        const pts = ang === 180 ? rot180(p.vertices, b) : p.vertices;
+        items.push({ sz, setIdx: setIdx + 1, id: p.id, ang, pts, w: b.w, h: b.h, area: polyArea(pts) });
+      }
+    });
+  });
+
+  // Sort by width descending for clean vertical-column strip preview
+  items.sort((a, b) => b.w - a.w || b.h - a.h);
+  const cols = []; // { x, colW, curY }
+  const placed = [];
+  for (const it of items) {
+    let target = null;
+    for (const c of cols) {
+      if (it.w <= c.colW + 1e-6 && c.curY + it.h <= W + 1e-6) { target = c; break; }
+    }
+    if (!target) {
+      const x = cols.length ? cols[cols.length - 1].x + cols[cols.length - 1].colW : 0;
+      target = { x, colW: it.w, curY: 0 };
+      cols.push(target);
+    }
+    placed.push({ ...it, ox: target.x, oy: target.curY });
+    target.curY += it.h;
+  }
+
+  const L = placed.reduce((m, p) => Math.max(m, p.ox + p.w), 1);
+  const totArea = placed.reduce((s, p) => s + p.area, 0);
+  const eff = (totArea / (L * W)) * 100;
+
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const padL = 42, padR = 20, padT = 18, padB = 26;
+  const drawW = cv.width - padL - padR;
+  const drawH = cv.height - padT - padB;
+  const scale = Math.min(drawW / Math.max(L * 1.04, 1000), drawH / W);
+  const stripW = L * scale;
+  const stripH = W * scale;
+  const y0 = padT + (drawH - stripH) / 2;
+
+  // Fabric background
+  ctx.fillStyle = "#f8fafc";
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1.4;
+  ctx.fillRect(padL, y0, stripW, stripH);
+  ctx.strokeRect(padL, y0, stripW, stripH);
+
+  // Draw pieces (y=0 at bottom)
+  for (const p of placed) {
+    ctx.beginPath();
+    p.pts.forEach(([x, y], i) => {
+      const sx = padL + (p.ox + x) * scale;
+      const sy = y0 + stripH - (p.oy + y) * scale;
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.closePath();
+    ctx.fillStyle = SIZE_FILL[p.sz];
+    ctx.strokeStyle = SIZE_COLORS[p.sz];
+    ctx.lineWidth = 1.0;
+    ctx.fill();
+    ctx.stroke();
+
+    // Direction arrow (→ for 0°, ← for 180°)
+    if (p.w * scale > 20 && p.h * scale > 12) {
+      const cx = padL + (p.ox + p.w * 0.5) * scale;
+      const cy = y0 + stripH - (p.oy + p.h * 0.5) * scale;
+      ctx.fillStyle = SIZE_COLORS[p.sz];
+      ctx.font = "bold 9px Segoe UI";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(p.ang === 0 ? `${p.sz} →` : `${p.sz} ←`, cx, cy);
+    }
+  }
+
+  // Axis annotations
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 11px Segoe UI";
+  ctx.textAlign = "center";
+  ctx.fillText(`Chiều dài sơ đồ mô phỏng (1 bộ mỗi cỡ ${meta.sizes.join("+")}): L = ${(L/1000).toFixed(2)} m (đo từ x = 0)`, padL + stripW / 2, y0 + stripH + 17);
+  ctx.save();
+  ctx.translate(15, y0 + stripH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(`W = ${W} mm`, 0, 0);
+  ctx.restore();
+
+  const modeLbl = rotMode === "one_way" ? "Tất cả 1 chiều (0°)" : rotMode === "per_set" ? "Mỗi bộ 1 chiều (0°/180°)" : "Tự do (0°/180° từng mảnh)";
+  document.getElementById("markerStat").textContent =
+    `Sơ đồ mẫu (${meta.sizes.length} bộ = ${placed.length} mảnh) • Chế độ: ${modeLbl} • Xếp nhanh xem trước L = ${(L/1000).toFixed(2)} m (hiệu suất xem trước ${eff.toFixed(1)}% — chưa nén solver)`;
+}
+
+function renderPieces(data, meta) {
+  const ids = [...new Set(data.pieces.map(p => p.id))];
+  document.getElementById("pieceCntLbl").textContent = ids.length;
+  const grid = document.getElementById("pieceGrid");
+  grid.innerHTML = ids.map((id, i) => `
+    <div class="piece-card">
+      <div class="piece-title">${id}</div>
+      <canvas id="pc_${i}" width="150" height="115"></canvas>
+      <div class="piece-meta" id="pm_${i}"></div>
+    </div>
+  `).join("");
+
+  ids.forEach((id, i) => {
+    const cv = document.getElementById("pc_" + i);
+    const ctx = cv.getContext("2d");
+    const matches = data.pieces.filter(p => p.id === id);
+    const toDraw = pieceViewSize === "OVERLAY" ? matches : matches.filter(p => p.size === pieceViewSize);
+    if (!toDraw.length) return;
+
+    // Fit largest piece bounds inside canvas
+    let maxW = 1, maxH = 1;
+    toDraw.forEach(p => {
+      const b = polyBounds(p.vertices);
+      if (b.w > maxW) maxW = b.w;
+      if (b.h > maxH) maxH = b.h;
+    });
+    const pad = 10;
+    const sc = Math.min((cv.width - 2*pad) / maxW, (cv.height - 2*pad) / maxH);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    // Draw XL first -> S last so nested contours are crystal clear
+    [...toDraw].reverse().forEach(p => {
+      const b = polyBounds(p.vertices);
+      const ox = (cv.width - b.w * sc) / 2;
+      const oy = (cv.height - b.h * sc) / 2;
+      ctx.beginPath();
+      p.vertices.forEach(([x, y], idx) => {
+        const sx = ox + x * sc;
+        const sy = cv.height - oy - y * sc;
+        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = pieceViewSize === "OVERLAY" ? "rgba(15,23,42,0.03)" : SIZE_FILL[p.size];
+      ctx.strokeStyle = SIZE_COLORS[p.size];
+      ctx.lineWidth = pieceViewSize === "OVERLAY" ? 1.25 : 1.5;
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    const ref = toDraw[toDraw.length - 1];
+    const bRef = polyBounds(ref.vertices);
+    document.getElementById("pm_" + i).textContent =
+      `SL: ×${ref.quantity}/bộ • ${ref.vertices.length} đỉnh • ${Math.round(bRef.w)}×${Math.round(bRef.h)} mm`;
+  });
+}
+
+renderList();
+selectCase(1);
+</script>
+</body>
+</html>
