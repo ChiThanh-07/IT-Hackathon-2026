@@ -227,6 +227,33 @@ class Portfolio:
         after = self.cost.get(r, float('inf'))
         return max(0.0, before - after) if isfinite(before) and isfinite(after) else (1.0 if isfinite(after) else 0.0)
 
+    def tournament(self, r, total_seconds, seed, n_seeds=5):
+        """Run sequential full-core multi-seed tournament + 2D compaction; return mm gained."""
+        with self._lock:
+            self.stats['wp26_calls'] += 1
+            self.tried.add(r)
+            before = self.cost.get(r, float('inf'))
+        try:
+            raw = self.engine.pack_tournament(r, total_seconds, seed, n_seeds=n_seeds)
+        except (ValueError, RuntimeError, OverflowError) as exc:
+            log.warning('wp26_tourn %s: %s', r, exc)
+            return 0.0
+        if raw:
+            with self._lock:
+                self.spyrrow_ratios.add(r)
+            improved = self.offer(r, raw, 'wp26')
+            cur_cost = self.cost.get(r, float('inf'))
+            if improved or not isfinite(cur_cost) or (
+                self.length is not None and cur_cost > self.length
+            ):
+                self.offer(r, _compact_2d(raw, self.data['W']), 'wp26_compact')
+            else:
+                raw_max = max(x for p in raw for x, _ in p['vertices'])
+                if raw_max <= cur_cost + 3.0:
+                    self.offer(r, _compact_2d(raw, self.data['W']), 'wp26_compact')
+        after = self.cost.get(r, float('inf'))
+        return max(0.0, before - after) if isfinite(before) and isfinite(after) else (1.0 if isfinite(after) else 0.0)
+
     def tail_finish(self, r, budget_s=1.2, seed=42):
         """Run native C++ LNS (if available) or Python Tail-Rip LNS + 2D compaction."""
         if (native_engine is None and tail_lns is None) or r not in self.layout or budget_s < 0.25:
@@ -550,14 +577,16 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
     lns_reserve = min(14.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.13)
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.12)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
-        parallel_slots = 2 if pool.engine.workers >= 4 else 1
-        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 6)
+        # On 300s runs with <= 4 cores, sequential 1x4 full-core scouts avoid L3
+        # cache contention and give each ratio full 4-core SIMD speed.
+        parallel_slots = 1 if (total_budget >= 150 and pool.engine.workers <= 4) else (2 if pool.engine.workers >= 4 else 1)
+        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 4)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(10 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
+        target_scouts = min(8 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -632,14 +661,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 even_a = 1.0 if sa % 2 == 0 else 0.0
                 even_b = even_a if b is None else (1.0 if sb % 2 == 0 else 0.0)
                 mode_bonus = 0.45 * (even_a * ka * ba + even_b * kb * bb) / tot_b
-            # Strongly penalize skewed oversized tails (e.g., 10-set (4,1,1,4) on 9968
-            # which loses -5 pp vs balanced 6-8 set (2,2,2,2)+(1,2,2,1)).
-            skew_tail_pen = 0.0
-            if b is not None and sb >= 9 and imb_b > 0.35:
-                skew_tail_pen += 2.5 * (imb_b - 0.30)
-            if sa >= 9 and imb_a > 0.35:
-                skew_tail_pen += 2.5 * (imb_a - 0.30)
-            return (5.0 * w_div - 1.8 * w_imb - 2.0 * w_err - small_pen - big_pen - partial_pen - skew_tail_pen
+            return (5.0 * w_div - 1.4 * w_imb - 2.0 * w_err - small_pen - big_pen - partial_pen
                     + (0.8 if b is None else 0.35 * main_share) + mode_bonus)
 
         _, _, sc_now_pairs = _multi_scale_covers(pool, layers, cover_scales, limit=12)
@@ -727,8 +749,40 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             save(plans)
 
     # ------------------------------------------------------------------
-    # PHASE C (~65-72% of budget): Dominant-Fabric Warm-Chain ILS Loop
-    # + Strict Zero-Skyline Rule + Mid-Solve Tail-Elimination Check
+    # PHASE C-1 (300s runs): Full-Core 5-Seed Global Basin Tournament
+    # on Plan #1's dominant markers (eliminates unlucky-seed lottery!)
+    # ------------------------------------------------------------------
+    tourn_done = set()
+    if total_budget >= 180 and remain() >= lns_reserve + 80.0:
+        plans = remember(plans)
+        p0 = plans[0]
+        p0_fab = max(1e-6, hybrid.cost(p0, pool))
+        dom_list = sorted(
+            p0.items(),
+            key=lambda kv: max(0.001, pool.cost[kv[0]] - pool.bound(kv[0])) * sum(kv[1]),
+            reverse=True,
+        )
+        tourn_targets = [
+            rm for rm, spr in dom_list
+            if (pool.cost[rm] * sum(spr)) / p0_fab >= 0.08
+        ][:3]
+        tourn_pool_budget = min(90.0, 0.30 * total_budget)
+        if tourn_targets and tourn_pool_budget >= 20.0:
+            per_t = max(20, min(42, int(tourn_pool_budget // len(tourn_targets))))
+            n_sd = 5 if per_t >= 35 else (4 if per_t >= 24 else 3)
+            for t_idx, rm in enumerate(tourn_targets):
+                avail_t = int(remain() - lns_reserve - 45.0)
+                if avail_t < 15:
+                    break
+                w_t = min(avail_t, per_t)
+                pool.tournament(rm, w_t, (seed + 5003 * (t_idx + 1)) % 2000000000, n_seeds=n_sd)
+                tourn_done.add(rm)
+            plans = refresh_plans(plans, 'basin tournament', gen_columns=False)
+            save(plans)
+
+    # ------------------------------------------------------------------
+    # PHASE C-2 (~55-72% of budget): Continuous Uninterrupted 1x4
+    # Full-Core Ultra-Squeeze + Zero-Skyline Rule + Tail Repair
     # ------------------------------------------------------------------
     stale_visits = Counter()
     spyr_attempted = set(pool.spyrrow_ratios)
@@ -882,8 +936,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         iteration += 1
         sub_seed = (seed + 1009 * (iteration + 16)) % 2000000000
 
-        # Stage 1 (visits <= 3): 16-22s basin-hunt + set_seed rounds (4 independent basins per marker).
-        # Stage 2 (visits >= 3 on 300s runs once ALL Plan #1 markers finished basin hunt & zero skyline):
+        # Stage 2 (300s runs after 5-seed tournament & zero skyline):
         # give ONE continuous uninterrupted 40-100s 1x4 full-core ultra_squeeze window
         # per dominant marker so spyrrow keeps its internal GLS weights without resetting!
         cur_visits = pool.engine.visits.get(r, 0)
@@ -898,12 +951,12 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             tot_w = sum(max(0.001, pool.cost[c] - pool.bound(c)) * sum(p0[c]) for c in p0)
             my_w = max(0.001, pool.cost[r] - pool.bound(r)) * sum(p0[r])
             w_frac = my_w / max(1e-9, tot_w)
-            target_win = int(round(rem_c * min(0.68, max(0.28, w_frac))))
+            target_win = int(round(rem_c * min(0.66, max(0.32, w_frac))))
             target_win = max(min_win, min(max_win, target_win))
         else:
             min_win = 12 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
-            max_win = 20 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
-            target_win = int(round(total_budget * (0.07 + 0.12 * fabric_share)))
+            max_win = 24 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
+            target_win = int(round(total_budget * (0.08 + 0.14 * fabric_share)))
             target_win = max(min_win, min(max_win, target_win))
         avail = int(remain() - lns_reserve - 0.5)
         if avail < 2:

@@ -398,7 +398,7 @@ class BoltEngine:
         if kind == "cold" or budget < 3:
             return spyrrow.StripPackingConfig(**base, total_computation_time=max(1, budget))
         if kind == "ultra_squeeze":
-            explore = min(budget - 4, max(2, round(0.22 * budget)))
+            explore = min(budget - 4, max(2, round(0.20 * budget)))
             return spyrrow.StripPackingConfig(
                 **base,
                 total_computation_time=None,
@@ -639,36 +639,32 @@ class BoltEngine:
             visit = self.visits[ratio] + 1
             self.visits[ratio] = visit
 
-        # 3-Stage Hybrid Schedule (free/set/fixed):
-        # - Visit 1: Phase B scout (6s).
-        # - Visit 2: 2x2 dual fresh cold global basin hunt (best of 3 free seeds!).
-        # - Visit 3: 2x2 warm-squeeze best-of-3 + antiparallel set_seed[0] probe.
-        # - Visit >= 4 on continuous deep-polish windows (budget >= 35s) or long windows (>=18s):
-        #   switch to 1x4 FULL-CORE uninterrupted ultra_squeeze (50/25, 22/78, decay=0.92)
-        #   so spyrrow retains its internal GLS weight matrix across the whole stretch.
+        # On <= 4 CPU cores (standard 4-vCPU runners), running 1x4 full-core spyrrow
+        # avoids L2/L3 cache thrashing between competing Rust instances and yields
+        # higher throughput per seed; multi-island 2x2 is only used when >= 8 cores
+        # or on short non-tournament visits without an elite.
         has_elite = False
-        if visit >= 4 and budget >= 18 and eff_workers >= 4 and (visit % 7 != 0):
-            with self._lock:
-                if self.mode == "free":
-                    fb, sb = self._best_free_families(ratio, len(self._get_set_seed_kits(ratio)))
-                    has_elite = (fb is not None or sb is not None)
-                else:
-                    sp_best = self.best_split.get(ratio, 0) if self.mode == "set" else 0
-                    has_elite = bool(self.elites.get((ratio, self.mode, sp_best)))
+        with self._lock:
+            if self.mode == "free":
+                fb, sb = self._best_free_families(ratio, len(self._get_set_seed_kits(ratio)))
+                has_elite = (fb is not None or sb is not None)
+            else:
+                sp_best = self.best_split.get(ratio, 0) if self.mode == "set" else 0
+                has_elite = bool(self.elites.get((ratio, self.mode, sp_best)))
 
-        if has_elite:
+        if eff_workers <= 4:
             n_islands = 1
-        elif eff_workers >= 4 and budget >= 4:
-            n_islands = 2 if eff_workers <= 4 else min(4, eff_workers // 2)
-        elif eff_workers >= 2 and budget >= 6:
-            n_islands = 2
+        elif has_elite and budget >= 18:
+            n_islands = 1
+        elif eff_workers >= 8 and budget >= 6:
+            n_islands = min(4, eff_workers // 4)
         else:
             n_islands = 1
         island_workers = max(1, eff_workers // n_islands)
 
         with self._lock:
             jobs = self._plan_islands(ratio, budget, seed, visit, n_islands)
-            if has_elite and len(jobs) == 1 and jobs[0][1] == "squeeze":
+            if has_elite and len(jobs) == 1 and jobs[0][1] == "squeeze" and budget >= 15:
                 j0 = jobs[0]
                 jobs = [(j0[0], "ultra_squeeze", "precise", j0[3], j0[4], j0[5], j0[6])]
 
@@ -762,6 +758,87 @@ class BoltEngine:
                 if length < best_len:
                     best_len, best_pts = length, pts
 
+        return best_pts
+
+    def pack_tournament(self, ratio, total_seconds, seed, n_seeds=5):
+        """Run n_seeds sequential full-core (1xW) independent cold seeds to find a
+        top-20% global basin without L3 cache contention, storing the best elites
+        for subsequent uninterrupted 1xW ultra_squeeze compression."""
+        total_budget = int(total_seconds)
+        if total_budget < 2:
+            return None
+        ratio = tuple(ratio)
+        seed = int(seed) & 0xffffffff
+        n_seeds = max(2, min(int(n_seeds), total_budget // 3))
+        per_seed = max(3, total_budget // n_seeds)
+        eff_workers = self.workers
+
+        # Build sequence of (split_key, profile, seed) full-core cold trials.
+        trials = []
+        if self.mode == "free":
+            with self._lock:
+                ss_kits = self._get_set_seed_kits(ratio)
+            n_ss = 1 if (ss_kits and n_seeds >= 3) else 0
+            n_free = n_seeds - n_ss
+            for k in range(n_free):
+                prof = "precise" if (k % 2 == 0 or per_seed >= 7) else "fast"
+                trials.append((0, prof, (seed + 7919 * (k + 1)) & 0xffffffff))
+            if n_ss:
+                sp0 = ("set_seed", 0)
+                with self._lock:
+                    self.tried_splits[ratio].add(sp0)
+                trials.append((sp0, "precise", (seed + 7919 * (n_free + 1)) & 0xffffffff))
+        elif self.mode == "set":
+            with self._lock:
+                unique_splits = self._get_unique_splits(ratio)
+            for k in range(n_seeds):
+                sp = unique_splits[k % len(unique_splits)]
+                with self._lock:
+                    self.tried_splits[ratio].add(sp)
+                trials.append((sp, "precise", (seed + 7919 * (k + 1)) & 0xffffffff))
+        else:
+            for k in range(n_seeds):
+                trials.append((0, "precise", (seed + 7919 * (k + 1)) & 0xffffffff))
+
+        best_pts, best_len = None, float("inf")
+        t_start = time.monotonic()
+        for idx, (sp, prof, iseed) in enumerate(trials):
+            rem = int(round(total_budget - (time.monotonic() - t_start)))
+            if rem < 2:
+                break
+            w = min(rem, per_seed if idx < len(trials) - 1 else rem)
+            try:
+                inst, records, sep, slack = self._get_instance(ratio, sp)
+            except (ValueError, RuntimeError, OverflowError):
+                continue
+            eff_mode = "set" if _is_set_seed(sp) else self.mode
+            sol, used_simpl = self._run_island(
+                inst, sep, slack, eff_mode, prof, w, eff_workers, iseed, "cold", None, None
+            )
+            if sol is None:
+                continue
+            try:
+                pts = _export(sol, records, eff_mode)
+                length = self.checker.validate_marker(pts, ratio, self.mode)
+            except (ValueError, RuntimeError, OverflowError):
+                continue
+            with self._lock:
+                key = (ratio, self.mode, sp)
+                self._store_elite(key, (length, sol, records, inst, sep, used_simpl))
+                if self.mode == "set":
+                    prev_best = self.best_split.get(ratio)
+                    prev_len = (
+                        self.elites[(ratio, self.mode, prev_best)][0][0]
+                        if (prev_best is not None and self.elites.get((ratio, self.mode, prev_best)))
+                        else float("inf")
+                    )
+                    if length < prev_len:
+                        self.best_split[ratio] = sp
+                if length < best_len:
+                    best_len, best_pts = length, pts
+
+        with self._lock:
+            self.visits[ratio] = max(self.visits[ratio] + n_seeds, 4)
         return best_pts
 
     pack = pack_smart
