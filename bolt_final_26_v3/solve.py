@@ -549,7 +549,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # complete sweet-spot 1/2-marker exact covers + Plan #1 challengers
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
-    lns_reserve = min(12.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
+    lns_reserve = min(14.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
     scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.14)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
@@ -808,7 +808,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             layers_c = sum(spreads)
             waste_c = max(0.001, pool.cost[cand] - pool.bound(cand)) * layers_c
             share_c = (pool.cost[cand] * layers_c) / p0_fabric
-            if cand not in pool.spyrrow_ratios and cand not in spyr_attempted and (share_c >= 0.015 or waste_c >= 800.0):
+            if cand not in pool.spyrrow_ratios and cand not in spyr_attempted and (share_c >= 0.005 or waste_c >= 400.0):
                 unspyr_qual.append((12.0 * waste_c, share_c, cand))
 
         if unspyr_qual:
@@ -871,7 +871,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 # Ensure secondary markers (>=10% fabric) get fair visits to reach
                 # full-core ultra_squeeze instead of starving behind Marker 1.
                 visits_c = pool.engine.visits.get(cand, 0)
-                fair_boost = 1.85 if (share_c >= 0.10 and visits_c <= 2) else 1.0
+                fair_boost = 1.95 if (share_c >= 0.10 and visits_c <= 3) else 1.0
                 scores[cand] = unspyr_boost * fair_boost * waste_c / (1.0 + 0.75 * stale_visits[cand])
             if not scores:
                 break
@@ -909,9 +909,9 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             stale_visits[r] = 0
 
         if remain() > lns_reserve + 1.2 and (gain > 1.0 or (was_unspyr and gain > 0.2) or iteration % 3 == 0):
-            # Avoid injecting noisy skyline columns once Plan #1 is already a clean
-            # <= 3-marker spyrrow-verified cover.
-            want_cols = len(p0) > 3 or any(m not in pool.spyrrow_ratios for m in p0)
+            # Never inject un-spyrrowed skyline columns in Phase C once Plan #1
+            # already uses spyrrow-verified markers (prevents 5-marker fragmentation).
+            want_cols = any(m not in pool.spyrrow_ratios for m in p0)
             plans = refresh_plans(plans, f'ils round {iteration}', gen_columns=want_cols, max_new=6)
             save(plans)
         elif gain >= 0.05:
@@ -932,7 +932,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             reverse=True,
         )
         n_m = min(4 if total_budget >= 180 else 3, len(ranked_m))
-        max_per_m = 6.5 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
+        max_per_m = 7.0 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
         any_lns = False
         for k_idx, (rm, _) in enumerate(ranked_m[:n_m]):
             left = remain() - 0.35
