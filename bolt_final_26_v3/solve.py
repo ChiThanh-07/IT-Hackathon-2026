@@ -549,15 +549,15 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # complete sweet-spot 1/2-marker exact covers + Plan #1 challengers
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
-    lns_reserve = min(10.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.17)
+    lns_reserve = min(12.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.14)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
         parallel_slots = 2 if pool.engine.workers >= 4 else 1
         per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 8)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(10 if total_budget >= 150 else (8 if total_budget >= 45 else 4),
+        target_scouts = min(8 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -862,9 +862,9 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         sub_seed = (seed + 1009 * (iteration + 16)) % 2000000000
 
         # Meatier compression windows scaled to budget & marker fabric share.
-        min_win = 10 if total_budget >= 60 else max(4, int(total_budget * 0.20))
-        max_win = 35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40))
-        target_win = int(round(total_budget * (0.11 + 0.24 * fabric_share)))
+        min_win = 14 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
+        max_win = 55 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
+        target_win = int(round(total_budget * (0.14 + 0.26 * fabric_share)))
         target_win = max(min_win, min(max_win, target_win))
         avail = int(remain() - lns_reserve - 0.5)
         if avail < 2:
@@ -886,7 +886,10 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             stale_visits[r] = 0
 
         if remain() > lns_reserve + 1.2 and (gain > 1.0 or (was_unspyr and gain > 0.2) or iteration % 3 == 0):
-            plans = refresh_plans(plans, f'ils round {iteration}', gen_columns=True, max_new=8)
+            # Avoid injecting noisy skyline columns once Plan #1 is already a clean
+            # <= 3-marker spyrrow-verified cover.
+            want_cols = len(p0) > 3 or any(m not in pool.spyrrow_ratios for m in p0)
+            plans = refresh_plans(plans, f'ils round {iteration}', gen_columns=want_cols, max_new=6)
             save(plans)
         elif gain >= 0.05:
             plans = remember(plans)
@@ -905,8 +908,8 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             key=lambda kv: max(0.001, pool.cost[kv[0]] - pool.bound(kv[0])) * sum(kv[1]),
             reverse=True,
         )
-        n_m = min(3, len(ranked_m))
-        max_per_m = 4.0 if (native_engine is not None or total_budget >= 180) else 1.8
+        n_m = min(4 if total_budget >= 180 else 3, len(ranked_m))
+        max_per_m = 5.0 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
         any_lns = False
         for k_idx, (rm, _) in enumerate(ranked_m[:n_m]):
             left = remain() - 0.35

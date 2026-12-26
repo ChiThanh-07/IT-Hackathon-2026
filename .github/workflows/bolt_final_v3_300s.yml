@@ -69,7 +69,10 @@ jobs:
 
       - name: Compile spyrrow v0.10.0 with AVX2/FMA/BMI2 (x86-64-v3) + Fat LTO
         env:
-          RUSTFLAGS: '-C target-cpu=x86-64-v3 -C lto=fat -C codegen-units=1 -C opt-level=3'
+          RUSTFLAGS: '-C target-cpu=x86-64-v3 -C target-feature=+avx2,+fma,+bmi2'
+          CARGO_PROFILE_RELEASE_LTO: 'fat'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '1'
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: '3'
         run: |
           mkdir -p wheelhouse
           python -m pip install -U pip maturin
@@ -78,6 +81,7 @@ jobs:
             echo "native_built=1" > wheelhouse/BUILD_INFO.txt
           else
             echo "native_built=0" > wheelhouse/BUILD_INFO.txt
+            exit 1
           fi
 
       - uses: actions/upload-artifact@v4
