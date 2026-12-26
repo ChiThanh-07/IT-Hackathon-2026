@@ -379,11 +379,12 @@ class BoltEngine:
         prof = _profile_spec(eff_mode, profile)
         n_cont = prof["n_container_samples"]
         n_foc = prof["n_focussed_samples"]
-        # Budget-adaptive sample resolution: on long compression windows (>=15s),
-        # full 50/25 (precise) and 40/20 (fast) find significantly tighter pockets
-        # than 25/12 (+1.19 pp measured at 45s on 9968).
+        # Budget-adaptive sample resolution: on long windows (>=15s), full 50/25
+        # (and 60/30 on full-core ultra_squeeze) finds much tighter pockets.
         if eff_mode == "free" and budget >= 15:
-            if profile == "precise":
+            if kind == "ultra_squeeze":
+                n_cont, n_foc = 60, 30
+            elif profile == "precise":
                 n_cont, n_foc = 50, 25
             else:
                 n_cont, n_foc = 40, 20
@@ -398,21 +399,30 @@ class BoltEngine:
         )
         if kind == "cold" or budget < 3:
             return spyrrow.StripPackingConfig(**base, total_computation_time=max(1, budget))
-        if kind == "squeeze":
-            explore = min(budget - 2, max(1, round(0.26 * budget)))
+        if kind == "ultra_squeeze":
+            explore = min(budget - 2, max(1, round(0.12 * budget)))
             return spyrrow.StripPackingConfig(
                 **base,
                 total_computation_time=None,
                 exploration_time=explore,
                 compression_time=max(2, budget - explore),
-                compression_failure_decay_ratio=0.88,
+                compression_failure_decay_ratio=0.92,
+            )
+        if kind == "squeeze":
+            explore = min(budget - 2, max(1, round(0.15 * budget)))
+            return spyrrow.StripPackingConfig(
+                **base,
+                total_computation_time=None,
+                exploration_time=explore,
+                compression_time=max(2, budget - explore),
+                compression_failure_decay_ratio=0.90,
             )
         # kind == "shake" (warm basin-hopping) or "mid_shake"
         if kind == "shake":
-            frac = 0.62 if eff_mode == "free" else (0.55 if eff_mode == "fixed" else 0.50)
+            frac = 0.48 if eff_mode == "fixed" else 0.42
             decay = 0.78 if eff_mode == "fixed" else 0.80
         else:
-            frac = 0.35
+            frac = 0.30
             decay = 0.84
         explore = min(budget - 2, max(1 if budget == 3 else 2, round(frac * budget)))
         return spyrrow.StripPackingConfig(
@@ -613,7 +623,28 @@ class BoltEngine:
         seed = int(seed) & 0xffffffff
         eff_workers = self.workers if workers is None else max(1, min(self.workers, int(workers)))
 
-        if eff_workers >= 4 and budget >= 4:
+        with self._lock:
+            visit = self.visits[ratio] + 1
+            self.visits[ratio] = visit
+
+        # 3-Stage Hybrid Schedule (free/set/fixed):
+        # - Visits 1-3 (or short budgets): 2x2 multi-island basin hunt + set_seed probe.
+        # - Visit >= 4 on long windows (budget >= 20s) when an elite exists:
+        #   switch to 1x4 FULL-CORE ultra-deep warm-squeeze (60/30, 12/88, decay=0.92)
+        #   on the single best global elite (except visit % 5 == 0 does 2x2 basin escape).
+        has_elite = False
+        if visit >= 4 and budget >= 20 and eff_workers >= 4 and (visit % 5 != 0):
+            with self._lock:
+                if self.mode == "free":
+                    fb, sb = self._best_free_families(ratio, len(self._get_set_seed_kits(ratio)))
+                    has_elite = (fb is not None or sb is not None)
+                else:
+                    sp_best = self.best_split.get(ratio, 0) if self.mode == "set" else 0
+                    has_elite = bool(self.elites.get((ratio, self.mode, sp_best)))
+
+        if has_elite:
+            n_islands = 1
+        elif eff_workers >= 4 and budget >= 4:
             n_islands = 2 if eff_workers <= 4 else min(4, eff_workers // 2)
         elif eff_workers >= 2 and budget >= 6:
             n_islands = 2
@@ -622,9 +653,10 @@ class BoltEngine:
         island_workers = max(1, eff_workers // n_islands)
 
         with self._lock:
-            visit = self.visits[ratio] + 1
-            self.visits[ratio] = visit
             jobs = self._plan_islands(ratio, budget, seed, visit, n_islands)
+            if has_elite and len(jobs) == 1 and jobs[0][1] == "squeeze":
+                j0 = jobs[0]
+                jobs = [(j0[0], "ultra_squeeze", "precise", j0[3], j0[4], j0[5], j0[6])]
 
         prepared = []
         for split_key, kind, profile, init_sol, init_simpl, init_sep, iseed in jobs:

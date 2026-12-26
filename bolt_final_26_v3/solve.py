@@ -549,15 +549,15 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # complete sweet-spot 1/2-marker exact covers + Plan #1 challengers
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
-    lns_reserve = min(12.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.14)
+    lns_reserve = min(14.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.12)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
         parallel_slots = 2 if pool.engine.workers >= 4 else 1
-        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 8)
+        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 10)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(8 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
+        target_scouts = min(6 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -632,7 +632,14 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 even_a = 1.0 if sa % 2 == 0 else 0.0
                 even_b = even_a if b is None else (1.0 if sb % 2 == 0 else 0.0)
                 mode_bonus = 0.45 * (even_a * ka * ba + even_b * kb * bb) / tot_b
-            return (5.0 * w_div - 1.4 * w_imb - 2.0 * w_err - small_pen - big_pen - partial_pen
+            # Strongly penalize skewed oversized tails (e.g., 10-set (4,1,1,4) on 9968
+            # which loses -5 pp vs balanced 6-8 set (2,2,2,2)+(1,2,2,1)).
+            skew_tail_pen = 0.0
+            if b is not None and sb >= 9 and imb_b > 0.35:
+                skew_tail_pen += 2.5 * (imb_b - 0.30)
+            if sa >= 9 and imb_a > 0.35:
+                skew_tail_pen += 2.5 * (imb_a - 0.30)
+            return (5.0 * w_div - 1.8 * w_imb - 2.0 * w_err - small_pen - big_pen - partial_pen - skew_tail_pen
                     + (0.8 if b is None else 0.35 * main_share) + mode_bonus)
 
         _, _, sc_now_pairs = _multi_scale_covers(pool, layers, cover_scales, limit=12)
@@ -913,7 +920,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             reverse=True,
         )
         n_m = min(4 if total_budget >= 180 else 3, len(ranked_m))
-        max_per_m = 5.0 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
+        max_per_m = 6.5 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
         any_lns = False
         for k_idx, (rm, _) in enumerate(ranked_m[:n_m]):
             left = remain() - 0.35
