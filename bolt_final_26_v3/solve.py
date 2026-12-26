@@ -377,12 +377,12 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     units = [tuple(int(i == j) for i in range(len(pool.sizes))) for j in range(len(pool.sizes))]
     mean_al = sum(pool.area_lengths) / max(1, len(pool.sizes))
     small_area_garment = (mean_al / max(1.0, float(data['W']))) < 0.42
-    target_pcs = 136.0 if total_budget <= 45 else (160.0 if total_budget <= 150 else 184.0)
+    target_pcs = 136.0 if total_budget <= 45 else (160.0 if total_budget <= 150 else 164.0)
     sweet_cap = max(4, min(cap, round(target_pcs / max(1.0, mean_pieces))))
     if small_area_garment:
         sweet_cap = max(sweet_cap, min(cap, round(3.5 * float(data['W']) / max(1.0, mean_al))))
         target_pcs = max(target_pcs, sweet_cap * mean_pieces)
-    compact_cap = max(4, min(cap, round(140.0 / max(1.0, mean_pieces))))
+    compact_cap = max(4, min(cap, round(120.0 / max(1.0, mean_pieces))))
     cover_scales = list(dict.fromkeys([
         sweet_cap, min(cap, sweet_cap + 1), max(4, sweet_cap - 1),
         *([] if total_budget <= 150 else [max(4, sweet_cap - 2)]),
@@ -576,17 +576,17 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # complete sweet-spot 1/2-marker exact covers + Plan #1 challengers
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
-    lns_reserve = min(14.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.12)
+    lns_reserve = min(15.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.155)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
         # On 300s runs with <= 4 cores, sequential 1x4 full-core scouts avoid L3
         # cache contention and give each ratio full 4-core SIMD speed.
         parallel_slots = 1 if (total_budget >= 150 and pool.engine.workers <= 4) else (2 if pool.engine.workers >= 4 else 1)
-        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 4)
+        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 7)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(8 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
+        target_scouts = min(6 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -661,7 +661,8 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 even_a = 1.0 if sa % 2 == 0 else 0.0
                 even_b = even_a if b is None else (1.0 if sb % 2 == 0 else 0.0)
                 mode_bonus = 0.45 * (even_a * ka * ba + even_b * kb * bb) / tot_b
-            return (5.0 * w_div - 1.4 * w_imb - 2.0 * w_err - small_pen - big_pen - partial_pen
+            skew_pen = 1.2 * max(0.0, max(imb_a, imb_b) - 0.50)
+            return (5.0 * w_div - 1.4 * w_imb - skew_pen - 2.0 * w_err - small_pen - big_pen - partial_pen
                     + (0.8 if b is None else 0.35 * main_share) + mode_bonus)
 
         _, _, sc_now_pairs = _multi_scale_covers(pool, layers, cover_scales, limit=12)
@@ -673,9 +674,10 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 for r in need:
                     enqueue(r)
                 break
-        # 2) Also enqueue top full-cap exact cover on small-area garments
-        #    (short strips per set like V3207-BLUE) or longer budgets (>= 6 scouts).
-        if cap > sweet_cap + 1 and (small_area_garment or target_scouts >= 6) and len(scout_queue) < target_scouts:
+        # 2) Also enqueue top full-cap exact cover ONLY when full-cap markers stay
+        #    within <=205 pieces (avoids 230-piece skewed monsters on V3207-BLUE).
+        if (cap > sweet_cap + 1 and cap * mean_pieces <= 205.0
+                and (small_area_garment or target_scouts >= 6) and len(scout_queue) < target_scouts):
             cap_pcs = cap * mean_pieces
             ranked_full = sorted(
                 (c for c in sc_now_pairs if max(sum(c[0]), 0 if c[2] is None else sum(c[2])) >= cap - 1),
@@ -749,11 +751,11 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             save(plans)
 
     # ------------------------------------------------------------------
-    # PHASE C-1 (300s runs): Full-Core 5-Seed Global Basin Tournament
-    # on Plan #1's dominant markers (eliminates unlucky-seed lottery!)
+    # PHASE C-1 (300s runs): Waste-Weighted Full-Core Multi-Seed Basin
+    # Tournament on Plan #1's dominant markers (10-13s per seed @ 50/25!)
     # ------------------------------------------------------------------
     tourn_done = set()
-    if total_budget >= 180 and remain() >= lns_reserve + 80.0:
+    if total_budget >= 180 and remain() >= lns_reserve + 85.0:
         plans = remember(plans)
         p0 = plans[0]
         p0_fab = max(1e-6, hybrid.cost(p0, pool))
@@ -763,28 +765,32 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             reverse=True,
         )
         tourn_targets = [
-            rm for rm, spr in dom_list
+            (rm, max(0.001, pool.cost[rm] - pool.bound(rm)) * sum(spr))
+            for rm, spr in dom_list
             if (pool.cost[rm] * sum(spr)) / p0_fab >= 0.08
         ][:3]
-        tourn_pool_budget = min(90.0, 0.30 * total_budget)
+        tourn_pool_budget = min(72.0, 0.24 * total_budget)
         if tourn_targets and tourn_pool_budget >= 20.0:
-            per_t = max(20, min(42, int(tourn_pool_budget // len(tourn_targets))))
-            n_sd = 5 if per_t >= 35 else (4 if per_t >= 24 else 3)
-            for t_idx, rm in enumerate(tourn_targets):
+            tot_tw = sum(w for _, w in tourn_targets)
+            for t_idx, (rm, tw) in enumerate(tourn_targets):
                 avail_t = int(remain() - lns_reserve - 45.0)
                 if avail_t < 15:
                     break
+                share_t = tw / max(1e-9, tot_tw)
+                per_t = max(20, min(48, int(round(tourn_pool_budget * share_t))))
                 w_t = min(avail_t, per_t)
+                n_sd = 4 if w_t >= 42 else (3 if w_t >= 30 else 2)
                 pool.tournament(rm, w_t, (seed + 5003 * (t_idx + 1)) % 2000000000, n_seeds=n_sd)
                 tourn_done.add(rm)
             plans = refresh_plans(plans, 'basin tournament', gen_columns=False)
             save(plans)
 
     # ------------------------------------------------------------------
-    # PHASE C-2 (~55-72% of budget): Continuous Uninterrupted 1x4
-    # Full-Core Ultra-Squeeze + Zero-Skyline Rule + Tail Repair
+    # PHASE C-2 (~55-72% of budget): Guaranteed Per-Marker Uninterrupted
+    # 1x4 Full-Core Ultra-Squeeze + Zero-Skyline Rule + Tail Repair
     # ------------------------------------------------------------------
     stale_visits = Counter()
+    squeezed_long = set()
     spyr_attempted = set(pool.spyrrow_ratios)
     tail_repair_done = False
     iteration = 0
@@ -793,7 +799,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         p0 = plans[0]
         p0_fabric = max(1e-6, hybrid.cost(p0, pool))
 
-        # Mid-Solve Tail-Elimination Check (once around ~45% elapsed time when total_budget >= 60):
+        # Mid-Solve Tail-Elimination Check (once around ~35-68% elapsed time when total_budget >= 60):
         # If Plan #1 is fragmented (>=3 markers) or has a weak/skyline tail (>2.0 pp below dominant),
         # scout top 2 unseen all-size replacement ratios in parallel with spyrrow and refresh MILP.
         elapsed_now = monotonic() - t0
@@ -801,7 +807,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             not tail_repair_done
             and total_budget >= 60
             and hasattr(hybrid, 'tail_repair_ratios')
-            and 0.42 * total_budget <= elapsed_now <= 0.68 * total_budget
+            and 0.35 * total_budget <= elapsed_now <= 0.68 * total_budget
             and remain() >= lns_reserve + 10.0
         )
         if can_repair and len(p0) >= 2:
@@ -914,6 +920,11 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
 
         if r is None:
             scores = {}
+            unsqueezed_sig = [
+                cand for cand, spreads in p0.items()
+                if cand not in squeezed_long
+                and ((pool.cost[cand] * sum(spreads)) / p0_fabric) >= 0.04
+            ]
             for cand, spreads in p0.items():
                 layers_c = sum(spreads)
                 waste_c = max(0.001, pool.cost[cand] - pool.bound(cand)) * layers_c
@@ -922,10 +933,13 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                     cand not in pool.spyrrow_ratios and cand not in spyr_attempted
                     and (share_c >= 0.015 or waste_c >= 800.0)
                 ) else (2.5 if (cand not in pool.spyrrow_ratios and cand not in spyr_attempted) else 1.0)
-                # Ensure secondary markers (>=10% fabric) get fair visits to reach
-                # full-core ultra_squeeze instead of starving behind Marker 1.
+                # Guarantee every significant marker in Plan #1 receives its full
+                # uninterrupted ultra_squeeze before any marker gets a second squeeze.
                 visits_c = pool.engine.visits.get(cand, 0)
-                fair_boost = 1.95 if (share_c >= 0.10 and visits_c <= 3) else 1.0
+                if total_budget >= 180 and unsqueezed_sig:
+                    fair_boost = 6.0 if cand in unsqueezed_sig else 0.15
+                else:
+                    fair_boost = 1.95 if (share_c >= 0.10 and visits_c <= 3) else 1.0
                 scores[cand] = unspyr_boost * fair_boost * waste_c / (1.0 + 0.75 * stale_visits[cand])
             if not scores:
                 break
@@ -936,23 +950,34 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         iteration += 1
         sub_seed = (seed + 1009 * (iteration + 16)) % 2000000000
 
-        # Stage 2 (300s runs after 5-seed tournament & zero skyline):
-        # give ONE continuous uninterrupted 40-100s 1x4 full-core ultra_squeeze window
-        # per dominant marker so spyrrow keeps its internal GLS weights without resetting!
+        # Stage 2 (300s runs after basin tournament & zero skyline):
+        # give EACH significant marker in Plan #1 ONE continuous uninterrupted 1x4
+        # full-core ultra_squeeze proportional to its share of remaining unsqueezed waste!
         cur_visits = pool.engine.visits.get(r, 0)
         all_hunted = (not unspyr_qual) and all(
             pool.engine.visits.get(c, 0) >= 3
             for c in p0 if (pool.cost[c] * sum(p0[c])) / p0_fabric >= 0.08
         )
+        is_long_squeeze = False
         if total_budget >= 180 and all_hunted and cur_visits >= 3 and not compact_unspyr:
-            min_win = 38
-            max_win = 100
             rem_c = max(0.0, remain() - lns_reserve - 1.0)
-            tot_w = sum(max(0.001, pool.cost[c] - pool.bound(c)) * sum(p0[c]) for c in p0)
-            my_w = max(0.001, pool.cost[r] - pool.bound(r)) * sum(p0[r])
-            w_frac = my_w / max(1e-9, tot_w)
-            target_win = int(round(rem_c * min(0.66, max(0.32, w_frac))))
-            target_win = max(min_win, min(max_win, target_win))
+            unsq_list = [
+                c for c in p0
+                if c not in squeezed_long and ((pool.cost[c] * sum(p0[c])) / p0_fabric) >= 0.04
+            ]
+            if r in unsq_list:
+                is_long_squeeze = True
+                if len(unsq_list) == 1:
+                    target_win = int(round(rem_c))
+                else:
+                    tot_uw = sum(max(0.001, pool.cost[c] - pool.bound(c)) * sum(p0[c]) for c in unsq_list)
+                    my_w = max(0.001, pool.cost[r] - pool.bound(r)) * sum(p0[r])
+                    w_frac = my_w / max(1e-9, tot_uw)
+                    reserve_others = 26 * (len(unsq_list) - 1)
+                    max_for_me = max(25, min(115, int(round(rem_c - reserve_others))))
+                    target_win = max(25, min(max_for_me, int(round(rem_c * w_frac))))
+            else:
+                target_win = max(20, min(60, int(round(rem_c))))
         else:
             min_win = 12 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
             max_win = 24 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
@@ -961,7 +986,9 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         avail = int(remain() - lns_reserve - 0.5)
         if avail < 2:
             break
-        if avail <= int(target_win * 1.40):
+        if avail <= int(target_win * 1.25) and not (is_long_squeeze and len([
+            c for c in p0 if c not in squeezed_long and c != r and ((pool.cost[c] * sum(p0[c])) / p0_fabric) >= 0.04
+        ]) > 0):
             window = avail
         else:
             window = min(avail, target_win)
@@ -972,6 +999,8 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
 
         spyr_attempted.add(r)
         gain = pool.direct(r, window, sub_seed)
+        if is_long_squeeze and window >= 20:
+            squeezed_long.add(r)
         if gain < 0.05:
             stale_visits[r] += 1
         else:
@@ -1001,7 +1030,7 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             reverse=True,
         )
         n_m = min(4 if total_budget >= 180 else 3, len(ranked_m))
-        max_per_m = 7.0 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
+        max_per_m = 7.5 if (native_engine is not None and total_budget >= 180) else (4.0 if native_engine is not None else 1.8)
         any_lns = False
         for k_idx, (rm, _) in enumerate(ranked_m[:n_m]):
             left = remain() - 0.35

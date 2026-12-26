@@ -379,12 +379,12 @@ class BoltEngine:
         prof = _profile_spec(eff_mode, profile)
         n_cont = prof["n_container_samples"]
         n_foc = prof["n_focussed_samples"]
-        # Budget-adaptive sample resolution: on long windows (>=15s), full 50/25
-        # (precise / ultra_squeeze) and 40/20 (fast) give optimal GLS speed/accuracy.
-        if eff_mode == "free" and budget >= 15:
-            if profile == "precise" or kind == "ultra_squeeze":
+        # Budget-adaptive sample resolution: on >=10s precise windows (tournament
+        # seeds & ultra_squeeze), full 50/25 gives optimal GLS speed/accuracy.
+        if eff_mode == "free":
+            if (profile == "precise" or kind == "ultra_squeeze") and budget >= 10:
                 n_cont, n_foc = 50, 25
-            else:
+            elif budget >= 15:
                 n_cont, n_foc = 40, 20
         base = dict(
             num_workers=workers,
@@ -480,8 +480,11 @@ class BoltEngine:
             ss_kits = self._get_set_seed_kits(ratio)
             free_best, ss_best = self._best_free_families(ratio, len(ss_kits))
             if free_best is None and ss_best is None:
-                # Visit 1 (cold): dual-profile free race (fast 25/12 + precise 36/18).
-                jobs.append(_cold_job(0, "fast", seed))
+                # Visit 1 (cold): use precise (36/18) when running a single full-core
+                # scout (>=6s) so Phase B cover selection is low-noise; otherwise pair
+                # fast + precise across parallel islands.
+                first_prof = "precise" if (n_islands == 1 and budget >= 6) else "fast"
+                jobs.append(_cold_job(0, first_prof, seed))
                 if n_islands >= 2:
                     jobs.append(_cold_job(0, "precise", (seed + 7919) & 0xffffffff))
                 if n_islands >= 3:
@@ -781,7 +784,7 @@ class BoltEngine:
             n_ss = 1 if (ss_kits and n_seeds >= 3) else 0
             n_free = n_seeds - n_ss
             for k in range(n_free):
-                prof = "precise" if (k % 2 == 0 or per_seed >= 7) else "fast"
+                prof = "precise" if (per_seed >= 6 or k % 2 == 0) else "fast"
                 trials.append((0, prof, (seed + 7919 * (k + 1)) & 0xffffffff))
             if n_ss:
                 sp0 = ("set_seed", 0)
@@ -825,7 +828,7 @@ class BoltEngine:
             with self._lock:
                 key = (ratio, self.mode, sp)
                 self._store_elite(key, (length, sol, records, inst, sep, used_simpl))
-                if self.mode == "set":
+                if self.mode in ("set", "free"):
                     prev_best = self.best_split.get(ratio)
                     prev_len = (
                         self.elites[(ratio, self.mode, prev_best)][0][0]
@@ -838,7 +841,7 @@ class BoltEngine:
                     best_len, best_pts = length, pts
 
         with self._lock:
-            self.visits[ratio] = max(self.visits[ratio] + n_seeds, 4)
+            self.visits[ratio] = max(self.visits[ratio] + len(trials), 3)
         return best_pts
 
     pack = pack_smart
