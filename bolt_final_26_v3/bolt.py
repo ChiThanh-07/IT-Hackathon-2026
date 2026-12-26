@@ -380,11 +380,9 @@ class BoltEngine:
         n_cont = prof["n_container_samples"]
         n_foc = prof["n_focussed_samples"]
         # Budget-adaptive sample resolution: on long windows (>=15s), full 50/25
-        # (and 60/30 on full-core ultra_squeeze) finds much tighter pockets.
+        # (precise / ultra_squeeze) and 40/20 (fast) give optimal GLS speed/accuracy.
         if eff_mode == "free" and budget >= 15:
-            if kind == "ultra_squeeze":
-                n_cont, n_foc = 60, 30
-            elif profile == "precise":
+            if profile == "precise" or kind == "ultra_squeeze":
                 n_cont, n_foc = 50, 25
             else:
                 n_cont, n_foc = 40, 20
@@ -400,13 +398,13 @@ class BoltEngine:
         if kind == "cold" or budget < 3:
             return spyrrow.StripPackingConfig(**base, total_computation_time=max(1, budget))
         if kind == "ultra_squeeze":
-            explore = min(budget - 2, max(1, round(0.14 * budget)))
+            explore = min(budget - 4, max(2, round(0.22 * budget)))
             return spyrrow.StripPackingConfig(
                 **base,
                 total_computation_time=None,
                 exploration_time=explore,
-                compression_time=max(2, budget - explore),
-                compression_failure_decay_ratio=0.91,
+                compression_time=max(4, budget - explore),
+                compression_failure_decay_ratio=0.92,
             )
         if kind == "squeeze":
             explore = min(budget - 2, max(1, round(0.15 * budget)))
@@ -643,12 +641,11 @@ class BoltEngine:
 
         # 3-Stage Hybrid Schedule (free/set/fixed):
         # - Visit 1: fast scout. Visit 2: 2x2 dual fresh cold global basin hunt (best of 3 seeds!).
-        # - Visit 3: 2x2 warm-squeeze best-of-3 + antiparallel set_seed[0] probe.
-        # - Visit >= 4 on long windows (budget >= 18s) when an elite exists:
-        #   switch to 1x4 FULL-CORE ultra-deep warm-squeeze (60/30, 14/86, decay=0.91)
-        #   on the single best global elite (visit % 6 == 0 runs 2x2 basin escape).
+        # - Visit >= 3 on continuous deep-polish windows (budget >= 38s) OR Visit >= 4 (budget >= 18s):
+        #   switch to 1x4 FULL-CORE uninterrupted ultra_squeeze (50/25, 22/78, decay=0.92)
+        #   so spyrrow retains its internal GLS weight matrix across the whole stretch.
         has_elite = False
-        if visit >= 4 and budget >= 18 and eff_workers >= 4 and (visit % 6 != 0):
+        if ((visit >= 3 and budget >= 38) or (visit >= 4 and budget >= 18 and (visit % 6 != 0))) and eff_workers >= 4:
             with self._lock:
                 if self.mode == "free":
                     fb, sb = self._best_free_families(ratio, len(self._get_set_seed_kits(ratio)))

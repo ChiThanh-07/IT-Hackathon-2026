@@ -883,12 +883,30 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
         sub_seed = (seed + 1009 * (iteration + 16)) % 2000000000
 
         # Meatier compression windows scaled to budget & marker fabric share.
-        # Keep max_win=35s at 300s so dominant markers get 6-8 warm-chain rounds
-        # (including Visit 3 set_seed and Visit 4 basin escape) instead of 2-3.
-        min_win = 12 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
-        max_win = 35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40))
-        target_win = int(round(total_budget * (0.11 + 0.22 * fabric_share)))
-        target_win = max(min_win, min(max_win, target_win))
+        # Stage 1 (visits <= 2): 20-30s basin-hunt rounds (3 independent seeds per marker).
+        # Stage 2 (visits >= 3 on 300s runs once Plan #1 markers finished basin hunt):
+        # give ONE continuous uninterrupted 45-105s 1x4 full-core ultra_squeeze window
+        # per dominant marker so spyrrow keeps its internal GLS weights without resetting!
+        cur_visits = pool.engine.visits.get(r, 0)
+        all_hunted = all(
+            pool.engine.visits.get(c, 0) >= 2
+            for c in p0 if (pool.cost[c] * sum(p0[c])) / p0_fabric >= 0.08
+        )
+        if total_budget >= 180 and all_hunted and cur_visits >= 2 and not compact_unspyr:
+            min_win = 35
+            max_win = 105
+            rem_c = max(0.0, remain() - lns_reserve - 1.0)
+            # Allocate proportional to this marker's share of remaining un-polished waste
+            tot_w = sum(max(0.001, pool.cost[c] - pool.bound(c)) * sum(p0[c]) for c in p0)
+            my_w = max(0.001, pool.cost[r] - pool.bound(r)) * sum(p0[r])
+            w_frac = my_w / max(1e-9, tot_w)
+            target_win = int(round(rem_c * min(0.68, max(0.28, w_frac))))
+            target_win = max(min_win, min(max_win, target_win))
+        else:
+            min_win = 12 if total_budget >= 180 else (10 if total_budget >= 60 else max(4, int(total_budget * 0.20)))
+            max_win = 28 if total_budget >= 180 else (35 if total_budget >= 90 else max(min_win, int(total_budget * 0.40)))
+            target_win = int(round(total_budget * (0.09 + 0.16 * fabric_share)))
+            target_win = max(min_win, min(max_win, target_win))
         avail = int(remain() - lns_reserve - 0.5)
         if avail < 2:
             break
