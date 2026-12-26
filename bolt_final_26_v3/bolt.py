@@ -772,8 +772,8 @@ class BoltEngine:
             return None
         ratio = tuple(ratio)
         seed = int(seed) & 0xffffffff
-        n_seeds = max(2, min(int(n_seeds), total_budget // 3))
-        per_seed = max(3, total_budget // n_seeds)
+        n_seeds = max(1, min(int(n_seeds), max(1, total_budget // 8)))
+        per_seed = max(4, total_budget // n_seeds)
         eff_workers = self.workers
 
         # Build sequence of (split_key, profile, seed) full-core cold trials.

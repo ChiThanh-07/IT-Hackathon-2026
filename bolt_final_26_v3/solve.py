@@ -577,16 +577,16 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
     # ------------------------------------------------------------------
     has_post = (native_engine is not None) or (tail_lns is not None)
     lns_reserve = min(15.0 if total_budget >= 180 else 4.2, max(2.2, 0.08 * total_budget)) if (has_post and total_budget >= 15) else 0.0
-    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.155)
+    scout_frac = 0.24 if total_budget <= 45 else (0.20 if total_budget <= 150 else 0.15)
     scout_budget = min(max(0.0, remain() - lns_reserve - 4.0), scout_frac * total_budget)
     if scout_budget >= 3.0:
         scout_end = monotonic() + scout_budget
         # On 300s runs with <= 4 cores, sequential 1x4 full-core scouts avoid L3
         # cache contention and give each ratio full 4-core SIMD speed.
         parallel_slots = 1 if (total_budget >= 150 and pool.engine.workers <= 4) else (2 if pool.engine.workers >= 4 else 1)
-        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 7)
+        per_scout = 3 if total_budget <= 45 else (5 if total_budget <= 150 else 6)
         max_batches = max(1, int(scout_budget // per_scout))
-        target_scouts = min(6 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
+        target_scouts = min(7 if total_budget >= 150 else (6 if total_budget >= 45 else 4),
                             max_batches * parallel_slots)
 
         # Prioritized scout queue:
@@ -661,7 +661,11 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
                 even_a = 1.0 if sa % 2 == 0 else 0.0
                 even_b = even_a if b is None else (1.0 if sb % 2 == 0 else 0.0)
                 mode_bonus = 0.45 * (even_a * ka * ba + even_b * kb * bb) / tot_b
-            skew_pen = 1.2 * max(0.0, max(imb_a, imb_b) - 0.50)
+            # Fabric-weighted excess skew penalty: strongly penalizes skewed large-share
+            # markers (e.g. 9968's (4,1,1,4) / V3207's (1,8,1,3)) without killing tiny
+            # 10% residual tails on clean 85/15 covers like IN51's 85x(2,2,1,1)+10x(0,0,5,1).
+            w_skew = ((ka * ba * max(0.0, imb_a - 0.45)) + (kb * bb * max(0.0, imb_b - 0.45))) / tot_b
+            skew_pen = 2.8 * w_skew
             return (5.0 * w_div - 1.4 * w_imb - skew_pen - 2.0 * w_err - small_pen - big_pen - partial_pen
                     + (0.8 if b is None else 0.35 * main_share) + mode_bonus)
 
@@ -751,11 +755,12 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             save(plans)
 
     # ------------------------------------------------------------------
-    # PHASE C-1 (300s runs): Waste-Weighted Full-Core Multi-Seed Basin
-    # Tournament on Plan #1's dominant markers (10-13s per seed @ 50/25!)
+    # PHASE C-1 (300s runs): Deep 50/25 Multi-Seed Global Basin Race
+    # (2 x 20-28s full-core seeds per dominant marker eliminates seed-luck
+    # variance before locking into continuous ultra_squeeze!)
     # ------------------------------------------------------------------
     tourn_done = set()
-    if total_budget >= 180 and remain() >= lns_reserve + 85.0:
+    if total_budget >= 180 and remain() >= lns_reserve + 95.0:
         plans = remember(plans)
         p0 = plans[0]
         p0_fab = max(1e-6, hybrid.cost(p0, pool))
@@ -769,17 +774,19 @@ def solve(data, out, mode='free', layers=None, sets=None, length=None, seconds=9
             for rm, spr in dom_list
             if (pool.cost[rm] * sum(spr)) / p0_fab >= 0.08
         ][:3]
-        tourn_pool_budget = min(72.0, 0.24 * total_budget)
+        tourn_pool_budget = min(90.0, 0.30 * total_budget)
         if tourn_targets and tourn_pool_budget >= 20.0:
             tot_tw = sum(w for _, w in tourn_targets)
             for t_idx, (rm, tw) in enumerate(tourn_targets):
-                avail_t = int(remain() - lns_reserve - 45.0)
-                if avail_t < 15:
+                avail_t = int(remain() - lns_reserve - 55.0)
+                if avail_t < 16:
                     break
                 share_t = tw / max(1e-9, tot_tw)
-                per_t = max(20, min(48, int(round(tourn_pool_budget * share_t))))
+                per_t = max(20, min(56, int(round(tourn_pool_budget * share_t))))
                 w_t = min(avail_t, per_t)
-                n_sd = 4 if w_t >= 42 else (3 if w_t >= 30 else 2)
+                # Keep each seed >= 17-28s @ 50/25 full 4-core (equivalent to 35-55s PyPI)
+                # so every seed genuinely reaches a converged global basin!
+                n_sd = 2 if w_t >= 32 else 1
                 pool.tournament(rm, w_t, (seed + 5003 * (t_idx + 1)) % 2000000000, n_seeds=n_sd)
                 tourn_done.add(rm)
             plans = refresh_plans(plans, 'basin tournament', gen_columns=False)
