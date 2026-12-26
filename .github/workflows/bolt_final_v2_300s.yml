@@ -1,0 +1,134 @@
+name: BOLT Final 26 v2 — 300s BTC Benchmark
+
+run-name: BOLT Final 26 v2 · BTC 10 · ${{ inputs.mode || 'all' }} · ${{ inputs.seconds || '300' }}s
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Direction rule (all = free + set + fixed, 30 jobs)
+        type: choice
+        options:
+          - all
+          - free
+          - set
+          - fixed
+        default: all
+      seconds:
+        description: Time budget per test (seconds)
+        type: string
+        default: '300'
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  BOLT_THREADS: '4'
+  PYTHONUNBUFFERED: '1'
+  BOLT_FINAL_RESERVE: '8'
+
+jobs:
+  plan:
+    name: Build Matrix
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.gen.outputs.matrix }}
+      modes: ${{ steps.gen.outputs.modes }}
+    steps:
+      - id: gen
+        env:
+          MODE_IN: ${{ inputs.mode || 'all' }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          m_in = os.environ.get('MODE_IN', 'all').strip() or 'all'
+          modes = ['free', 'set', 'fixed'] if m_in == 'all' else [m_in]
+          items = [{'mode': m, 'idx': i} for m in modes for i in range(10)]
+          with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+              f.write('matrix=' + json.dumps({'include': items}) + '\n')
+              f.write('modes=' + ','.join(modes) + '\n')
+          PY
+
+  pack:
+    name: BTC ${{ matrix.idx }} · ${{ matrix.mode }} · ${{ inputs.seconds || '300' }}s
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: bolt_final_26_v2
+
+      - uses: actions/checkout@v4
+        with:
+          repository: miqua2308/dataset-FinalHackathon
+          ref: 988dae4f34e2b957d261f9e8d6a05b55343dd400
+          path: dataset
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: bolt_final_26_v2/requirements.txt
+
+      - name: Compile C++ 2D Compaction & Install Deps
+        run: |
+          python -m pip install -r bolt_final_26_v2/requirements.txt
+          python bolt_final_26_v2/geometry.py
+
+      - name: Solve & Independent Shapely Audit
+        env:
+          MODE: ${{ matrix.mode }}
+          SECONDS: ${{ inputs.seconds || '300' }}
+        run: |
+          python bolt_final_26_v2/ci.py --index ${{ matrix.idx }} --mode "$MODE" --seconds "$SECONDS"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bolt26v2-${{ matrix.mode }}-${{ matrix.idx }}
+          path: outputs/
+          if-no-files-found: error
+
+  summary:
+    name: Aggregate & Full Stats
+    runs-on: ubuntu-latest
+    needs: [plan, pack]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: bolt_final_26_v2
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bolt26v2-*
+          path: merged
+          merge-multiple: true
+
+      - name: Compute Full Multi-Mode Area-Weighted Summary
+        env:
+          MODES: ${{ needs.plan.outputs.modes }}
+        run: |
+          python bolt_final_26_v2/ci.py --merge --merged-dir merged --modes "$MODES"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bolt26v2-summary
+          path: |
+            summary.csv
+            summary.md
