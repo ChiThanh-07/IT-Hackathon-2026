@@ -1,0 +1,78 @@
+/* Trang giới thiệu. Màu, phông và nút lấy từ style.css. */
+
+.landing { overflow-x: hidden; }
+html { scroll-behavior: smooth; }
+.landing .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; justify-content: space-between; height: 76px; padding: 0 clamp(18px, 3vw, 44px); pointer-events: none; }
+.landing .nav > * { pointer-events: auto; }
+.links { display: flex; align-items: center; gap: clamp(8px, 2vw, 22px); }
+.links a:not(.pill) { padding: 10px; font-weight: 500; text-decoration: none; }
+.links a:not(.pill):hover { text-decoration: underline; text-underline-offset: 4px; }
+.logo, .links a:not(.pill) { transition: color .3s; }
+.on-denim .logo, .on-denim .links a:not(.pill) { color: var(--paper); }
+
+/* Chữ lớn nằm sau cảnh 3D, vải và rập đi qua trước chữ. */
+.back, .film { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.back { z-index: 0; overflow: hidden; }
+.film { z-index: 1; opacity: 0; transition: opacity .8s; }
+.has-film .film { opacity: 1; }
+.word { --room: calc(45vw - 15vh); position: absolute; top: 19vh; font: 400 min(38vh, var(--room) / 2.4)/1.2 var(--display); white-space: nowrap; will-change: transform, opacity; }
+.word.left { left: 4vw; color: var(--denim); }
+.word.right { right: 4vw; }
+
+.beat { position: relative; z-index: 2; pointer-events: none; }
+.beat a { pointer-events: auto; }
+.pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+#cay { height: 260vh; }
+#sodo { height: 260vh; }
+#lop { height: 300vh; }
+#cat { height: 220vh; }
+#nhom { height: 210vh; }
+
+.landing h2 { font: 400 clamp(38px, 5.2vw, 80px)/1.18 var(--display); text-wrap: balance; }
+.intro { position: absolute; left: 5vw; bottom: 9vh; display: grid; gap: 22px; }
+.intro p { max-width: 36ch; font-size: 18px; }
+.aside { position: absolute; right: 5vw; bottom: 9vh; max-width: 27ch; text-align: right; text-wrap: balance; color: var(--muted); }
+.copy { position: absolute; left: 5vw; top: 14vh; display: grid; gap: 14px; }
+.copy p { max-width: 46ch; font-size: 17px; }
+.score { position: absolute; right: 5vw; top: 13vh; text-align: right; font-variant-numeric: tabular-nums; }
+.score b { display: block; font: 400 clamp(46px, 7vw, 112px)/1.1 var(--display); color: var(--denim); }
+.score > span { font-weight: 500; }
+.members { position: absolute; left: 5vw; bottom: 12vh; list-style: none; font: 400 clamp(24px, 3vw, 44px)/1.4 var(--display); }
+.has-film .members { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.orders { position: relative; z-index: 3; min-height: 100vh; padding: 14vh 5vw 12vh; display: grid; gap: 44px; align-content: center; background: var(--chalk); }
+.orders-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; }
+.tickets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px 20px; list-style: none; }
+/* Thẻ bìa treo rập: cắt góc trên, đục lỗ, vân giấy do landing.js vẽ vào --card. */
+.ticket { display: grid; align-content: start; gap: 4px; height: 100%; padding: 48px 18px 18px; color: var(--ink); text-decoration: none; background: var(--card, #E4D3AF); background-size: 360px;
+  clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 0 100%, 0 24px);
+  -webkit-mask: radial-gradient(circle at 50% 22px, transparent 8px, #000 8.6px); mask: radial-gradient(circle at 50% 22px, transparent 8px, #000 8.6px); }
+.tickets li { filter: drop-shadow(0 1px 1px rgba(20, 28, 58, .3)) drop-shadow(0 9px 12px rgba(20, 28, 58, .16)); transform-origin: 50% 22px; transition: transform .35s var(--out); }
+.tickets li:hover { transform: rotate(-1.6deg); }
+.tickets li:focus-within { outline: 3px solid var(--denim); outline-offset: 4px; border-radius: 4px; }
+.ticket:focus-visible { outline: none; }
+.ticket .bits { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; height: 112px; margin-bottom: 8px; }
+.ticket svg { width: 44px; height: 44px; }
+.ticket polygon { fill: none; }
+.ticket strong { overflow-wrap: anywhere; }
+.ticket span:last-child { font-size: 14px; }
+
+@media (max-width: 1020px) { .tickets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-aspect-ratio: 6/5) {
+  .word { top: 10vh; font-size: min(17.5vw, 20vh); }
+  .aside { display: none; }
+  .copy { top: 11vh; }
+  .score { top: auto; bottom: 7vh; }
+}
+@media (max-width: 700px) {
+  .landing .nav { height: 62px; }
+  .landing .nav .pill { min-height: 40px; padding: 0 16px; font-size: 15px; }
+  .landing .logo { font-size: 20px; gap: 6px; }
+  .links a:not(.pill) { display: none; }
+  .intro { bottom: 6vh; right: 5vw; }
+  .intro .pill { padding: 0 18px; font-size: 15px; }
+  .copy p { font-size: 16px; }
+  .ticket .bits { height: auto; }
+  .tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

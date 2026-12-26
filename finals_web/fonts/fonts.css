@@ -1,0 +1,12 @@
+/* Tải từ vietfont.vn, giấy phép OFL kèm trong thư mục này. */
+@font-face {
+  font-family: 'Shrikhand VN';
+  font-display: block;
+  src: url(ShrikhandVN.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(BricolageGrotesque.woff2) format('woff2');
+}

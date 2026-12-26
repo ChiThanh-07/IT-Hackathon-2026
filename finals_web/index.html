@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khô Gà Xé Sợi: giác sơ đồ và lập kế hoạch cắt</title>
+<meta name="description" content="Từ đơn hàng và bộ rập, phần mềm phối cỡ, giác sơ đồ và tính số lớp vải cần trải.">
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+<script type="module" src="js/landing.js"></script>
+</head>
+<body class="landing">
+<header class="nav">
+  <a class="logo" href="#cay"><img src="img/logo.webp" alt="" width="44" height="44">Khô Gà Xé Sợi</a>
+  <nav class="links" aria-label="Trang">
+    <a href="#nhom">Nhóm</a>
+    <a class="pill" href="ban-cat.html">Mở bàn cắt</a>
+  </nav>
+</header>
+
+<div class="back" aria-hidden="true">
+  <span class="word left" id="wLeft">Giác</span>
+  <span class="word right" id="wRight">Khít</span>
+</div>
+<canvas class="film" id="film" aria-hidden="true"></canvas>
+
+<main>
+  <section class="beat" id="cay">
+    <h1 class="sr">Giác khít: phần mềm giác sơ đồ và lập kế hoạch cắt</h1>
+    <div class="pin">
+      <div class="intro" id="intro">
+        <p>Đưa vào đơn hàng và bộ rập. Phần mềm phối cỡ, giác sơ đồ và tính số lớp vải cần trải.</p>
+        <div class="row">
+          <a class="pill tape" href="ban-cat.html">Lập kế hoạch cắt</a>
+          <a class="pill ghost" href="ban-cat.html?set=final_001_jeans_classic_W1500">Demo 100 bộ rập thật</a>
+          <a class="pill ghost" href="#sodo">Xem cách làm</a>
+        </div>
+      </div>
+      <p class="aside" id="aside">Mỗi mét vải tiết kiệm trên sơ đồ được nhân lên theo số lớp trải.</p>
+    </div>
+  </section>
+
+  <section class="beat" id="sodo">
+    <div class="pin">
+      <div class="copy" id="sodoText">
+        <h2><span data-story="sets">7</span> bộ, một sơ đồ</h2>
+        <p>Mã hàng <span data-story="name">PPJ-QJM-002-100CT</span> xếp chung <span data-story="ratio"></span> trên khổ 1,5 m. Chi tiết nhỏ lấp vào chỗ hở của chi tiết lớn.</p>
+      </div>
+      <p class="score" id="sodoScore"><b id="length">0 m</b><span>chiều dài sơ đồ, dùng <span data-story="use"></span> vải</span></p>
+    </div>
+  </section>
+
+  <section class="beat" id="lop">
+    <div class="pin">
+      <div class="copy" id="lopText">
+        <h2>Trải <span data-story="layers">80</span> lớp</h2>
+        <p>Vải được trải chồng lên nhau theo đúng chiều dài sơ đồ. Lớp trên cùng kẻ phấn để thợ cắt theo.</p>
+      </div>
+      <p class="score" id="lopScore"><b id="layers">0 lớp</b><span id="products">0 sản phẩm</span></p>
+    </div>
+  </section>
+
+  <section class="beat" id="cat">
+    <div class="pin">
+      <div class="copy" id="catText">
+        <h2>Cắt một lần</h2>
+        <p>Bàn đầu tiên cho <span data-story="first"></span> sản phẩm. Cả đơn <span data-story="products"></span> sản phẩm cần <span data-story="spreads"></span> bàn trải, không thừa và không thiếu chiếc nào.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="beat" id="nhom">
+    <div class="pin">
+      <h2 class="sr">Nhóm Khô Gà Xé Sợi</h2>
+      <!-- Tên lấy từ đây để ép lên miếng da; danh sách chỉ hiện khi không mở được WebGL. -->
+      <ul class="members" id="members">
+        <li>Nguyễn Chí Thành</li>
+        <li>Lê Trung Vinh</li>
+        <li>Lê Nam Khánh</li>
+        <li>Hong Dao Kiệt</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="orders" id="chon">
+    <div class="orders-head">
+      <h2>Mở một mã hàng</h2>
+      <a class="pill" href="ban-cat.html">Mở tệp của bạn</a>
+    </div>
+    <ul class="tickets" id="tickets"></ul>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bàn cắt | Khô Gà Xé Sợi</title>
+<link rel="icon" type="image/png" href="img/logo.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports": {"three": "./vendor/three.module.js"}}</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body class="demo">
+<header class="nav">
+  <a class="logo" href="./"><img src="img/logo.webp" alt="" width="44" height="44">Khô Gà Xé Sợi</a>
+  <h1>Giác sơ đồ và lập kế hoạch cắt</h1>
+</header>
+
+<aside class="panel" aria-label="Thiết lập">
+  <section>
+    <h2>Mã hàng</h2>
+    <input id="sampleSearch" class="sample-search" type="search" placeholder="Tìm mã BTC hoặc 100 bộ rập thật..." aria-label="Tìm mã hàng">
+    <div class="sample-filter" id="sampleFilter" role="group" aria-label="Lọc bộ dữ liệu">
+      <button type="button" data-filter="all" aria-pressed="true">Tất cả (110)</button>
+      <button type="button" data-filter="btc" aria-pressed="false">BTC (10)</button>
+      <button type="button" data-filter="fg" aria-pressed="false">Rập thật (100)</button>
+      <button type="button" data-filter="w1390" aria-pressed="false">W=1390</button>
+    </div>
+    <label class="field">Bộ dữ liệu (10 BTC + 100 rập thật)
+      <select id="sample"></select>
+    </label>
+    <div class="row">
+      <button class="pill ghost small" id="openInput" type="button">Mở tệp JSON</button>
+      <button class="pill ghost small" id="togglePaste" type="button" aria-expanded="false" aria-controls="pasteBox">Dán JSON</button>
+      <input id="inputFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <form id="pasteBox" hidden>
+      <label class="field">JSON đầu vào
+        <textarea id="pasteText" spellcheck="false" placeholder='{"W": 1500, "order": {"S": 60}, "pieces": [...]}'></textarea>
+      </label>
+      <button class="pill small" type="submit">Dùng JSON này</button>
+    </form>
+    <p class="error" id="inputError" role="alert" hidden></p>
+    <dl class="facts-mini" id="facts"></dl>
+    <table class="order" id="order" aria-label="Đơn hàng theo cỡ"></table>
+  </section>
+
+  <section>
+    <h2>Chiều hướng giác</h2>
+    <div class="seg" id="modes" role="radiogroup" aria-label="Chiều hướng giác">
+      <label><input type="radio" name="mode" value="one">Tất cả 1 chiều</label>
+      <label><input type="radio" name="mode" value="set">Mỗi bộ 1 chiều</label>
+      <label><input type="radio" name="mode" value="free" checked>Tự do 180°</label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Giới hạn</h2>
+    <p class="note">Để trống thì phần mềm tự đề xuất.</p>
+    <label class="limit" for="maxLayers"><span>Số lớp tối đa <small id="maxLayersHint"></small></span><input id="maxLayers" type="number" min="1" step="1" inputmode="numeric" placeholder="Tự đề xuất"></label>
+    <label class="limit" for="maxSets"><span>Số bộ mỗi sơ đồ <small id="maxSetsHint"></small></span><input id="maxSets" type="number" min="1" step="1" inputmode="numeric" placeholder="Tự đề xuất"></label>
+    <label class="limit" for="tableLength"><span>Bàn cắt (mm) <small id="tableLengthHint"></small></span><input id="tableLength" type="number" min="1" step="any" inputmode="decimal" placeholder="Tự đề xuất"></label>
+  </section>
+
+  <section class="solve">
+    <button class="pill tape" id="solve" type="button">Lập kế hoạch cắt</button>
+    <button class="pill" id="stop" type="button" hidden>Dừng</button>
+    <p class="note">Đang dùng bộ xếp tạm. Thuật toán của đội sẽ thay vào sau.</p>
+    <p class="error" id="solveError" role="alert" hidden></p>
+  </section>
+
+  <section>
+    <h2>Giác theo tỷ lệ cỡ</h2>
+    <p class="note">Biết sẵn số bộ của từng cỡ thì giác ngay một sơ đồ.</p>
+    <div class="ratio" id="ratio"></div>
+    <div class="row">
+      <button class="pill ghost small" id="suggest" type="button">Gợi ý số bộ</button>
+      <button class="pill small" id="nestRatio" type="button">Giác sơ đồ</button>
+    </div>
+    <p class="error" id="ratioError" role="alert" hidden></p>
+  </section>
+
+  <section>
+    <h2>Bộ rập</h2>
+    <div class="seg four" id="pieceSizes" role="radiogroup" aria-label="Cỡ đang xem"></div>
+    <p class="note" id="angleNote">Bấm vào góc để đặt riêng cho từng chi tiết.</p>
+    <ul class="types" id="types" aria-label="Các chi tiết trong một bộ"></ul>
+  </section>
+
+  <section>
+    <h2>Kiểm tra tệp kết quả</h2>
+    <div class="row"><button class="pill ghost small" id="openResult" type="button">Mở JSON kết quả</button></div>
+    <input id="resultFile" type="file" accept=".json,application/json" hidden>
+    <p class="error" id="resultError" role="alert" hidden></p>
+  </section>
+</aside>
+
+<main class="work">
+  <div class="table3d" id="table">
+    <canvas id="canvas" tabindex="0" aria-label="Bàn cắt 3D. Khi chỉnh tay: bấm để chọn chi tiết, kéo hoặc dùng phím mũi tên để dời."></canvas>
+    <div class="flat" id="flat" hidden></div>
+    <div class="bar top">
+      <p class="status" id="status" role="status">Đang mở bàn cắt…</p>
+      <div class="group">
+        <button class="pill ghost small" id="toggleAssembly" type="button" aria-pressed="true">Ghép áo/quần</button>
+        <button class="pill ghost small" id="openEda" type="button">Biểu đồ BTC</button>
+        <button class="pill ghost small" id="view" type="button" aria-pressed="false">Nhìn từ trên</button>
+        <button class="pill ghost small" id="fit" type="button">Vừa khung</button>
+      </div>
+    </div>
+    <div class="bar bottom">
+      <button class="pill ghost small" id="edit" type="button" aria-pressed="false" disabled>Chỉnh tay</button>
+      <button class="pill ghost small" id="waste" type="button" aria-pressed="false" disabled>Soi vải thừa</button>
+      <ul class="legend" id="legend" aria-label="Màu theo cỡ"></ul>
+    </div>
+    <div class="tag" id="tag" hidden></div>
+  </div>
+
+  <section class="editor" id="editor" aria-label="Chỉnh tay" hidden>
+    <p id="picked"></p>
+    <div class="row">
+      <button class="pill ghost small" id="lock" type="button">Khóa</button>
+      <button class="pill ghost small" id="turn" type="button">Xoay 180°</button>
+      <button class="pill ghost small" id="remove" type="button">Bỏ ra</button>
+      <button class="pill ghost small" id="undo" type="button">Hoàn tác</button>
+      <button class="pill ghost small" id="unlockAll" type="button">Mở khóa hết</button>
+      <button class="pill tape small" id="renest" type="button">Giác lại phần chưa khóa</button>
+    </div>
+    <div class="missing" id="missing" role="status"></div>
+  </section>
+
+  <section class="assembly-card" id="assemblySection" aria-label="Ghép mảnh thành áo quần thực tế"></section>
+
+  <div class="empty" id="empty">
+    <p>Chưa có sơ đồ nào. Bấm “Lập kế hoạch cắt” để phần mềm phối cỡ, giác các sơ đồ và so sánh ít nhất 3 phương án.</p>
+  </div>
+
+  <div class="results" id="results" hidden>
+    <section class="markers" id="markers" aria-label="Các sơ đồ trong phương án"></section>
+
+    <dl class="numbers">
+      <div><dt>Hiệu suất sử dụng vải</dt><dd id="nUse">–</dd></div>
+      <div><dt>Tổng vải</dt><dd id="nFabric">–</dd><small>mét</small></div>
+      <div><dt>Vải thừa</dt><dd id="nWaste">–</dd><small>mét</small></div>
+      <div><dt>Định mức bình quân</dt><dd id="nAverage">–</dd><small>m/sản phẩm</small></div>
+      <div id="nCheckBox"><dt>Kiểm tra</dt><dd id="nCheck">–</dd><small id="nCheckNote"></small></div>
+    </dl>
+    <ul class="problems" id="problems" role="alert" hidden></ul>
+
+    <section id="plansBox">
+      <h2>Các phương án</h2>
+      <div class="scroll-x"><table>
+        <thead><tr><th>Phương án</th><th>Sơ đồ</th><th>Bàn trải</th><th>Tổng vải (m)</th><th>Hiệu suất</th><th>Kiểm tra</th></tr></thead>
+        <tbody id="plans"></tbody>
+      </table></div>
+    </section>
+
+    <section id="cutsBox">
+      <h2>Kế hoạch cắt</h2>
+      <div class="scroll-x"><table id="cuts"></table></div>
+    </section>
+
+    <section>
+      <h2>Bảng chỉ tiêu</h2>
+      <div class="scroll-x"><table class="indicators" id="indicators"></table></div>
+    </section>
+
+    <div class="row">
+      <button class="pill" id="saveResult" type="button">Xuất JSON kết quả</button>
+      <button class="pill ghost" id="saveReport" type="button">Xuất báo cáo</button>
+    </div>
+  </div>
+</main>
+<dialog id="edaDialog" class="eda-dialog" aria-labelledby="edaTitle">
+  <div class="eda-head">
+    <h2 id="edaTitle">Phân tích 10 bộ mẫu BTC</h2>
+    <button class="pill ghost small" id="closeEda" type="button">Đóng</button>
+  </div>
+  <img src="img/BTC_Finals_10_Feature_Breakdown.png" alt="Biểu đồ phân tích đặc trưng 10 bộ mẫu chung kết BTC" loading="lazy">
+</dialog>
+<noscript>Trang này cần JavaScript để giác sơ đồ và vẽ bàn cắt.</noscript>
+</body>
+</html>
